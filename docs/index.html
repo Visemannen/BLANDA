@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BLANDA · Open-source synthesizer for Windows</title>
-<meta name="description" content="Hear four sounds from BLANDA, a free, three-layer synthesizer for Windows. Copy a seed and make it your own.">
+<meta name="description" content="Explore 100 sounds from BLANDA, a free, three-layer synthesizer for Windows. Copy a seed and make it your own.">
 <link rel="stylesheet" href="style.css">
 <script src="clips.js" defer></script><script src="player.js" defer></script>
 </head>
@@ -26,10 +26,19 @@
 </section>
 <section id="listen" class="wrap">
 <div class="caption"><div><p class="label">01 &nbsp; / &nbsp; SOUND DEMOS</p><h2>Listen and take a seed.</h2></div>
-<p>These stereo clips come from the instrument. Copy a number into <strong>Base seed</strong> to try the same starting point.</p></div>
+<p>Press <strong>∞ BLANDA</strong> for four new sounds. Copy a seed into the synth with <strong>Keep my FX</strong> off to hear the same patch.</p></div>
+<div class="rack">
+<div class="rackbar">
+<div class="racktitle"><i></i>Sound library <small>100 SOUNDS</small></div>
+<div class="transport">
+<button id="previous" type="button" disabled aria-label="Previous four sounds" title="Previous four sounds"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5 4 10l5 5M5 10h10a5 5 0 0 1 0 10h-3"/></svg></button>
+<div class="set">SET <b id="set">01 / 25</b></div>
+<button id="mix" type="button" disabled aria-label="BLANDA · Shuffle four sounds"><svg viewBox="0 0 52 28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" width="44" height="25" aria-hidden="true"><path id="loop" d="M26 14C20 6 17 3 12 3a11 11 0 1 0 0 22C22 25 30 3 40 3a11 11 0 0 1 0 22C35 25 32 22 26 14Z" pathLength="100"/><use href="#loop"/></svg>BLANDA</button>
+</div></div>
 <div id="tracks"></div>
-<noscript><a href="keys.wav">Keys</a> · <a href="pluck.wav">Pluck</a> · <a href="lead-wave.wav">Lead Wave</a> · <a href="pad.wav">Pad</a></noscript>
-<p id="status" role="status" aria-live="polite"></p>
+<div class="rackfoot"><span>STEREO &nbsp; / &nbsp; 48 kHz</span><p id="status" role="status" aria-live="polite"></p></div>
+</div>
+<noscript><a href="sounds/613318467.mp3">Keys</a> · <a href="sounds/52124619.mp3">Bass</a> · <a href="sounds/754748691.mp3">Lead Wave</a> · <a href="sounds/921957775.mp3">Pad</a></noscript>
 </section>
 <section id="play" class="wrap">
 <p class="label">02 &nbsp; / &nbsp; GET STARTED</p>

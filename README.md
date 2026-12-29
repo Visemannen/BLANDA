@@ -14,13 +14,15 @@ A three-layer synthesizer for Windows x64, available as a VST® 3 instrument and
 
 ## Licence
 
-BLANDA is free software under the GNU Affero General Public License, version 3 only (AGPL-3.0-only). You can use, study, modify and redistribute it under the [licence](LICENSE). It is provided without warranty, to the extent permitted by law. Third-party components retain their own licences. BLANDA uses JUCE under its AGPLv3 option.
+Copyright © 2026 Wiseman. BLANDA is free software under the GNU Affero General Public License, version 3 only (AGPL-3.0-only). You can use, study, modify and redistribute it under the [licence](LICENSE). It is provided without warranty, to the extent permitted by law. Third-party components retain their own licences. BLANDA uses JUCE under its AGPLv3 option.
+
+Open **? → Guide → Read the licence** for the full licence offline. When redistributing the Windows binaries, provide the corresponding application and build sources at the same download location without an extra charge. See [the build guide](BUILD.md).
 
 You can release your own music made with BLANDA, including commercial recordings, without paying a BLANDA royalty. Your own music and ordinary preset data do not inherit the software licence just because you used the instrument.
 
 ## System requirements
 
-Use Windows x64 with the [Microsoft Edge WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) and the [Microsoft Visual C++ x64 Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/). The standalone application works without a DAW. BLANDA uses a local interface and has no BLANDA account, online activation or subscription. Windows and its runtime components can check for updates separately.
+Use Windows x64 with the [Microsoft Edge WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) and the [Microsoft Visual C++ x64 Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/). The standalone application works without a DAW. BLANDA uses a local interface and has no BLANDA account, online activation or subscription. Windows and its runtime components can check for updates separately. Windows 11 normally includes the Evergreen Runtime. If the editor cannot start, update or repair the stable Runtime in its default location and restart your host. Microsoft supplies the Runtime separately under its own terms.
 
 Back up projects before upgrading. Keep only one bundle with the same class ID in plug-in scan folders. Keep preset folders in place.
 
@@ -88,7 +90,7 @@ New libraries use `Documents\BLANDA 2.0\Presets`. If an existing development lib
 
 ## Release history
 
-**2.0** adds nine-digit seeds, new voicings across eleven families, pre-screened quick choices, Keep my FX, SAT memory and .blanda exchange for single sounds and pairs.
+**2.0** uses a source-built WebView loader for the editor. It adds nine-digit seeds, new voicings across eleven families, pre-screened quick choices, Keep my FX, SAT memory and .blanda exchange for single sounds and pairs.
 
 It also introduces four layouts, contextual help, a searchable preset library, A/B comparison, per-slot undo and redo, Soundscape, new generator and effects processing, and expanded control over the three layers.
 

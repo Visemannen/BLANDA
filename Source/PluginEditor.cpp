@@ -1,5 +1,9 @@
 #include "PluginEditor.h"
 #include "BinaryData.h"
+
+#if JUCE_WINDOWS
+bool blandaWebViewStarted() noexcept;
+#endif
 #include "Presets/PresetManager.h"
 
 static juce::String getArchetypeFromSeed(blanda::Seed seed) { return blanda::family(seed).name; }
@@ -110,6 +114,13 @@ BlandaAudioProcessorEditor::BlandaAudioProcessorEditor (BlandaAudioProcessor& p,
         startTimerHz (15);
     };
 
+   #if JUCE_WINDOWS
+    if (! blandaWebViewStarted())
+    {
+        setSize (1100, 690);
+        return;
+    }
+   #endif
     addAndMakeVisible (webComponent);
     webComponent.goToURL (juce::WebBrowserComponent::getResourceProviderRoot());
 
@@ -384,6 +395,13 @@ juce::var BlandaAudioProcessorEditor::command(const juce::Array<juce::var>& args
 void BlandaAudioProcessorEditor::paint (juce::Graphics& g)
 {
     g.fillAll (juce::Colours::black);
+    if (! webComponent.isVisible())
+    {
+        g.setColour (juce::Colours::white);
+        g.drawFittedText ("BLANDA 2.0\nThe editor could not start. Install or repair the Microsoft Edge WebView2 "
+                          "Evergreen Runtime and restart your host.\nSee the user guide for system requirements.",
+                          getLocalBounds().reduced (24), juce::Justification::centred, 5);
+    }
 }
 
 void BlandaAudioProcessorEditor::resized()

@@ -38,7 +38,6 @@ juce_set_vst3_sdk_path("${BLANDA_VST3_SDK}")
 # ------------------------------------------------------------------------------
 # Plugin Configuration
 # ------------------------------------------------------------------------------
-# JUCE discovers the WebView2 NuGet package, or set JUCE_WEBVIEW2_PACKAGE_LOCATION.
 
 juce_add_plugin(BLANDA
     PRODUCT_NAME "BLANDA"
@@ -49,7 +48,6 @@ juce_add_plugin(BLANDA
     FORMATS VST3 Standalone
     IS_SYNTH TRUE
     NEEDS_MIDI_INPUT TRUE
-    NEEDS_WEBVIEW2 TRUE # Required for Windows Web UI
 )
 
 # Disable VST2 legacy flags to avoid missing header errors
@@ -116,11 +114,24 @@ juce_add_binary_data(UI_Bundle SOURCES
 
 target_link_libraries(BLANDA PRIVATE UI_Bundle)
 
-# Compile definitions for WebView2
-if(MSVC)
-    target_compile_definitions(BLANDA PRIVATE
-        JUCE_USE_WIN_WEBVIEW2_WITH_STATIC_LINKING=1
-    )
+# Resolve only the source headers. JUCE's NEEDS_WEBVIEW2 switch would also
+# link the NuGet loader binary. Supply the factory from our own source instead.
+if(WIN32)
+    set(BLANDA_WEBVIEW_HEADERS "" CACHE PATH "Directory containing WebView2.h and WebView2EnvironmentOptions.h")
+    if(NOT BLANDA_WEBVIEW_HEADERS)
+        set(pkg "Microsoft.Web.WebView2.1.0.3485.44/build/native/include")
+        find_path(blanda_web_include WebView2.h PATHS
+            "${JUCE_WEBVIEW2_PACKAGE_LOCATION}/${pkg}"
+            "$ENV{LOCALAPPDATA}/PackageManagement/NuGet/Packages/${pkg}"
+            NO_DEFAULT_PATH REQUIRED)
+        set(BLANDA_WEBVIEW_HEADERS "${blanda_web_include}")
+    endif()
+    if(NOT EXISTS "${BLANDA_WEBVIEW_HEADERS}/WebView2EnvironmentOptions.h")
+        message(FATAL_ERROR "Missing WebView2 SDK headers. See BUILD.md.")
+    endif()
+    target_sources(BLANDA PRIVATE Source/WebViewLoader.cpp)
+    target_include_directories(BLANDA PRIVATE "${BLANDA_WEBVIEW_HEADERS}")
+    target_compile_definitions(BLANDA PRIVATE JUCE_USE_WIN_WEBVIEW2_WITH_STATIC_LINKING=1)
 endif()
 
 if(WIN32)
