@@ -1,0 +1,31 @@
+# BLANDA 2.0 · Windows x64
+
+Pick a family and press **∞ BLANDA** to try a sound. Keep the bass, roll a new layer over it and switch between A and B while you play.
+
+## What's new
+
+- Explore a billion starting seeds across eleven families, with three layers and five synth engines.
+- Load a seed with **Keep my FX** to hear it through your own effects. Switch saturation off and back on to recall your Drive setting.
+- Compare two versions with separate undo histories. Save a single sound or share both versions in one `.blanda` file.
+- Search your library by engine, tag or effect range. Choose from four layouts and open contextual help while playing.
+
+## Before downloading
+
+Use a Windows x64 VST3 host with the Visual C++ x64 Redistributable and the separately installed Microsoft Edge WebView2 Evergreen Runtime. WebView2 sends diagnostic data to Microsoft and its SmartScreen feature sends usage information. Read the [Windows privacy notice and requirements](https://github.com/Visemannen/BLANDA/blob/v2.0/README.md#windows-privacy-notice).
+
+Both downloads are unsigned. Windows may warn you or block the file. Use a trusted source and compare your file with **BLANDA-2.0-Direct-SHA256.txt** before use.
+
+## Choose one download
+
+- **Install BLANDA.exe** requests administrator permission and installs the instrument for all users. Run it again to reinstall or uninstall.
+- **BLANDA.vst3** is the same instrument for manual installation. Copy it to `C:\Program Files\Common Files\VST3`.
+
+Close your host before installing. Back up projects and presets, render important tracks and keep only one copy in your scan folders. Older sounds may change. Restart your host and rescan instruments. See the [installation and recovery guide](https://github.com/Visemannen/BLANDA/blob/v2.0/README.md#install-blanda-20).
+
+## Source and credits
+
+Download **BLANDA-2.0-Direct-source.zip** for the instrument, installer and build scripts, and **BLANDA-2.0-build-sources.zip** for the matching dependencies. Extract them side by side and follow [the offline build instructions](https://github.com/Visemannen/BLANDA/blob/v2.0/BUILD.md#offline-build).
+
+© 2026 Wiseman · [GNU AGPL version 3 only](https://github.com/Visemannen/BLANDA/blob/v2.0/LICENSE) · [Third-party notices](https://github.com/Visemannen/BLANDA/tree/v2.0/Notices)
+
+VST is a registered trademark of Steinberg Media Technologies GmbH. This software is based in part on the work of the Independent JPEG Group.

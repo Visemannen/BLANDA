@@ -145,3 +145,28 @@ nav{row-gap:8px}
   .wave{flex:1 0 min(100%,10rem)}
   .rack .seed{min-width:0}
 }
+
+#download{padding:55px 0;border-top:1px solid var(--edge)}
+#download .caption{margin-bottom:20px}
+#download-title{text-wrap:balance}
+.requirements a{display:inline-block;max-width:100%}
+#download a:not(.button){color:var(--gold);text-decoration:underline;text-underline-offset:.2em}
+.requirements,.upgrade,.downloads p{color:var(--sub);font-size:.9375rem}
+.requirements p+p{margin-top:5px}
+.requirements strong{color:var(--ink)}
+.downloads{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr));gap:18px;margin:26px 0 18px}
+.downloads article{display:flex;flex-direction:column;align-items:start;gap:12px;padding:clamp(18px,2.4vw,36px);border:1px solid #51483c;border-radius:8px;background:linear-gradient(120deg,#302c27,#211f1c)}
+.downloads h3{margin:0;line-height:1.2}
+.downloads p{max-width:52ch;margin-bottom:10px}
+.downloads code{color:var(--ink)}
+.downloads .button{margin-top:auto;font-size:.9375rem;font-weight:600}
+.downloads article+article .button{background:transparent;color:var(--gold);box-shadow:inset 0 0 0 1px #b58b58}
+.downloads article+article .button:hover{background:#ffca8814}
+.sources{display:flex;align-items:center;flex-wrap:wrap;gap:0 28px;margin-top:18px;border-top:1px solid var(--edge);padding-top:12px;font-size:.875rem}
+.sources a{padding:10px 0}
+@media(max-width:42.5rem){
+  nav .repo{display:none}
+  #download{padding:36px 0}
+  .downloads .button{width:100%}
+  .requirements p+p{margin-top:12px}
+}

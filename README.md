@@ -34,7 +34,7 @@ Back up projects before upgrading. Keep only one copy with the same class ID in 
 
 ## Install BLANDA 2.0
 
-Choose one Windows x64 download. Both contain the same plug-in. Close your DAW first. Check custom scan folders for duplicate copies.
+Choose one [Windows x64 download](https://github.com/Visemannen/BLANDA/releases/tag/v2.0). Both contain the same plug-in. Close your DAW first. Check custom scan folders for duplicate copies.
 
 - **Install BLANDA.exe** requests administrator permission. Select **Install** to add the instrument for all users. Setup installs one file, **BLANDA.vst3**, in the system VST3 folder.
 - **BLANDA.vst3** is the same plug-in for manual installation. Copy it to `C:\Program Files\Common Files\VST3`. Back up any existing copy outside your scan folders before replacing it.

@@ -10,7 +10,7 @@
 <body>
 <header><div class="wrap">
 <a class="brand" href="#top"><svg width="37" height="32" viewBox="0 0 42 36" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><path d="M3 16v5m6-11v16M15 4v27m6-23v19m6-14v11m6-9v5m6-3v1"/></svg>WISEMAN</a>
-<nav><a href="#listen">Listen</a><a href="#play">Get started</a><a href="https://github.com/Visemannen">GitHub ↗</a><a class="discord" href="https://discord.com/invite/PeJfSu767P" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 32 28" width="21" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h22a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3H14l-7 5v-5H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z"/><path d="M9 12v2m4-5v8m5-9v9m5-6v3"/></svg>Discord <span aria-hidden="true">↗</span></a></nav>
+<nav><a href="#listen">Listen</a><a href="#download">Download</a><a href="#play">Get started</a><a class="repo" href="https://github.com/Visemannen/BLANDA">GitHub ↗</a><a class="discord" href="https://discord.com/invite/PeJfSu767P" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 32 28" width="21" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h22a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3H14l-7 5v-5H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z"/><path d="M9 12v2m4-5v8m5-9v9m5-6v3"/></svg>Discord <span aria-hidden="true">↗</span></a></nav>
 </div></header>
 <main id="top">
 <section class="hero wrap">
@@ -19,7 +19,7 @@
 <h1>BLANDA<sup>2.0</sup></h1>
 <p class="lead">Three layers. <span>One billion starting points.</span></p>
 <p class="body">Pick a family and press ∞ to hear a new sound. Keep the parts you love, roll the rest and switch between two versions as you play.</p>
-<div class="actions"><a href="#listen" class="button"><span aria-hidden="true">▶</span> Hear the synth</a><a href="guide.html#install" class="link">Install guide ↗</a></div>
+<div class="actions"><a href="#listen" class="button"><span aria-hidden="true">▶</span> Hear the synth</a><a href="#download" class="link">Download ↓</a></div>
 <p class="meta">Free · Windows x64 · VST3 instrument</p>
 </div>
 <a class="console" href="blanda.png" aria-label="View a full-size screenshot of BLANDA 2.0"><img src="blanda.png" width="1100" height="690" alt="BLANDA in Studio Console view with three layer channels and shared macros and effects"></a>
@@ -40,8 +40,36 @@
 </div>
 <noscript><a href="sounds/613318467.mp3">Keys</a> · <a href="sounds/52124619.mp3">Bass</a> · <a href="sounds/754748691.mp3">Lead Wave</a> · <a href="sounds/921957775.mp3">Pad</a></noscript>
 </section>
+<section id="download" class="wrap" aria-labelledby="download-title">
+<p class="label">02 &nbsp; / &nbsp; WINDOWS x64</p>
+<div class="caption"><h2 id="download-title">Download BLANDA 2.0</h2><p>Choose one file. Both include the same free VST3 instrument under the <a href="license.txt">GNU AGPL v3 only</a>.</p></div>
+<div class="requirements">
+<p>You'll need a 64-bit VST3 host, the Visual C++ x64 Redistributable and the separate Microsoft Edge WebView2 Evergreen Runtime. <a href="guide.html#requirements">System requirements</a></p>
+<p>WebView2 sends diagnostic data to Microsoft. Its SmartScreen feature also sends usage information. <a href="guide.html#privacy">Windows privacy notice</a></p>
+<p><strong>Both files are unsigned.</strong> Windows may warn you or block the file. Check the <a href="https://github.com/Visemannen/BLANDA/releases/download/v2.0/BLANDA-2.0-Direct-SHA256.txt">SHA-256 checksums</a> before use.</p>
+</div>
+<div class="downloads">
+<article>
+<h3>Windows installer</h3>
+<p>Close your host, then run setup. It requests administrator permission to install for all users. Run it again to reinstall or uninstall BLANDA.</p>
+<a class="button" href="https://github.com/Visemannen/BLANDA/releases/download/v2.0/Install%20BLANDA.exe"><span aria-hidden="true">↓</span>Install BLANDA.exe</a>
+</article>
+<article>
+<h3>Manual installation</h3>
+<p>Close your host and copy this file to <code>C:\Program Files\Common Files\VST3</code>. Keep only one copy in your scan folders.</p>
+<a class="button" href="https://github.com/Visemannen/BLANDA/releases/download/v2.0/BLANDA.vst3"><span aria-hidden="true">↓</span>BLANDA.vst3</a>
+</article>
+</div>
+<p class="upgrade">Upgrading? Back up your projects and presets first. Older sounds may change. <a href="guide.html#install">Install and restore guide ↗</a></p>
+<div class="sources">
+<a href="https://github.com/Visemannen/BLANDA/releases/download/v2.0/BLANDA-2.0-Direct-source.zip">BLANDA &amp; installer source</a>
+<a href="https://github.com/Visemannen/BLANDA/releases/download/v2.0/BLANDA-2.0-build-sources.zip">Build dependencies</a>
+<a href="guide.html#build">Build guide</a>
+<a href="https://github.com/Visemannen/BLANDA/releases/tag/v2.0">All release files ↗</a>
+</div>
+</section>
 <section id="play" class="wrap">
-<p class="label">02 &nbsp; / &nbsp; GET STARTED</p>
+<p class="label">03 &nbsp; / &nbsp; GET STARTED</p>
 <div class="caption"><h2>One riff, two sounds.</h2><p>Loop four notes in your DAW. Give the verse a solid bass line, then make the same notes move in the chorus.</p></div>
 <div class="steps">
 <article><b>01</b><h3>Find the low end</h3><p>Choose <strong>Bass</strong> in BLANDA and press <strong>∞ BLANDA</strong> a few times. When a sound locks in with the beat, hit <strong>B+</strong>. The original stays in A.</p><a class="link" href="#listen">Hear the seeds ↑</a></article>
@@ -50,9 +78,9 @@
 </div>
 </section>
 <section class="wrap community">
-<div><p class="label">03 &nbsp; / &nbsp; COMMUNITY</p><h2>Share your sound.</h2><p>Swap seeds, share presets and hear what others are making with BLANDA.</p></div>
+<div><p class="label">04 &nbsp; / &nbsp; COMMUNITY</p><h2>Share your sound.</h2><p>Swap seeds, share presets and hear what others are making with BLANDA.</p></div>
 <a class="discord" href="https://discord.com/invite/PeJfSu767P" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 32 28" width="21" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h22a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3H14l-7 5v-5H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z"/><path d="M9 12v2m4-5v8m5-9v9m5-6v3"/></svg>Join Discord <span aria-hidden="true">↗</span></a>
 </section>
 </main>
-<footer><div class="wrap"><span>BLANDA 2.0 · <a href="https://github.com/Visemannen">Wiseman</a></span><a href="license.txt">GNU AGPL v3 ↗</a></div></footer>
+<footer><div class="wrap"><span>BLANDA 2.0 · <a href="https://github.com/Visemannen">Wiseman</a></span><a href="https://github.com/Visemannen/BLANDA">BLANDA on GitHub ↗</a><a href="guide.html#credits">Credits &amp; notices</a><a href="license.txt">GNU AGPL v3 only ↗</a></div></footer>
 </body></html>

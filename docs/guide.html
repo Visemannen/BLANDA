@@ -6,18 +6,18 @@
 <h1>BLANDA 2.0</h1>
 <p>Version <strong>2.0</strong> · Preset format 1 · Recipe 13</p>
 <p>BLANDA 2.0 is a free VST® 3 synthesizer for Windows x64. Pick a family and press <strong>∞ BLANDA</strong> to hear three layers drawn from five synth engines. Keep a bass you like, roll a new texture over it and switch between A and B while you play. Share a seed for the starting sound or a preset for the finished patch. You can also build a standalone application from source.</p>
-<h2>Windows privacy notice</h2>
+<h2 id="privacy">Windows privacy notice</h2>
 <p>BLANDA&#x27;s Windows editor uses the separately installed Microsoft Edge WebView2 Runtime. It includes Microsoft Defender SmartScreen, which collects and sends information about your use to Microsoft. See the <a href="https://aka.ms/privacy">Microsoft Privacy Statement</a> and <a href="https://learn.microsoft.com/en-us/microsoft-edge/privacy-whitepaper#smartscreen">SmartScreen in Microsoft Edge</a>.</p>
 <p>WebView2 also sends required diagnostic data. Optional diagnostics follow your Windows settings under <strong>Privacy &amp; security → Diagnostics &amp; feedback</strong>. See <a href="https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/data-privacy">Data and privacy in WebView2</a>. These Microsoft services are separate from BLANDA. Please share this notice with anyone who receives a copy.</p>
 <h2>Licence</h2>
 <p>Copyright © 2026 Wiseman. BLANDA is free software under the GNU Affero General Public License, version 3 only (AGPL-3.0-only). You can use, study, modify and redistribute it under the <a href="license.txt">licence</a>. It is provided without warranty, to the extent permitted by law. Third-party components retain their own licences. BLANDA uses JUCE under its AGPLv3 option.</p>
-<p>Open <strong>? → Guide → Read the licence</strong> for the full licence offline. Choose <strong>Notices &amp; privacy</strong> in the same guide to see third-party terms and the Windows privacy notice. When redistributing the Windows binaries, provide the corresponding application and build sources at the same download location without an extra charge. See the build guide.</p>
+<p>Open <strong>? → Guide → Read the licence</strong> for the full licence offline. Choose <strong>Notices &amp; privacy</strong> in the same guide to see third-party terms and the Windows privacy notice. When redistributing the Windows binaries, provide the corresponding application and build sources at the same download location without an extra charge. See the <a href="#build">build guide</a>.</p>
 <p>You can release your own music made with BLANDA, including commercial recordings, without paying a BLANDA royalty. Your own music and ordinary preset data do not inherit the software licence just because you used the instrument.</p>
-<h2>System requirements</h2>
+<h2 id="requirements">System requirements</h2>
 <p>Use Windows x64 with the Microsoft Edge WebView2 Evergreen Runtime and the <a href="https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/">Microsoft Visual C++ x64 Redistributable</a>. The standalone application works without a DAW. BLANDA uses a local interface and has no BLANDA account, online activation or subscription. Windows and its runtime components can check for updates separately. Windows 11 normally includes the Evergreen Runtime. If the editor cannot start, update or repair the stable Runtime in its default location and restart your host. Microsoft supplies the Runtime separately under its own terms.</p>
 <p>Back up projects before upgrading. Keep only one copy with the same class ID in plug-in scan folders. Keep preset folders in place.</p>
 <h2 id="install">Install BLANDA 2.0</h2>
-<p>Choose one Windows x64 download. Both contain the same plug-in. Close your DAW first. Check custom scan folders for duplicate copies.</p>
+<p>Choose one <a href="index.html#download">Windows x64 download</a>. Both contain the same plug-in. Close your DAW first. Check custom scan folders for duplicate copies.</p>
 <ul>
 <li><strong>Install BLANDA.exe</strong> requests administrator permission. Select <strong>Install</strong> to add the instrument for all users. Setup installs one file, <strong>BLANDA.vst3</strong>, in the system VST3 folder.</li>
 <li><strong>BLANDA.vst3</strong> is the same plug-in for manual installation. Copy it to <code>C:\Program Files\Common Files\VST3</code>. Back up any existing copy outside your scan folders before replacing it.</li>
@@ -77,9 +77,9 @@
 <h2>What is new in BLANDA 2.0</h2>
 <p>BLANDA 2.0 brings nine-digit seeds, new voicings across eleven families, pre-screened quick choices, Keep my FX, SAT memory and .blanda exchange for single sounds and pairs.</p>
 <p>It also introduces four layouts, contextual help, a searchable preset library, A/B comparison, per-slot undo and redo, Soundscape, new generator and effects processing, and expanded control over the three layers.</p>
-<h2>Credits</h2>
+<h2 id="credits">Credits</h2>
 <p>VST is a registered trademark of Steinberg Media Technologies GmbH.</p>
-<p>This software is based in part on the work of the Independent JPEG Group. See Notices &amp; privacy in the instrument or the Notices folder in the source for component licences and acknowledgements.</p>
+<p>This software is based in part on the work of the Independent JPEG Group. See Notices &amp; privacy in the instrument or the <a href="https://github.com/Visemannen/BLANDA/tree/v2.0/Notices">Notices folder in the source</a> for component licences and acknowledgements.</p>
 <h2 id="build">Build BLANDA 2.0 for Windows x64</h2>
 <p>The instrument is built with CMake 3.22 or later, a Windows SDK and a C++20 compiler. The tested toolchain is Visual Studio 2026 Build Tools with Desktop development with C++. The manifest helper uses C++17 for Windows UTF-8 paths.</p>
 <h2>Quick build</h2>
