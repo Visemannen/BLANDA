@@ -48,6 +48,7 @@ BlandaAudioProcessorEditor::BlandaAudioProcessorEditor (BlandaAudioProcessor& p,
                                     if (urlPath.endsWith (".html")) mimeType = "text/html";
                                     else if (urlPath.endsWith (".js")) mimeType = "text/javascript";
                                     else if (urlPath.endsWith (".css")) mimeType = "text/css";
+                                    else if (urlPath.endsWith (".txt")) mimeType = "text/plain";
                                     else if (urlPath.endsWith (".svg")) mimeType = "image/svg+xml";
 
                                     return juce::WebBrowserComponent::Resource {

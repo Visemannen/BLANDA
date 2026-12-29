@@ -15,17 +15,25 @@ ctest --test-dir build -C Release --output-on-failure
 
 For an existing installation, point JUCE_WEBVIEW2_PACKAGE_LOCATION to the parent directory of the extracted Microsoft.Web.WebView2.1.0.3485.44 package. The SDK and the WebView2 Runtime are separate. See [the user guide](README.md) for runtime requirements.
 
-Look under build/BLANDA_artefacts/Release for Standalone/BLANDA.exe and VST3/BLANDA.vst3. Keep the entire bundle including its Resources directory. The two CTest cases run without a sound device or a DAW. Do not register older development builds alongside this one.
+Look under build/BLANDA_artefacts/Release for Standalone/BLANDA.exe and VST3/BLANDA.vst3. The default build creates a standard bundle with its Resources directory. The two CTest cases run without a sound device or a DAW. Do not register older development builds alongside this one.
 
 ## Offline build
 
-Extract BLANDA-2.0-AGPL-source.zip and BLANDA-2.0-build-sources.zip side by side. From the extracted BLANDA directory, with the compiler and Windows SDK installed, run the following commands. No NuGet, Node or network access is required for this build.
+Extract BLANDA-2.0-Direct-source.zip and BLANDA-2.0-build-sources.zip side by side. From the extracted BLANDA directory, with the compiler and Windows SDK installed, run the following commands. No NuGet, Node or network access is required for this build.
 
 ~~~powershell
 cmake -S . -B build -G "Visual Studio 18 2026" -A x64 "-DFETCHCONTENT_SOURCE_DIR_JUCE:PATH=$PWD/../BuildSources/JUCE" "-DBLANDA_VST3_SDK:PATH=$PWD/../BuildSources/VST3_SDK" "-DBLANDA_WEBVIEW_HEADERS:PATH=$PWD/../BuildSources/WebView2"
 cmake --build build --config Release --parallel 1
 ctest --test-dir build -C Release --output-on-failure
 ~~~
+
+## Two Windows downloads
+
+From the source root, run `Installer\Build-Installer.cmd build` after a successful Release build. This uses Windows PowerShell and the .NET Framework 4 x64 C# compiler. Use a fresh Downloads output directory for each build.
+
+The build/Downloads directory contains just **Install BLANDA.exe** and **BLANDA.vst3**. The first is an unsigned first-install helper. The second is the x64 module from inside the standard VST3 bundle. The helper embeds this file, its SHA-256 digest, the licence and the notices. It checks the staged copy and refuses to replace an existing BLANDA. It installs no standalone application, shortcuts, presets or runtime components. The integrity check verifies the copy and cannot authenticate the publisher.
+
+Run `build\Release\CheckVST3.exe build\Downloads\BLANDA.vst3` and test plug-in discovery in the target host before distribution. Keep the matching application source, installer code, build scripts, dependency sources and checksums available alongside the downloads.
 
 ## Interface
 

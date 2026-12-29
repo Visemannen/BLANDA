@@ -8,7 +8,7 @@ Free and open source under [GNU AGPL version 3](LICENSE). See [building from sou
 
 Version **2.0** · Preset format 1 · Recipe 13
 
-A three-layer synthesizer for Windows x64, available as a VST® 3 instrument and a standalone application.
+A three-layer synthesizer for Windows x64, available as a VST® 3 instrument. You can also build a standalone application from source.
 
 ![BLANDA in Studio Console view](docs/blanda.png)
 
@@ -22,7 +22,7 @@ WebView2 also sends required diagnostic data. Optional diagnostics follow your W
 
 Copyright © 2026 Wiseman. BLANDA is free software under the GNU Affero General Public License, version 3 only (AGPL-3.0-only). You can use, study, modify and redistribute it under the [licence](LICENSE). It is provided without warranty, to the extent permitted by law. Third-party components retain their own licences. BLANDA uses JUCE under its AGPLv3 option.
 
-Open **? → Guide → Read the licence** for the full licence offline. When redistributing the Windows binaries, provide the corresponding application and build sources at the same download location without an extra charge. See [the build guide](BUILD.md).
+Open **? → Guide → Read the licence** for the full licence offline. Choose **Notices & privacy** in the same guide to see third-party terms and the Windows privacy notice. When redistributing the Windows binaries, provide the corresponding application and build sources at the same download location without an extra charge. See [the build guide](BUILD.md).
 
 You can release your own music made with BLANDA, including commercial recordings, without paying a BLANDA royalty. Your own music and ordinary preset data do not inherit the software licence just because you used the instrument.
 
@@ -30,11 +30,18 @@ You can release your own music made with BLANDA, including commercial recordings
 
 Use Windows x64 with the Microsoft Edge WebView2 Evergreen Runtime and the [Microsoft Visual C++ x64 Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/). The standalone application works without a DAW. BLANDA uses a local interface and has no BLANDA account, online activation or subscription. Windows and its runtime components can check for updates separately. Windows 11 normally includes the Evergreen Runtime. If the editor cannot start, update or repair the stable Runtime in its default location and restart your host. Microsoft supplies the Runtime separately under its own terms.
 
-Back up projects before upgrading. Keep only one bundle with the same class ID in plug-in scan folders. Keep preset folders in place.
+Back up projects before upgrading. Keep only one copy with the same class ID in plug-in scan folders. Keep preset folders in place.
 
 ## Get started
 
-Copy the entire **BLANDA.vst3** folder into your Windows VST3 folder and rescan instruments in your host. The standard location is `C:\Program Files\Common Files\VST3`. The editor uses Microsoft Edge WebView2 Runtime. For standalone use, launch **BLANDA.exe** and select your audio and MIDI devices.
+Choose one Windows x64 download. Both contain the same plug-in. Close your DAW first.
+
+- **Install BLANDA.exe** asks for administrator permission and copies only **BLANDA.vst3** into the system VST3 folder. It stops if it finds an existing BLANDA file or bundle in a standard location. Check custom folders too.
+- **BLANDA.vst3** is the single plug-in file. Copy it directly into `C:\Program Files\Common Files\VST3` if you prefer manual installation.
+
+Both downloads are unsigned. Check the SHA-256 digest against the published checksums before use. Windows may show a warning or block an unknown application. Only use files from a trusted source.
+
+Restart your host and rescan instruments. To uninstall, close the host and remove only the file you installed. Your presets stay in place. If your host requires a VST3 bundle, use the full bundle from a source build in place of the single file.
 
 Play a chord, choose a family and press **∞ BLANDA**. If you like the sound, select **B+**. This creates a copy and switches to B. Try **Roll** in the effects section, then switch between **A** and **B**. To keep both sounds in one preset, select Save and choose **Both versions**.
 
@@ -106,4 +113,4 @@ It also introduces four layouts, contextual help, a searchable preset library, A
 
 VST is a registered trademark of Steinberg Media Technologies GmbH.
 
-This software is based in part on the work of the Independent JPEG Group. See the accompanying Notices folder for component licences and acknowledgements.
+This software is based in part on the work of the Independent JPEG Group. See Notices & privacy in the instrument or the Notices folder in the source for component licences and acknowledgements.

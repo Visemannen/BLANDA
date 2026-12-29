@@ -5,19 +5,25 @@
 <main class="wrap manual"><p class="label">WISEMAN &nbsp; / &nbsp; USER GUIDE</p>
 <h1>BLANDA</h1>
 <p>Version <strong>2.0</strong> · Preset format 1 · Recipe 13</p>
-<p>A three-layer synthesizer for Windows x64, available as a VST® 3 instrument and a standalone application.</p>
+<p>A three-layer synthesizer for Windows x64, available as a VST® 3 instrument. You can also build a standalone application from source.</p>
 <h2>Windows privacy notice</h2>
 <p>BLANDA&#x27;s Windows editor uses the separately installed Microsoft Edge WebView2 Runtime. It includes Microsoft Defender SmartScreen, which collects and sends information about your use to Microsoft. See the <a href="https://aka.ms/privacy">Microsoft Privacy Statement</a> and <a href="https://learn.microsoft.com/en-us/microsoft-edge/privacy-whitepaper#smartscreen">SmartScreen in Microsoft Edge</a>.</p>
 <p>WebView2 also sends required diagnostic data. Optional diagnostics follow your Windows settings under <strong>Privacy &amp; security → Diagnostics &amp; feedback</strong>. See <a href="https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/data-privacy">Data and privacy in WebView2</a>. These Microsoft services are separate from BLANDA. Please share this notice with anyone who receives a copy.</p>
 <h2>Licence</h2>
 <p>Copyright © 2026 Wiseman. BLANDA is free software under the GNU Affero General Public License, version 3 only (AGPL-3.0-only). You can use, study, modify and redistribute it under the <a href="license.txt">licence</a>. It is provided without warranty, to the extent permitted by law. Third-party components retain their own licences. BLANDA uses JUCE under its AGPLv3 option.</p>
-<p>Open <strong>? → Guide → Read the licence</strong> for the full licence offline. When redistributing the Windows binaries, provide the corresponding application and build sources at the same download location without an extra charge. See the build guide.</p>
+<p>Open <strong>? → Guide → Read the licence</strong> for the full licence offline. Choose <strong>Notices &amp; privacy</strong> in the same guide to see third-party terms and the Windows privacy notice. When redistributing the Windows binaries, provide the corresponding application and build sources at the same download location without an extra charge. See the build guide.</p>
 <p>You can release your own music made with BLANDA, including commercial recordings, without paying a BLANDA royalty. Your own music and ordinary preset data do not inherit the software licence just because you used the instrument.</p>
 <h2>System requirements</h2>
 <p>Use Windows x64 with the Microsoft Edge WebView2 Evergreen Runtime and the <a href="https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/">Microsoft Visual C++ x64 Redistributable</a>. The standalone application works without a DAW. BLANDA uses a local interface and has no BLANDA account, online activation or subscription. Windows and its runtime components can check for updates separately. Windows 11 normally includes the Evergreen Runtime. If the editor cannot start, update or repair the stable Runtime in its default location and restart your host. Microsoft supplies the Runtime separately under its own terms.</p>
-<p>Back up projects before upgrading. Keep only one bundle with the same class ID in plug-in scan folders. Keep preset folders in place.</p>
+<p>Back up projects before upgrading. Keep only one copy with the same class ID in plug-in scan folders. Keep preset folders in place.</p>
 <h2>Get started</h2>
-<p>Copy the entire <strong>BLANDA.vst3</strong> folder into your Windows VST3 folder and rescan instruments in your host. The standard location is <code>C:\Program Files\Common Files\VST3</code>. The editor uses Microsoft Edge WebView2 Runtime. For standalone use, launch <strong>BLANDA.exe</strong> and select your audio and MIDI devices.</p>
+<p>Choose one Windows x64 download. Both contain the same plug-in. Close your DAW first.</p>
+<ul>
+<li><strong>Install BLANDA.exe</strong> asks for administrator permission and copies only <strong>BLANDA.vst3</strong> into the system VST3 folder. It stops if it finds an existing BLANDA file or bundle in a standard location. Check custom folders too.</li>
+<li><strong>BLANDA.vst3</strong> is the single plug-in file. Copy it directly into <code>C:\Program Files\Common Files\VST3</code> if you prefer manual installation.</li>
+</ul>
+<p>Both downloads are unsigned. Check the SHA-256 digest against the published checksums before use. Windows may show a warning or block an unknown application. Only use files from a trusted source.</p>
+<p>Restart your host and rescan instruments. To uninstall, close the host and remove only the file you installed. Your presets stay in place. If your host requires a VST3 bundle, use the full bundle from a source build in place of the single file.</p>
 <p>Play a chord, choose a family and press <strong>∞ BLANDA</strong>. If you like the sound, select <strong>B+</strong>. This creates a copy and switches to B. Try <strong>Roll</strong> in the effects section, then switch between <strong>A</strong> and <strong>B</strong>. To keep both sounds in one preset, select Save and choose <strong>Both versions</strong>.</p>
 <h2>Find your way around</h2>
 <ul>
@@ -63,7 +69,7 @@
 <p><strong>1.0</strong> was the first public release.</p>
 <h2>Credits</h2>
 <p>VST is a registered trademark of Steinberg Media Technologies GmbH.</p>
-<p>This software is based in part on the work of the Independent JPEG Group. See the accompanying Notices folder for component licences and acknowledgements.</p>
+<p>This software is based in part on the work of the Independent JPEG Group. See Notices &amp; privacy in the instrument or the Notices folder in the source for component licences and acknowledgements.</p>
 <h2 id="build">Build BLANDA 2.0 for Windows x64</h2>
 <p>The instrument is built with CMake 3.22 or later, a Windows SDK and a C++20 compiler. The tested toolchain is Visual Studio 2026 Build Tools with Desktop development with C++. The manifest helper uses C++17 for Windows UTF-8 paths.</p>
 <h2>Quick build</h2>
@@ -75,14 +81,18 @@ cmake --build build --config Release --parallel 1
 ctest --test-dir build -C Release --output-on-failure
 </code></pre>
 <p>For an existing installation, point JUCE_WEBVIEW2_PACKAGE_LOCATION to the parent directory of the extracted Microsoft.Web.WebView2.1.0.3485.44 package. The SDK and the WebView2 Runtime are separate. See the user guide for runtime requirements.</p>
-<p>Look under build/BLANDA_artefacts/Release for Standalone/BLANDA.exe and VST3/BLANDA.vst3. Keep the entire bundle including its Resources directory. The two CTest cases run without a sound device or a DAW. Do not register older development builds alongside this one.</p>
+<p>Look under build/BLANDA_artefacts/Release for Standalone/BLANDA.exe and VST3/BLANDA.vst3. The default build creates a standard bundle with its Resources directory. The two CTest cases run without a sound device or a DAW. Do not register older development builds alongside this one.</p>
 <h2>Offline build</h2>
-<p>Extract BLANDA-2.0-AGPL-source.zip and BLANDA-2.0-build-sources.zip side by side. From the extracted BLANDA directory, with the compiler and Windows SDK installed, run the following commands. No NuGet, Node or network access is required for this build.</p>
+<p>Extract BLANDA-2.0-Direct-source.zip and BLANDA-2.0-build-sources.zip side by side. From the extracted BLANDA directory, with the compiler and Windows SDK installed, run the following commands. No NuGet, Node or network access is required for this build.</p>
 <pre><code>
 cmake -S . -B build -G &quot;Visual Studio 18 2026&quot; -A x64 &quot;-DFETCHCONTENT_SOURCE_DIR_JUCE:PATH=$PWD/../BuildSources/JUCE&quot; &quot;-DBLANDA_VST3_SDK:PATH=$PWD/../BuildSources/VST3_SDK&quot; &quot;-DBLANDA_WEBVIEW_HEADERS:PATH=$PWD/../BuildSources/WebView2&quot;
 cmake --build build --config Release --parallel 1
 ctest --test-dir build -C Release --output-on-failure
 </code></pre>
+<h2>Two Windows downloads</h2>
+<p>From the source root, run <code>Installer\Build-Installer.cmd build</code> after a successful Release build. This uses Windows PowerShell and the .NET Framework 4 x64 C# compiler. Use a fresh Downloads output directory for each build.</p>
+<p>The build/Downloads directory contains just <strong>Install BLANDA.exe</strong> and <strong>BLANDA.vst3</strong>. The first is an unsigned first-install helper. The second is the x64 module from inside the standard VST3 bundle. The helper embeds this file, its SHA-256 digest, the licence and the notices. It checks the staged copy and refuses to replace an existing BLANDA. It installs no standalone application, shortcuts, presets or runtime components. The integrity check verifies the copy and cannot authenticate the publisher.</p>
+<p>Run <code>build\Release\CheckVST3.exe build\Downloads\BLANDA.vst3</code> and test plug-in discovery in the target host before distribution. Keep the matching application source, installer code, build scripts, dependency sources and checksums available alongside the downloads.</p>
 <h2>Interface</h2>
 <p>The generated interface is included in ui/dist. To change it, edit ui/index.html, ui/src/console.js and ui/src/console.css. Run npm ci and npm run build from ui with a Node version supported by Vite 8, then repeat the CMake steps above. Reconfiguration updates the hashed asset filenames. No hosted application is needed.</p>
 <h2>External sources and reproducibility</h2>
