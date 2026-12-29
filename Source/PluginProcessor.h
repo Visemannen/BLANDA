@@ -67,6 +67,7 @@ class BlandaAudioProcessor : public juce::AudioProcessor
     void rollEffects(Seed seed, bool chaos=false, bool width=false);
     void rollMacros(Seed seed, bool wobble);
     void rollLayer(int layer, Seed seed);
+    blanda::LayerRoutes layerRoutes() const { return {routeBits.load()}; }
     void restore(const juce::ValueTree &);
     void undo();
     // The inactive patch is data only. Project recall restores both slots without history.
@@ -89,6 +90,7 @@ class BlandaAudioProcessor : public juce::AudioProcessor
     void applyLayer(int layer, Seed seed);
     void cacheParameters();
     Director::Controls controls() const noexcept;
+    std::atomic<int> routeBits{0};
     std::atomic<unsigned> revision{0}, generation{0};
     std::atomic<bool> classicChaos{false}, classicFx{false};
     Director::Controls last{};

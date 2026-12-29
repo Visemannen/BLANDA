@@ -57,6 +57,12 @@ struct Share
         if(strict && version!="13")return {};
         defaults.loadSeedOnly(r.seed,r.sync);
         auto base=defaults.snapshot();
+        if (version=="13" && state.hasProperty("layerRoutes"))
+        {
+            const LayerRoutes routes{int(state["layerRoutes"])};
+            if (!routes.valid()) return {};
+            if (routes.bits) base.setProperty("layerRoutes",routes.bits,nullptr);
+        }
         if(!options(r.options,strict))return {};
         base.setProperty("ui_state",r.options,nullptr);
         for(auto key:{"fxModel","chaosModel","driveHold","lastDrive"})

@@ -222,7 +222,7 @@ juce::var BlandaAudioProcessorEditor::uiState()
     juce::Array<juce::var> values,engines;
     for (auto id:controls) values.add(processor.getVTS().getParameter(id)->getValue());
     auto seed=processor.exactSeed();
-    for (int j=0;j<3;++j) engines.add(PresetManager::engine(seed,j,processor.exactSeed(j)));
+    for (int j=0;j<3;++j) engines.add(PresetManager::engine(seed,j,processor.exactSeed(j),processor.layerRoutes()));
     obj->setProperty("v",values);
     obj->setProperty("eng",engines);
     obj->setProperty("seed",juce::String(seed));

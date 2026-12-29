@@ -24,6 +24,12 @@ class AttackEngine final : public EngineBase
         index = .42f + r.nextFloat() * (bass ? 1.12f : 1.55f);
         fall = std::exp(-1.f / (sr * (.045f + r.nextFloat() * .125f)));
         p = {.005f, (bass ? .12f : .22f) + r.nextFloat() * .26f, bass ? .025f : .09f, .12f};
+        // The local PM voice must carry held notes as well as the initial hit.
+        if (hint == 8)
+        {
+            p.sustain = .32f + .3f * r.nextFloat();
+            p.decay = .12f + .38f * r.nextFloat();
+        }
         env.reset();
         env.setParameters(p);
         phase = 0;

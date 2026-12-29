@@ -28,6 +28,7 @@ static void sharingTests()
             if(shared && (id=="gain"||id=="fx_link"))continue;
             check(value(t,id)==value(u,id),id.toRawUTF8());
         }
+        check(int(t.getProperty("layerRoutes",0))==int(u.getProperty("layerRoutes",0)),"layer routes");
         if(!shared)for(auto key:{"fxModel","chaosModel","driveHold","lastDrive","recipeVersion","ui_state"})
             check(t[key].toString()==u[key].toString(),key);
     };
@@ -85,6 +86,9 @@ static void sharingTests()
     bad([](auto&,auto& t){t.removeChildElement(t.getFirstChildElement(),true);});
     bad([](auto& doc,auto&){doc.removeChildElement(doc.getChildByName("VersionB"),true);});
     bad([](auto&,auto& t){t.removeAttribute("lastDrive");});
+    bad([](auto&,auto& t){t.setAttribute("layerRoutes",7);});
+    bad([](auto&,auto& t){t.setAttribute("layerRoutes",2);}); // would share L2's engine
+    bad([](auto&,auto& t){t.setAttribute("layerRoutes","4.25");});
     pair.b={};auto single=dir.getChildFile("Single.blanda");
     check(pair.write(single)&&Share::decode(PresetManager::readExternal(single).get(),"",true).valid(),"single");
     juce::XmlElement old("BLANDA_PRESET");old.setAttribute("seed","1377");

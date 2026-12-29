@@ -162,6 +162,58 @@ inline Family arrangement(Seed seed)
     }
     return f;
 }
+// A voice owns one instance of each of the five engines. Number the three
+// original engines first and the two spares last. A local roll can then
+// borrow a spare without moving either neighbour, even on a held chord.
+// Each three-bit field is zero for the original recipe, or a one-based
+// slot in this permutation. Base-seed automation preserves uniqueness.
+struct LayerRoutes
+{
+    int bits = 0;
+    int field(int layer) const { return (bits >> (3 * layer)) & 7; }
+    int slot(int layer) const { return field(layer) ? field(layer) - 1 : layer; }
+    bool valid() const
+    {
+        if (bits < 0 || bits > 511) return false;
+        int used = 0;
+        for (int i = 0; i < 3; ++i)
+        {
+            if (field(i) > 5 || (used & (1 << slot(i)))) return false;
+            used |= 1 << slot(i);
+        }
+        return true;
+    }
+    LayerRoutes next(int layer, Seed variation) const
+    {
+        int choice = int(derive(variation, 104 + layer) & 1);
+        for (int i = 0; i < 5; ++i)
+        {
+            if (i == slot(0) || i == slot(1) || i == slot(2)) continue;
+            if (choice-- == 0)
+                return {(bits & ~(7 << (layer * 3))) | ((i + 1) << (layer * 3))};
+        }
+        return *this;
+    }
+    Family apply(Family family) const
+    {
+        if (!bits) return family;
+        std::array<Kind, 5> pool{family.engine[0], family.engine[1], family.engine[2]};
+        int n = 3;
+        for (auto k : {Sub, Wave, FM, Noise, Attack})
+            if (k != pool[0] && k != pool[1] && k != pool[2]) pool[n++] = k;
+        // Match engine output before applying the user's volume and pan.
+        constexpr float gain[]{1.55f, 1.65f, .98f, 1.45f, .74f};
+        constexpr float role[]{1.f, .56f, .54f};
+        for (int i = 0; i < 3; ++i)
+            if (field(i))
+            {
+                family.engine[i] = pool[slot(i)];
+                family.gain[i] = gain[family.engine[i]] * role[i];
+            }
+        return family;
+    }
+};
+
 inline int octave(Seed seed, int layer)
 {
     if (seed < bankSize || layer != 1)

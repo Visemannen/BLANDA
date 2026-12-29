@@ -114,7 +114,7 @@ static void skinTests()
         {
             auto variant=r.number("layer"+juce::String(j+1)+"_",-1);
             check(variant==p.exactSeed(j) &&
-                  PresetManager::engine(r.seed,j,variant)==p.getDirector().getLayerEngineTag(j),"index engine");
+                  PresetManager::engine(r.seed,j,variant,{int(r.state.getProperty("layerRoutes",0))})==p.getDirector().getLayerEngineTag(j),"index engine");
         }
     }
     check(pm.savePreset("Pair",16777217,false,"","","",false,"",first.createXml(),false,"Warm, Intro",second.createXml()),"pair save");

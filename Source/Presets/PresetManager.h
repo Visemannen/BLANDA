@@ -122,10 +122,10 @@ public:
         auto f=file(name,cat);
         return f!=File{} && f.existsAsFile() && stamp.isNotEmpty() && this->stamp(name,cat)==stamp;
     }
-    static String engine(blanda::Seed seed, int j, blanda::Seed variant)
+    static String engine(blanda::Seed seed, int j, blanda::Seed variant, blanda::LayerRoutes routes)
     {
         constexpr const char* names[]{"SUB","WT","FM","NZ","PM","AIR","BOW","GLS","PLS","REED"};
-        const auto kind=blanda::arrangement(seed).engine[j];
+        const auto kind=routes.apply(blanda::arrangement(seed)).engine[j];
         return names[kind==blanda::Noise ? 5+int(blanda::textureStyle(blanda::layerSeedFor(seed,variant,j))) : int(kind)];
     }
     struct Record
@@ -160,6 +160,12 @@ public:
             auto* p=wrap->getFirstChildElement();
             if (!p || !p->hasTagName("Parameters")) return {};
             r.state=juce::ValueTree::fromXml(*p);
+            if (r.state.hasProperty("layerRoutes"))
+            {
+                const auto text = r.state["layerRoutes"].toString();
+                const blanda::LayerRoutes routes{text.getIntValue()};
+                if (text != String(routes.bits) || !routes.valid()) return {};
+            }
             std::set<String> seen;
             for (auto child:r.state)
             {
@@ -286,7 +292,7 @@ public:
         juce::Array<juce::var> eng,on,vol;
         for(int j=0;j<3;++j){
             auto prefix="layer"+String(j+1)+"_";
-            eng.add(engine(r.seed,j,r.number(prefix,-1)));
+            eng.add(engine(r.seed,j,r.number(prefix,-1),{int(r.state.getProperty("layerRoutes",0))}));
             on.add(r.value(prefix+"enabled",j==2?0.f:1.f)>.5f);
             vol.add(r.value(prefix+"vol",-1.f));
         }

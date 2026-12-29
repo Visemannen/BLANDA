@@ -145,6 +145,7 @@ static void demos(std::string prefix)
 #include "generator.h"
 #include "skins.h"
 #include "sharing.h"
+#include "layer_roll.h"
 #include "chaos.h"
 #include "effect_checks.h"
 #include "texture.h"
@@ -368,6 +369,7 @@ int main(int argc, char **argv)
         if (argc > 1)
             demos(argv[1]);
 #ifndef LEGACY
+        layerRollTests();
         sharingTests();
         skinTests();
         displayTests();

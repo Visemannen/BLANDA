@@ -96,6 +96,7 @@ class Director
         bool sync;
         double bpm;
         bool classicChaos = false, classicFx = false;
+        blanda::LayerRoutes routes{};
     };
   private:
     Controls base{};
@@ -175,7 +176,9 @@ class Director
         if (changed && family) bridge = true;
         loaded = ctl.generation;
         currentSeed = ctl.seed;
-        if (changed) voicing = blanda::arrangement(currentSeed);
+        const auto previousRoutes = base.routes;
+        if (changed || previousRoutes.bits != ctl.routes.bits)
+            voicing = ctl.routes.apply(blanda::arrangement(currentSeed));
         family = &voicing;
         base = ctl;
         const float depth = ctl.classicChaos ? 0.f : blanda::ChaosMotion::depth(ctl.colour.chaos);
@@ -209,7 +212,8 @@ class Director
             const auto &l = ctl.layers[k];
             auto &s = strip[k];
             auto seed = blanda::layerSeedFor(currentSeed, l.seed, k);
-            bool refresh = changed || layerSeed[k] != seed;
+            const bool rolled = ctl.routes.field(k) != 0;
+            bool refresh = changed || layerSeed[k] != seed || ctl.routes.field(k) != previousRoutes.field(k);
             layerSeed[k] = seed;
             if (refresh)
             {
@@ -228,8 +232,12 @@ class Director
                 auto *e = v.layers[k] = v.select(family->engine[k]);
                 if (refresh)
                 {
-                    e->setStyle(blanda::articulation(currentSeed));
-                    e->randomize(seed, family->hint);
+                    e->setStyle(rolled ? int(blanda::derive(seed, 108) % 3) : blanda::articulation(currentSeed));
+                    // Use the full texture voice and a pitched PM body for local rolls.
+                    int hint = family->hint;
+                    if (rolled && family->engine[k] == blanda::Noise) hint = 3;
+                    if (rolled && family->engine[k] == blanda::Attack) hint = 8;
+                    e->randomize(seed, hint);
                 }
                 if (refresh || s.attack != a || s.release != rel)
                     e->setAttackRelease(a, rel);

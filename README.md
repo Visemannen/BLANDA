@@ -67,7 +67,7 @@ Play a chord, choose a family and press **∞ BLANDA**. If you like the sound, s
 
 ## Control the next sound
 
-A layer's power state determines what plays now. **Next ∞** shows what will start on the next roll. All three layers receive a new base recipe. Layer one starts every time. **Link** makes a group follow ∞. **Roll** changes a group locally. **Hold** protects a control from both kinds of roll. You can still edit it manually, automate it or recall a different preset.
+A layer's power state determines what plays now. **Next ∞** shows what will start on the next roll. All three layers receive a new base recipe. Layer one starts every time. **Link** makes a group follow ∞. **Roll** changes a group locally. The circular arrow on an active layer switches to a different engine and changes that layer’s tone, attack, release and filters. It keeps volume, pan, the other layers, macros and FX. Use Undo to go back. Save a preset to keep local rolls. **Hold** protects a control from both kinds of roll. You can still edit it manually, automate it or recall a different preset.
 
 **Chaos** changes how the sound behaves. It never picks the seed. **Drive** adds saturation. Click **SAT ON** to hear the sound with Drive at zero, then click **SAT OFF** to restore the amount. Small nonzero settings display as **<1%**. **Sync** sets delay time and chorus rate to musical divisions.
 

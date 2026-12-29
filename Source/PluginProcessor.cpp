@@ -102,6 +102,7 @@ Director::Controls BlandaAudioProcessor::controls() const noexcept
     c.classicChaos = classicChaos.load();
     c.classicFx = classicFx.load();
     c.seed = exactSeed();
+    c.routes = layerRoutes();
     c.sync = syncParam->load() > .5f;
     for (int i = 0; i < 3; ++i)
     {
@@ -137,8 +138,19 @@ void BlandaAudioProcessor::applyLayer(int i, Seed seed)
     setSeed(i, seed);
     auto id = prefix(i);
     const auto patch = exactSeed();
-    const auto ar = blanda::timing(blanda::arrangement(patch), seed < 0 ? patch : seed, i,
-                                   blanda::layerSeedFor(patch, seed, i));
+    const auto routes = layerRoutes().next(i, seed);
+    routeBits.store(routes.bits);
+    const auto family = routes.apply(blanda::arrangement(patch));
+    auto ar = blanda::timing(family, seed, i, blanda::layerSeedFor(patch, seed, i));
+    juce::Random r(blanda::derive(seed, 111 + i));
+    const bool slow = family.hint == 2 || family.hint == 3 || family.hint == 7;
+    // Keep an audible front edge even when a pad normally takes over a second to bloom.
+    ar.attack = juce::jlimit(.003f, slow ? .16f : .042f, ar.attack * (.45f + r.nextFloat()));
+    if (slow && family.engine[i] != blanda::Attack)
+        ar.attack = .006f + .15f * r.nextFloat();
+    ar.release = juce::jlimit(.045f, 3.2f, ar.release * (.75f + .6f * r.nextFloat()));
+    setRaw(id + "lp", .78f + .22f * r.nextFloat());
+    setRaw(id + "hp", (i == 0 || family.hint == 0 ? .08f : .22f) * r.nextFloat());
     setRaw(id + "atk", std::sqrt(ar.attack / 4));
     setRaw(id + "rel", std::sqrt(ar.release / 5));
 }
@@ -197,7 +209,7 @@ void BlandaAudioProcessor::rollLayer(int layer, Seed seed)
 {
     if (layer < 0 || layer >= 3 || !blanda::valid(seed)) return;
     const juce::ScopedLock lock(stateLock);
-    remember("L"+juce::String(layer+1)+" variation");
+    remember("L"+juce::String(layer+1)+" sound");
     ++revision;
     applyLayer(layer, seed);
     ++revision;
@@ -245,6 +257,7 @@ void BlandaAudioProcessor::applySound(Seed seed, const blanda::Context &ctx, boo
         setRaw("gain", .668f);
         uiOptions.clear();
     }
+    routeBits.store(0);
     setSeed(-1, seed);
     for (int i = 0; i < 3; ++i)
     {
@@ -300,6 +313,8 @@ juce::ValueTree BlandaAudioProcessor::snapshot()
 {
     const juce::ScopedLock lock(stateLock);
     auto state = vts.copyState();
+    if (auto bits = routeBits.load()) state.setProperty("layerRoutes", bits, nullptr);
+    else state.removeProperty("layerRoutes", nullptr);
     state.setProperty("lastDrive",identity.lastDrive,nullptr);
     state.setProperty("recipeVersion", 13, nullptr); // split-bank storage, including mixed legacy layers
     state.setProperty("fxModel", classicFx.load() ? 0 : 1, nullptr);
@@ -535,6 +550,8 @@ void BlandaAudioProcessor::restoreSnapshot(juce::ValueTree state)
     classicFx.store(int(state.getProperty("fxModel", 0)) == 0);
     classicChaos.store(int(state.getProperty("chaosModel", 0)) == 0);
     uiOptions = state["ui_state"].toString();
+    blanda::LayerRoutes routes{int(state.getProperty("layerRoutes", 0))};
+    routeBits.store(routes.valid() ? routes.bits : 0);
     vts.replaceState(state);
     ++generation;
     ++revision;
