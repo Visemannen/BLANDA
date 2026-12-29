@@ -23,10 +23,10 @@ footer{border-top:1px solid var(--edge);border-bottom:none;padding:26px 0;color:
 @media(max-width:61.25rem){.hero{grid-template-columns:minmax(0,1fr);gap:0;justify-items:center;text-align:center;padding:30px 0 46px}
 .intro{display:contents}.hero{reading-flow:grid-rows}
 .hero .label{margin-bottom:8px}
-.hero .lead{text-wrap:balance}.hero .console{grid-row:3;width:100%;margin:22px 0 6px}
+.hero .lead{text-wrap:balance}.lead span{display:inline-block}.hero .console{grid-row:3;width:100%;margin:22px 0 6px}
 .hero .actions{margin:24px 0 12px}
 .body,.lead{max-width:570px}h1{font-size:clamp(54px,11vw,90px)}.caption{display:grid;gap:14px}.caption>p{max-width:560px}.steps{gap:28px 4%}}
-@media(max-width:42.5rem){nav{gap:16px;font-size:0.8125rem}nav a:nth-child(2){display:none}.brand{font-size:0.6875rem;gap:6px}.brand svg{width:28px}header .wrap{min-height:60px}.hero{padding:22px 0 34px}.hero .console{margin:17px 0 4px}.actions{gap:18px;font-size:0.8125rem}.button{padding:12px 16px}.meta{font-size:0.6875rem}.steps{grid-template-columns:1fr;gap:0}#listen,#play{padding:36px 0}.label{font-size:0.6875rem;margin-bottom:14px}}
+@media(max-width:42.5rem){nav{gap:16px;font-size:0.8125rem}nav a[href="#play"]{display:none}.brand{font-size:0.6875rem;gap:6px}.brand svg{width:28px}header .wrap{min-height:60px}.hero{padding:22px 0 34px}.hero .console{margin:17px 0 4px}.actions{gap:18px;font-size:0.8125rem}.button{padding:12px 16px}.meta{font-size:0.6875rem}.steps{grid-template-columns:1fr;gap:0}#listen,#play{padding:36px 0}.label{font-size:0.6875rem;margin-bottom:14px}}
 @media(max-width:23.125rem){.actions{gap:12px}.button{padding:11px}.meta{font-size:0.625rem}footer{font-size:0.625rem}}
 .discord{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;color:var(--gold);font-size:0.875rem;font-weight:600;line-height:1.35;padding:9px 14px;border:1px solid #977144;border-radius:6px;background:#ffca8809}
 .discord svg{color:inherit}.discord span{font-size:0.75rem}
@@ -125,7 +125,7 @@ nav{row-gap:8px}
   .hero{padding-block:14px 28px}
   .hero .label{display:none}
   .hero h1{font-size:clamp(36px,10svh,54px)}
-  .hero .console{margin-top:12px;width:min(100%,max(52vw,calc((100svh - 156px)*1.59)));grid-row:2}
+  .hero .console{margin-top:12px;width:min(100%,max(42vw,calc((100svh - 156px)*1.59)));grid-row:2}
 }
 @container library (min-width:38.001rem) and (max-width:50rem){
   .motion,.racktitle small{display:none}
