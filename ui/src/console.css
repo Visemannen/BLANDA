@@ -45,9 +45,13 @@ small,.bar strong,.forecast,footer b,.label,.tag,.well small,.title{font:650 12p
 .on em:before,.led:before,.forecast i:before,.source b:before{content:'';width:7px;height:7px;background:#161617;box-shadow:inset 0 1px 2px #000,0 1px 1px #fff4;border-radius:50%}
 .on[aria-pressed=true] em:before,.led[aria-pressed=true]:before,.forecast i.in:before,.source b:before{background:var(--ch,var(--led));box-shadow:0 0 6px color-mix(in srgb,var(--ch,var(--led)) 48%,transparent),inset 0 1px 2px #fff8}
 .on[aria-pressed=false] em{color:var(--soft)}
-.strip .pair{display:flex;grid-column:span 2;gap:9px;justify-content:center}
+.strip .pair{display:flex;grid-column:span 2;gap:4px;justify-content:center}
 .pair button,.bar button,footer button,footer select,.lock,.tabs button{background:var(--key);box-shadow:var(--shadow);border:1px solid #181716;height:29px;padding:0 10px;font-size:12px;letter-spacing:.035em}
-.pair button,.bar button{height:28px}.pair .local{width:36px}.pair .auto{flex:1}
+.pair button,.bar button{height:28px}.pair .local{width:32px;padding:0}.pair .auto{flex:1;padding:0 4px}
+.pair .layerHold{width:26px;padding:0;color:var(--soft)}
+.pair .layerHold svg{width:16px;height:16px}
+.pair .layerHold[aria-pressed=true]{color:var(--ch);background:#24221f;box-shadow:inset 0 1px 3px #0009}
+.scenic .pair .layerHold[aria-pressed=true]{background:#f9e3be;color:#763817}
 .pair .auto[disabled]{opacity:.9;background:none;box-shadow:none;border:1px solid var(--line)}
 .pair .auto[aria-pressed=true],.bar button[aria-pressed=true],#sync[aria-pressed=true],.lock[aria-pressed=true],.tabs button[aria-pressed=true]{color:var(--ch,var(--led));background:linear-gradient(#211f1b,#26221d);box-shadow:inset 0 1px 3px #000a,0 1px 1px #fff3;border-color:#1a1815}
 .local svg,.bar svg{width:15px;height:15px}
@@ -190,7 +194,8 @@ footer b{font-size:12px;letter-spacing:.2em;margin:0 3px 0 4px}footer select{pad
 .scenic .fx{grid-area:4/3/5/-1}.scenic .voices{grid-area:4/1/5/3;grid-template-columns:1fr}
 .scenic .strip,.live .strip{grid-template-columns:96px 81px repeat(6,1fr);grid-template-rows:1fr;padding:6px 9px;align-items:center;gap:4px}
 .scenic .strip .on,.live .strip .on{grid-column:1;flex-wrap:wrap;justify-content:center;column-gap:9px}
-.scenic .strip .pair,.live .strip .pair{grid-column:2;flex-direction:column;align-items:center;gap:4px}
+.scenic .strip .pair,.live .strip .pair{grid-column:2;display:grid;grid-template-columns:32px 28px;justify-content:center;align-items:center;gap:4px}
+.scenic .pair .auto,.live .pair .auto{grid-column:span 2}
 .scenic .pair button,.live .pair button{min-height:25px;height:25px}
 .scenic .strip .dial,.live .strip .dial{--sz:40px;grid-column:auto}
 .scenic .strip:before,.live .strip:before{inset:5px auto 5px 1px;width:4px;height:auto}

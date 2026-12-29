@@ -205,10 +205,22 @@ void BlandaAudioProcessor::rollMacros(Seed seed, bool wobble)
     }
     ++revision;
 }
+int BlandaAudioProcessor::layerLocks() const
+{
+    // Called only while holding stateLock on the control thread.
+    if (uiOptions.isEmpty()) return 0;
+    const auto settings = juce::JSON::parse(uiOptions);
+    int mask = 0;
+    for (int i = 0; i < 3; ++i)
+        if (bool(settings.getProperty("holdL" + juce::String(i + 1), false)))
+            mask |= 1 << i;
+    return mask;
+}
 void BlandaAudioProcessor::rollLayer(int layer, Seed seed)
 {
     if (layer < 0 || layer >= 3 || !blanda::valid(seed)) return;
     const juce::ScopedLock lock(stateLock);
+    if (layerLocks() & (1 << layer)) return;
     remember("L"+juce::String(layer+1)+" sound");
     ++revision;
     applyLayer(layer, seed);
@@ -226,6 +238,19 @@ void BlandaAudioProcessor::newSound(Seed seed, bool second, bool third, bool mac
 {
     if (!blanda::valid(seed)) return;
     const juce::ScopedLock lock(stateLock);
+    // A new base changes every engine, pitch, voice count and shared effects.
+    // Instead roll the free layers as one undoable edit on the existing base.
+    if (const int held = layerLocks())
+    {
+        if (held == 7) return;
+        remember("Unlocked layers");
+        ++revision;
+        for (int i = 0; i < 3; ++i)
+            if (!(held & (1 << i)))
+                applyLayer(i, 10000000 + blanda::derive(seed, 130 + i) % 990000000);
+        ++revision;
+        return;
+    }
     applySound(seed, context({second, third, macros, wobble, chaos, width}), false);
 }
 void BlandaAudioProcessor::baseSeed(Seed seed, bool keepFX)

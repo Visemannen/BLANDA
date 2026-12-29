@@ -46,6 +46,7 @@ static void sharingTests()
         check(value(x,key)==value(off,key),"Keep FX");
     check(float(x["lastDrive"])==.92f && value(x,"drive_amount")==0,"SAT stored");
     for(int i=0;i<3;i++)a.rollLayer(i,lastSeed-i);
+    a.setOptions(R"({"holdL1":true,"holdL2":false,"holdL3":true,"l3Lock":true})");
     x=a.snapshot();
     b.newSound(900000001);
     b.rollEffects(123123123,true,true);

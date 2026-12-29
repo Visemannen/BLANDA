@@ -77,5 +77,46 @@ static void layerRollTests()
     legacy.removeProperty("layerRoutes", nullptr);
     p.restore(legacy);
     check(!p.layerRoutes().bits && p.exactSeed(0) >= 0, "legacy variation");
+    for (int mask = 1; mask <= 7; ++mask)
+    {
+        p.setOptions({});
+        p.newSound(142130391, true, true);
+        p.rollLayer(1, 142130398);
+        juce::var options(new juce::DynamicObject());
+        for (int i = 0; i < 3; ++i)
+            options.getDynamicObject()->setProperty("holdL" + juce::String(i+1), bool(mask & (1 << i)));
+        p.setOptions(juce::JSON::toString(options, true));
+        const auto initial = p.snapshot();
+        const auto routes = p.layerRoutes();
+        for (int i = 0; i < 3; ++i)
+            if (mask & (1 << i)) p.rollLayer(i, 999999999);
+        check(initial.isEquivalentTo(p.snapshot()), "locked local roll");
+        p.newSound(1377, false, false);
+        const auto rolled = p.snapshot();
+        check(p.exactSeed() == 142130391, "lock changed base");
+        for (int i = 0; i < 3; ++i)
+        {
+            bool held = (mask & (1 << i)) != 0;
+            check((routes.slot(i) == p.layerRoutes().slot(i)) == held, "incorrect lock routing");
+            if (!held) continue;
+            const auto prefix = "layer" + juce::String(i+1) + "_";
+            for (auto child : initial)
+                if (child["id"].toString().startsWith(prefix))
+                    check(child.isEquivalentTo(rolled.getChildWithProperty("id", child["id"])), "locked control");
+        }
+        check(p.layerRoutes().valid(), "duplicate route");
+        if (mask == 7) check(initial.isEquivalentTo(rolled), "all locked");
+        else
+        {
+            p.undo();
+            check(p.snapshot().isEquivalentTo(initial), "lock group undo");
+            p.redo();
+            check(p.snapshot().isEquivalentTo(rolled), "lock group redo");
+        }
+        p.setOptions({});
+        p.newSound(1377);
+        check(p.exactSeed() == 1377 && !p.layerRoutes().bits, "unlock restores full roll");
+    }
+    std::cout << "All seven layer lock combinations, local guard, grouped undo and redo OK\n";
     std::cout << "Layer routes, held chord, mixer isolation, undo, redo and legacy recall OK\n";
 }

@@ -87,6 +87,7 @@ class BlandaAudioProcessor : public juce::AudioProcessor
 
     void setRaw(const juce::String &, float);
     void setEffects(blanda::Effects);
+    int layerLocks() const;
     void applyLayer(int layer, Seed seed);
     void cacheParameters();
     Director::Controls controls() const noexcept;

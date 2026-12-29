@@ -381,7 +381,9 @@ juce::var BlandaAudioProcessorEditor::command(const juce::Array<juce::var>& args
         blanda::Options opts{flag("l2Lock"),flag("l3Lock",false),flag("macroLink"),flag("wobbleLock"),
                              flag("chaosLock"),flag("widthLock")};
         auto seed=blanda::parseSeed(str(1));
-        if (op=="all" && str(1)=="next")
+        if (op=="all" && str(1)=="next" && (flag("holdL1",false) || flag("holdL2",false) || flag("holdL3",false)))
+            seed=juce::Random::getSystemRandom().nextInt(1000000000);
+        else if (op=="all" && str(1)=="next")
             seed=selector.next(blanda::request(processor.context(opts),
                                familyFilter(settings.getProperty("family","All").toString())));
         if (!blanda::valid(seed)) return false;

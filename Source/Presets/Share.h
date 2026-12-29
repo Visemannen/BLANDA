@@ -37,7 +37,8 @@ struct Share
                     [&](auto& f){return fam==f.name;}))return false;
             }
             else if(key=="macroLink" || key=="fxLink" || key=="wobbleLock" || key=="chaosLock"
-                    || key=="widthLock" || key=="l2Lock" || key=="l3Lock")
+                    || key=="widthLock" || key=="l2Lock" || key=="l3Lock"
+                    || key=="holdL1" || key=="holdL2" || key=="holdL3")
             {
                 if(!item.value.isBool())return false;
             }
