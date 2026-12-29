@@ -154,12 +154,18 @@ void BlandaAudioProcessor::applyLayer(int i, Seed seed)
     setRaw(id + "atk", std::sqrt(ar.attack / 4));
     setRaw(id + "rel", std::sqrt(ar.release / 5));
 }
-void BlandaAudioProcessor::setEffects(blanda::Effects f)
+int BlandaAudioProcessor::dialLocks() const
+{
+    // Called with stateLock on the control thread, never during audio processing.
+    if (uiOptions.isEmpty()) return 0;
+    return int(juce::JSON::parse(uiOptions).getProperty("dialLocks", 0)) & blanda::extraDialLocks;
+}
+void BlandaAudioProcessor::setEffects(blanda::Effects f, int locks)
 {
     float values[]{f.drive, f.room, f.damp,  f.rev,    f.time,  f.feedback,
                    f.delay, f.rate, f.depth, f.chorus, f.phaser};
     for (int i = 0; i < 11; ++i)
-        if(i || !holdDrive) setRaw(fxNames[i], values[i]);
+        if (!(locks & (1 << (7 + i)))) setRaw(fxNames[i], values[i]);
 }
 // Only an explicit UI edit changes a legacy sound model. Host playback
 // of recorded automation must never silently change its sound model.
@@ -177,10 +183,12 @@ void BlandaAudioProcessor::rollEffects(Seed seed, bool chaos, bool width)
 {
     if (!blanda::valid(seed)) return;
     const juce::ScopedLock lock(stateLock);
+    const auto locks = (dialLocks() & blanda::extraEffectLocks) | (holdDrive ? 1 << 7 : 0);
+    if (!chaos && !width && locks == (blanda::extraEffectLocks | (1 << 7))) return;
     remember("FX roll");
     ++revision;
     classicFx.store(false);
-    setEffects(blanda::effects(exactSeed(), seed, true));
+    setEffects(blanda::effects(exactSeed(), seed, true), locks);
     juce::Random r(blanda::stream(seed, 57));
     float amount = .05f + r.nextFloat() * .75f;
     if (chaos)
@@ -195,13 +203,15 @@ void BlandaAudioProcessor::rollMacros(Seed seed, bool wobble)
 {
     if (!blanda::valid(seed)) return;
     const juce::ScopedLock lock(stateLock);
+    const auto locks = dialLocks();
+    if (!wobble && (locks & blanda::extraMacroLocks) == blanda::extraMacroLocks) return;
     remember("Macro roll");
     ++revision;
     juce::Random r(blanda::stream(seed, 58));
     for (int i = 0; i < 4; ++i)
     {
         auto value = r.nextFloat();
-        if (i != 2 || wobble) setRaw(macroNames[i], value);
+        if ((i != 2 || wobble) && !(locks & (1 << (i + 1)))) setRaw(macroNames[i], value);
     }
     ++revision;
 }
@@ -230,7 +240,7 @@ blanda::Context BlandaAudioProcessor::context(blanda::Options opts) const
 {
     const juce::ScopedLock lock(stateLock);
     auto c = controls();
-    return {opts, vts.getRawParameterValue("fx_link")->load() > .5f, c.sync, c.colour, c.fx, widthParam->load(),holdDrive};
+    return {opts, vts.getRawParameterValue("fx_link")->load() > .5f, c.sync, c.colour, c.fx, widthParam->load(), holdDrive, dialLocks()};
 }
 
 void BlandaAudioProcessor::newSound(Seed seed, bool second, bool third, bool macros, bool wobble, bool chaos,
@@ -299,16 +309,15 @@ void BlandaAudioProcessor::applySound(Seed seed, const blanda::Context &ctx, boo
     }
     if (ctx.fxLink)
     {
-        setEffects(c.fx);
-        if(shared && holdDrive)setRaw("drive_amount",c.fx.drive);
+        setEffects(c.fx, ctx.dialLocks | (ctx.holdDrive ? 1 << 7 : 0));
         if (chaos) setRaw("chaos", c.colour.chaos);
         if (width) setRaw("master_width", patch.width);
     }
     if (macros)
     {
-        setRaw("macro_bright", c.colour.bright);
-        setRaw("macro_texture", c.colour.texture);
-        setRaw("macro_unison", c.colour.unison);
+        if (!ctx.held(1)) setRaw("macro_bright", c.colour.bright);
+        if (!ctx.held(2)) setRaw("macro_texture", c.colour.texture);
+        if (!ctx.held(4)) setRaw("macro_unison", c.colour.unison);
         if (wobble) setRaw("macro_move", c.colour.move);
     }
     ++generation;

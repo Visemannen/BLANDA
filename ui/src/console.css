@@ -101,9 +101,13 @@ canvas{width:100%;height:0;min-height:0;flex:1;display:block}
 .mac .pointer:before{background:#26221e;box-shadow:0 1px 1px #fff4;width:3px}
 .fx .bank{grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(2,1fr)}
 .fx .dial{--sz:48px}.fx .bank{padding-top:4px}
-.lock{position:absolute;top:3px;right:1px;height:20px;padding:0 4px;font:600 10px Consolas;gap:2px;z-index:2;border-radius:4px}
-.lock svg{width:11px;height:12px}.lock[aria-pressed=true]{background:#f4cb92;color:#302316;border-color:#c49c64}
-.fx .dial:has(.lock){padding-right:17px}.fx .lock{flex-direction:column;gap:3px;height:32px;top:12px;right:0;padding:2px}
+.lock{position:absolute;top:2px;left:min(calc(100% - 21px),calc(50% + var(--sz)/2 + 1px));width:21px;height:21px;padding:0;z-index:2;border-radius:4px}
+.lock svg{width:15px;height:15px;pointer-events:none}
+#deck .dial .lock[aria-pressed=false]{background:transparent;box-shadow:none;border-color:transparent;color:var(--soft)}
+#deck .dial .lock[aria-pressed=false]:hover{border-color:var(--line);background:#8882}
+#deck .dial .lock[aria-pressed=true]{background:linear-gradient(#ffdc99,#dda554);color:#32220f;border-color:#ab7c40;box-shadow:inset 0 1px 0 #fff5,0 1px 2px #0005}
+.fx .dial:nth-child(-n+3){padding-right:17px}
+.fx .dial:nth-child(-n+3) .lock{left:calc(50% + var(--sz)/2 - 7px)}
 .fx .dial:nth-child(8){grid-column:2}.fx .bank:before{content:'FX';grid-area:2/1;align-self:center;justify-self:center;color:var(--soft);font:italic 700 28px Georgia;opacity:.29}
 footer{grid-area:5/1/6/-1;gap:12px;color:var(--soft)}
 footer b{font-size:12px;letter-spacing:.2em;margin:0 3px 0 4px}footer select{padding:0 6px}#msg{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:13px Consolas}
@@ -201,7 +205,7 @@ footer b{font-size:12px;letter-spacing:.2em;margin:0 3px 0 4px}footer select{pad
 .scenic .strip:before,.live .strip:before{inset:5px auto 5px 1px;width:4px;height:auto}
 .scenic .strip strong,.scenic .on[aria-pressed=true],.scenic .forecast i.in{color:#7d371b}
 .scenic .strip .vol,.live .strip .vol{grid-area:1/3}
-.scenic .fx .dial{--sz:44px}.scenic .fx .dial:has(.lock){padding-right:21px}
+.scenic .fx .dial{--sz:44px}.scenic .fx .dial:nth-child(-n+3){padding-right:21px}
 .scenic .strip,.scenic .plate{box-shadow:inset 0 1px 2px #fff9,0 1px 3px #241e19aa}
 .scenic .well,.scenic .compare,.scenic .glass,.scenic .tools,.scenic #modal{text-shadow:none}
 .scenic .forecast i.in:before{background:#9e4f29}.scenic button,.scenic select{border-color:#726453}
@@ -237,9 +241,8 @@ footer b{font-size:12px;letter-spacing:.2em;margin:0 3px 0 4px}footer select{pad
 .live .fx{padding:5px 10px 8px 145px}.live .rails{display:none}
 .live[data-page="0"] .fx,.live[data-page="1"] .voices{display:none}
 .live .tabs[hidden]{display:flex!important}
-.modular .fx .dial:has(.lock),.scenic .fx .dial:has(.lock){--sz:40px;padding-right:24px}
-.modular .fx .dial .lock[aria-pressed=true]{background:#f4cb92}
-.modular .fx .dial .lock{top:12px}.scenic .fx .dial .lock{top:7px}
+.modular .fx .dial:nth-child(-n+3),.scenic .fx .dial:nth-child(-n+3){--sz:40px;padding-right:24px}
+.modular .fx .dial:nth-child(-n+3) .lock,.scenic .fx .dial:nth-child(-n+3) .lock{left:calc(50% + var(--sz)/2 - 11px)}
 .live header{min-height:0;gap:10px}.live .generator{min-height:0;gap:6px;grid-template-rows:48px 48px 1fr}.live #blend{height:100%}
 .live .mac .dial:first-child{top:193px}.live .fx .dial{--sz:43px}
 #peak{width:93px;contain:strict;height:18px;line-height:18px}

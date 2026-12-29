@@ -46,7 +46,7 @@ static void sharingTests()
         check(value(x,key)==value(off,key),"Keep FX");
     check(float(x["lastDrive"])==.92f && value(x,"drive_amount")==0,"SAT stored");
     for(int i=0;i<3;i++)a.rollLayer(i,lastSeed-i);
-    a.setOptions(R"({"holdL1":true,"holdL2":false,"holdL3":true,"l3Lock":true})");
+    a.setOptions(R"({"holdL1":true,"holdL2":false,"holdL3":true,"l3Lock":true,"dialLocks":261910})");
     x=a.snapshot();
     b.newSound(900000001);
     b.rollEffects(123123123,true,true);
@@ -87,6 +87,8 @@ static void sharingTests()
     bad([](auto&,auto& t){t.removeChildElement(t.getFirstChildElement(),true);});
     bad([](auto& doc,auto&){doc.removeChildElement(doc.getChildByName("VersionB"),true);});
     bad([](auto&,auto& t){t.removeAttribute("lastDrive");});
+    bad([](auto&,auto& t){t.setAttribute("ui_state",R"({"dialLocks":1})");});
+    bad([](auto&,auto& t){t.setAttribute("ui_state",R"({"dialLocks":"invalid"})");});
     bad([](auto&,auto& t){t.setAttribute("layerRoutes",7);});
     bad([](auto&,auto& t){t.setAttribute("layerRoutes",2);}); // would share L2's engine
     bad([](auto&,auto& t){t.setAttribute("layerRoutes","4.25");});

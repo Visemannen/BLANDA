@@ -8,6 +8,11 @@ struct Options
     bool second = true, third = false, macros = true, wobble = true, chaos = true, width = true;
     bool operator==(const Options &) const = default;
 };
+// Bit numbers follow the editor's knob order. Keep the existing Wobble,
+// Chaos, Width and Drive settings separate so old presets still round-trip.
+constexpr int extraMacroLocks = (1 << 1) | (1 << 2) | (1 << 4);
+constexpr int extraEffectLocks = (1 << 18) - (1 << 8);
+constexpr int extraDialLocks = extraMacroLocks | extraEffectLocks;
 struct Context
 {
     Options options;
@@ -16,6 +21,19 @@ struct Context
     Effects fx{};
     float width = 1;
     bool holdDrive = false;
+    int dialLocks = 0;
+    bool held(int index) const { return (dialLocks & (1 << index)) != 0; }
+
+    // Use the same retained values for candidate audition and the final roll.
+    void retainEffects(Effects& result) const
+    {
+        if (holdDrive) result.drive = fx.drive;
+        if (!(dialLocks & extraEffectLocks)) return;
+        constexpr float Effects::*fields[]{&Effects::room, &Effects::damp, &Effects::rev, &Effects::time,
+            &Effects::feedback, &Effects::delay, &Effects::rate, &Effects::depth, &Effects::chorus, &Effects::phaser};
+        for (int i = 0; i < 10; ++i)
+            if (held(i + 8)) result.*fields[i] = fx.*fields[i];
+    }
     bool operator==(const Context &) const = default;
 };
 struct Patch
@@ -73,12 +91,12 @@ inline Patch patchFor(Seed seed, const Context &context)
             }
             if (bass) { c.fx.chorus*=.52f; c.fx.delay*=.65f; }
         }
-        if(context.holdDrive)c.fx.drive=context.fx.drive;
         if (seed >= bankSize && context.sync)
         {
             constexpr int beats[]{5, 7, 8, 8, 10, 11};
             c.fx.time = beats[juce::Random(derive(seed, 60)).nextInt(6)] / 13.f;
         }
+        context.retainEffects(c.fx);
         const float amount = .16f + .46f * r.nextFloat();
         if (opt.chaos)
             c.colour.chaos = focus == 4 ? top : focus == 0 ? low : amount;
@@ -92,9 +110,9 @@ inline Patch patchFor(Seed seed, const Context &context)
         float texture = .10f + m.nextFloat() * .62f;
         float unison = .10f + m.nextFloat() * .68f;
         float motion = .21f + m.nextFloat() * .57f;
-        c.colour.bright = focus == 2 ? top : focus == 1 ? low : bright;
-        c.colour.texture = focus == 1 ? top : focus == 2 ? low : texture;
-        c.colour.unison = focus == 0 ? top : focus == 3 ? low : unison;
+        if (!context.held(1)) c.colour.bright = focus == 2 ? top : focus == 1 ? low : bright;
+        if (!context.held(2)) c.colour.texture = focus == 1 ? top : focus == 2 ? low : texture;
+        if (!context.held(4)) c.colour.unison = focus == 0 ? top : focus == 3 ? low : unison;
         if (opt.wobble)
             c.colour.move = focus == 3 ? top : focus == 4 ? low : motion;
     }

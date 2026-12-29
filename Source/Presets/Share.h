@@ -36,6 +36,10 @@ struct Share
                 if(fam!="All" && fam!="All Types" && std::none_of(std::begin(bank),std::end(bank),
                     [&](auto& f){return fam==f.name;}))return false;
             }
+            else if (key=="dialLocks")
+            {
+                if (!item.value.isInt() || (int(item.value) & ~extraDialLocks)) return false;
+            }
             else if(key=="macroLink" || key=="fxLink" || key=="wobbleLock" || key=="chaosLock"
                     || key=="widthLock" || key=="l2Lock" || key=="l3Lock"
                     || key=="holdL1" || key=="holdL2" || key=="holdL3")

@@ -19,15 +19,17 @@ inline Request request(Context ctx, int type)
     ctx.options.chaos = true;
     if (ctx.options.macros)
     {
-        ctx.colour.bright = ctx.colour.texture = ctx.colour.unison = 0;
+        if (!ctx.held(1)) ctx.colour.bright = 0;
+        if (!ctx.held(2)) ctx.colour.texture = 0;
+        if (!ctx.held(4)) ctx.colour.unison = 0;
         if (ctx.options.wobble)
             ctx.colour.move = 0;
     }
     if (ctx.fxLink)
     {
-        const auto drive=ctx.fx.drive;
-        ctx.fx = {};
-        if(ctx.holdDrive)ctx.fx.drive=drive;
+        Effects retained{};
+        ctx.retainEffects(retained);
+        ctx.fx = retained;
         if (ctx.options.width)
             ctx.width = 1;
     }

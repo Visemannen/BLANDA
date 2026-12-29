@@ -117,8 +117,81 @@ static void seedsTest()
     temp.getFile().getChildFile("Probe.xml").deleteFile();
     std::cout << "509 state round trips, preset XML/audio, untagged and seed-only OK\n";
 }
+static void dialLockTests()
+{
+    using namespace blanda;
+    constexpr const char* names[]{"gain", "macro_bright", "macro_texture", "macro_move", "macro_unison",
+        "chaos", "master_width", "drive_amount", "reverb_size", "reverb_damp", "reverb_mix", "delay_time",
+        "delay_feedback", "delay_mix", "chorus_rate", "chorus_depth", "chorus_mix", "phaser_mix"};
+    auto owner = std::make_unique<Synth>();
+    auto& synth = *owner;
+    auto read = [&](int i){return synth.getVTS().getRawParameterValue(names[i])->load();};
+    auto values = [&]{
+        std::array<float, 18> v{};
+        for (int i = 0; i < 18; ++i) v[i] = read(i);
+        return v;
+    };
+    set(synth,"gain",.314f);
+    set(synth,"fx_link",1);
+    for (int sync = 0; sync < 2; ++sync)
+    for (int knob = 1; knob <= 18; ++knob)
+    {
+        set(synth,"bpm_sync",float(sync));
+        const int bits = knob == 18 ? 0x3fffe : 1 << knob;
+        auto held = [&](int i){return (bits & (1 << i)) != 0;};
+        auto locks = [&](bool enabled){
+            synth.setOptions(enabled ? "{\"dialLocks\":" + juce::String(bits & extraDialLocks) + "}" : juce::String());
+            synth.setDriveHold(enabled && held(7));
+        };
+        for (bool full : {false,true})
+        {
+            locks(false);
+            synth.newSound(121248503,true,true);
+            auto before = synth.snapshot();
+            auto initial = values();
+            auto roll = [&](bool protect){
+                if (full) synth.newSound(876543210,true,true,true,!(protect&&held(3)),!(protect&&held(5)),!(protect&&held(6)));
+                else
+                {
+                    synth.rollMacros(876543210,!(protect&&held(3)));
+                    synth.rollEffects(876543210,!(protect&&held(5)),!(protect&&held(6)));
+                }
+            };
+            roll(false);
+            auto expected = values();
+            synth.restore(before);
+            locks(true);
+            auto retained = request(synth.context({true,true,true,!held(3),!held(5),!held(6)}), -1);
+            const auto preview = patchFor(876543210, retained.ctx);
+            roll(true);
+            for (int i = 0; i < 18; ++i)
+                check(read(i) == (held(i) || i==0 ? initial[i] : expected[i]), "lock or neighbour changed");
+            if (full)
+            {
+                auto actual = synth.context({});
+                check(actual.fx == preview.ctl.fx && actual.colour.bright == preview.ctl.colour.bright &&
+                    actual.colour.texture == preview.ctl.colour.texture && actual.colour.unison == preview.ctl.colour.unison,
+                    "lock preview differs");
+            }
+        }
+        synth.baseSeed(876543210,false);
+        const auto loaded = values();
+        locks(false);
+        synth.baseSeed(876543210,false);
+        check(values() == loaded,"explicit seed blocked");
+    }
+    synth.setOptions("{\"dialLocks\":" + juce::String(extraDialLocks) + "}");
+    synth.setDriveHold(true);
+    synth.rollMacros(12345678, false);
+    synth.rollEffects(12345678, false, false);
+    synth.undo();
+    check(!synth.driveHeld(), "fully locked group added an empty undo step");
+    std::cout << "Individual and combined knob locks, linked and local rolls, Sync, preview and seed recall OK\n";
+}
+
 static void generatorTest()
 {
+    dialLockTests();
     using namespace blanda;
     Synth a, b;
     auto get = [&](auto id) { return a.getVTS().getRawParameterValue(id)->load(); };

@@ -250,13 +250,23 @@ const engines=Object.keys(fullNames)
 const layerName=(t,j)=>t.eng[j]
 const labels='GAIN BRIGHT TEXTURE WOBBLE UNISON CHAOS WIDTH DRIVE ROOM DAMP REVERB TIME FEEDBACK DELAY RATE DEPTH CHORUS PHASER'.split(' ').concat(...Array(3).fill(['VOL','PAN','ATK','REL','LP','HP']))
 const divisions='1/1 1/2d 1/2 1/2t 1/4d 1/4 1/4t 1/8d 1/8 1/8t 1/16d 1/16 1/16t 1/32'.split(' ')
-const initial={seed:'',family:'',eng:['','',''],on:[true,true,false],next:[true,true,false],held:[false,false,false],links:[true,true],locks:{3:false,5:false,6:false,7:false},sync:false,filter:'All Types',id:null,dirty:false,v:Array(36).fill(0)}
+// The original four locks retain their existing preset fields.
+const extraDials=[1,2,4,8,9,10,11,12,13,14,15,16,17]
+function dialLocks(opts={},drive=false){
+ const extra=extraDials.map(i=>[i,!!(opts.dialLocks&(1<<i))])
+ return {...Object.fromEntries(extra),3:opts.wobbleLock===false,5:opts.chaosLock===false,6:opts.widthLock===false,7:drive}
+}
+const initial={seed:'',family:'',eng:['','',''],on:[true,true,false],next:[true,true,false],held:[false,false,false],links:[true,true],locks:dialLocks(),sync:false,filter:'All Types',id:null,dirty:false,v:Array(36).fill(0)}
 const slots=[clone(initial),null],knobs=[],strips=[],groups=[],sources=[],forecast=[],canvas=$('canvas'),plot=new Plot()
 let hasOther=false,side=0,s=slots[0],source=0,mode=0,paused=false,skin=0,scale=1,tips=true,toastTimer,drawer=0
 const getPref=(k,f)=>{try{return JSON.parse(localStorage.getItem('blanda11-'+k))??f}catch{return f}}
 function store(k,v){try{localStorage.setItem('blanda11-'+k,JSON.stringify(v))}catch{}}
 function message(t){clearTimeout(toastTimer);$('#msg').textContent=t;toastTimer=setTimeout(status,2800)}
-function status(){$('#msg').textContent=s.family+'   /   '+s.on.filter(Boolean).length+(s.on.filter(Boolean).length===1?' layer':' layers')+(Object.values(s.locks).some(Boolean)?'   /   '+Object.keys(s.locks).filter(i=>s.locks[i]).map(i=>labels[i]).join(' + ')+' HOLD':'')}
+function lockSummary(){
+ const held=Object.keys(s.locks).filter(i=>s.locks[i])
+ return held.length?'   /   '+(held.length===1?labels[held[0]]:held.length+' knobs')+' locked':''
+}
+function status(){$('#msg').textContent=s.family+'   /   '+s.on.filter(Boolean).length+(s.on.filter(Boolean).length===1?' layer':' layers')+lockSummary()}
 function setValue(i,value){if(i===7&&s.v[7]>0)s.lastDrive=s.v[7];s.v[i]=Math.max(0,Math.min(1,value));send("set",i,s.v[i]);s.dirty=true;drawDial(i);presetLabel();if(i===7)driveStatus();if(!book.hidden)showLesson();message(labels[i]+'   '+fmt(i))}
 function fmt(i,v=s.v[i]){
  if(i===7&&v>0&&v<.005)return '<1%'
@@ -269,7 +279,10 @@ function drawDial(i){
  const node=knobs[i],{d,ctrl,out,lock}=node,v=s.v[i];const key=v+' '+s.locks[i]+' '+((i===11||i===14)&&s.sync);if(node.cache===key)return;node.cache=key
  ctrl.style.setProperty('--turn',v*280+'deg');if(i>=18&&(i-18)%6===0)ctrl.style.setProperty('--value',v*100+'%')
  out.textContent=fmt(i);ctrl.setAttribute('aria-valuenow',(100*v).toFixed(2));ctrl.setAttribute('aria-valuetext',out.textContent)
- if(lock){let held=s.locks[i];lock.innerHTML=icon('M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0'+(held?'v3':'')+' M12 14v3')+(held?'HOLD':'RND');set(lock,held);hint(lock,held?'Held during ∞ and local rolls. You can still adjust it.':'Follows linked and local rolls. Select Hold to keep this value.')}
+ if(lock){let held=s.locks[i];lock.innerHTML=icon('M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0'+(held?'v3':'')+' M12 14v3');set(lock,held)
+  lock.dataset.knob=i
+  lock.setAttribute('aria-label','Lock '+labels[i])
+  hint(lock,labels[i]+(held?' is locked for ∞ and group rolls. Click to unlock.':' can change on ∞ and group rolls. Click to lock its value.'))}
 }
 function dial(p,i){
  const d=el(p,'dial '+(i>=18?'mini '+labels[i].toLowerCase():''))
@@ -516,8 +529,9 @@ backend.addEventListener('landscape',data=>{
 function optionsChanged(){
  const [macroLink,fxLink]=s.links
  const [holdL1,holdL2,holdL3]=s.held
+ const mask=extraDials.reduce((bits,i)=>s.locks[i]?bits|(1<<i):bits,0)
  send('options',JSON.stringify({family:s.filter==='All Types'?'All':s.filter,macroLink,fxLink,
-   wobbleLock:!s.locks[3],chaosLock:!s.locks[5],widthLock:!s.locks[6],l2Lock:s.next[1],l3Lock:s.next[2],...(s.held.some(Boolean)?{holdL1,holdL2,holdL3}:{})}))
+   ...(mask?{dialLocks:mask}:{}),wobbleLock:!s.locks[3],chaosLock:!s.locks[5],widthLock:!s.locks[6],l2Lock:s.next[1],l3Lock:s.next[2],...(s.held.some(Boolean)?{holdL1,holdL2,holdL3}:{})}))
  s.dirty=true;render()
 }
 function receive(m,action=false){
@@ -550,7 +564,7 @@ function receive(m,action=false){
  Object.assign(s,{seed:m.seed,family:m.family,eng:m.eng,on,sync:!!m.v[39],undo:m.undo,opts:m.opts,filter,
     held:[opts.holdL1,opts.holdL2,opts.holdL3].map(x=>x===true),
     next:[true,opts.l2Lock??true,opts.l3Lock??false],links:[opts.macroLink??true,!!m.v[40]],
-    locks:{3:opts.wobbleLock===false,5:opts.chaosLock===false,6:opts.widthLock===false,7:m.holdDrive}})
+    locks:dialLocks(opts,m.holdDrive)})
  if(full)render()
  else{$('#undo').disabled=!s.undo;if(edited||m.id)presetLabel();if(edited){driveStatus();if(!book.hidden)showLesson()}}
  if($('.audition')&&(full||edited))detail()
@@ -575,6 +589,8 @@ function choose(i){
 }
 function change(kind,j=0,seed='next'){
  return order(async()=>{
+  if((kind==='macro'||kind==='fx')&&Object.keys(s.locks).every(i=>(kind==='macro'?i>4:i<5)||s.locks[i]))
+   return message('All '+(kind==='macro'?'macro':'effect')+' knobs locked')
   const prev=clone(s),rand=String(10000000+Math.floor(Math.random()*990000000))
   const args=kind==='all'?[seed]:kind==='layer'?[j,rand]:[rand]
   const m=await send(kind,...args)
@@ -1317,9 +1333,9 @@ input.onpaste=e=>{e.preventDefault();commit(e.clipboardData.getData('text'))}
 $('#copy').onclick=async()=>{cancelSeed();try{await navigator.clipboard.writeText(s.seed);message('Base seed copied. Export a preset to include edits.')}catch{input.focus();input.select();message('Copy with Ctrl+C')}}
 $('#paste').onclick=async()=>{try{commit(await navigator.clipboard.readText())}catch{input.focus();input.select();message('Paste with Ctrl+V')}}
 function openGuide(){
- dialog('BLANDA 2.0 · Guide','<div class="guide"><p>Play a MIDI note. If silent, check your MIDI input, audio output, layer switches and Gain. Open all padlocks, choose a family and press ∞ BLANDA. Hover or focus to read help. Clicking a control still changes it. Split keeps the graph visible. Esc closes help.</p><div class="topics"></div><p>© 2026 Wiseman · Free software under GNU AGPL v3 only. You may modify and redistribute it under this licence. No warranty to the extent permitted by law.</p><button id="licence">Read the licence</button> <button id="notices">Notices &amp; privacy</button><h3>Play & edit</h3><p>Drag vertically, scroll or use the arrow keys. Hold Shift for finer steps. Double-click Gain, Width, Pan or a macro to reset it. Automation from your host does not create edit steps here.</p><h3>Roll a sound</h3><p>With all padlocks open, ∞ creates three layers. L1 starts every time. Set ∞ ON for L2 or L3 to hear it on the next full roll. Link includes macros or FX. Hold protects a single control.</p><h3>Keep a layer</h3><p>Turn on all three layers. Click the padlock beside the L1 arrow, then press ∞. Only L2 and L3 get new engines, tones, envelopes and filters. Lock two layers to roll just one. Unlock all three for a full roll.</p><p>While locked, the base seed, switches, volume, pan, macros and FX stay put. Off layers get new sounds but stay silent. Family and Link apply again on the next full roll. Undo reverses the whole roll. You can still edit, automate or load a sound.</p><p>The circular arrow changes just one active, unlocked layer. The dot on the arrow means a local variation. The closed padlock means protected. Save a preset to keep both.</p><h3>Share a sound · Version 2.0</h3><p>Copy sends digits only. Enter or paste 0–999999999 to recall the base layers and macros with the original FX and Sync off. Gain stays local. Next ∞ settings stay in place. Focus Base seed and check Keep my FX first to retain your effects, models, SAT, Chaos, Width and Sync. Esc cancels.</p><p>Save → Export current sound includes unsaved edits. Choose Both versions for a pair. In the library, Export preset uses the selected file. Import preset previews copies without playing them. Older XML can sound different. Update BLANDA if the format is newer.</p><h3>Compare & recover</h3><p>A and B each keep 24 edit steps. The arrow replaces the other slot and clears its history. Projects recall A, B and the active side. Choose Both versions in Save to keep a pair in the library.</p><h3>Browse</h3><p>Select to inspect, double-click or press Enter to load. Try in B leaves A intact. Drag onto a folder to move. The arrows follow current search results. Edited means unsaved changes. Match all requires every selected engine. Inspect A or B without changing the sound. Load both starts on the version you inspected. Turn Animations off to hide highlights and roll effects.</p><h3>Read the display</h3><p>Depth shows spectra over time. Layers compares three pre-FX signals and the final mix. Trails shows note activity and levels. Pause freezes the view only.</p><button id="tips"></button><p>VST® is a registered trademark of Steinberg Media Technologies GmbH.</p></div>')
- for(const [k,n] of Object.entries({DRIVE:'Drive',AB:'A/B',UNDO:'Undo & redo',BLEND:'Roll',PIN:'Layer locks',ARROW:'Layer arrow',CHAOS:'Chaos',BANK:'Presets'}))
-  btn($('.topics'),'',n,()=>{hide();showLesson(k);bookMode(true)})
+ dialog('BLANDA 2.0 · Guide','<div class="guide"><p>Play a MIDI note. If silent, check your MIDI input, audio output, layer switches and Gain. Open all layer padlocks, choose a family and press ∞ BLANDA. Hover or focus to read help. Clicking a control still changes it. Split keeps the graph visible. Esc closes help.</p><div class="topics"></div><p>© 2026 Wiseman · Free software under GNU AGPL v3 only. You may modify and redistribute it under this licence. No warranty to the extent permitted by law.</p><button id="licence">Read the licence</button> <button id="notices">Notices &amp; privacy</button><h3>Play & edit</h3><p>Drag vertically, scroll or use the arrow keys. Hold Shift for finer steps. Double-click Gain, Width, Pan or a macro to reset it. Automation from your host does not create edit steps here.</p><h3>Roll a sound</h3><p>With all layer padlocks open, ∞ creates three layers. L1 starts every time. Set ∞ ON for L2 or L3 to hear it on the next full roll. Link includes macros or FX.</p><h3>Keep a knob setting</h3><p>Click the small padlock beside a macro or effect. A closed gold lock keeps its value during ∞ BLANDA and the section’s ROLL, even with Link on. Gain never changes during rolls, so it has no lock.</p><p>Try locking Reverb, then roll Effects. The Reverb amount stays fixed while Room and Damp can still change. You can adjust or automate a locked knob. Loading a seed or preset can replace its value. Save a preset to keep your locks.</p><h3>Keep a layer</h3><p>Turn on all three layers. Click the padlock beside the L1 arrow, then press ∞. Only L2 and L3 get new engines, tones, envelopes and filters. Lock two layers to roll just one. Unlock all three for a full roll.</p><p>While locked, the base seed, switches, volume, pan, macros and FX stay put. Off layers get new sounds but stay silent. Family and Link apply again on the next full roll. Undo reverses the whole roll. You can still edit, automate or load a sound.</p><p>The circular arrow changes just one active, unlocked layer. The dot on the arrow means a local variation. The closed padlock means protected. Save a preset to keep both.</p><h3>Share a sound · Version 2.0</h3><p>Copy sends digits only. Enter or paste 0–999999999 to recall the base layers and macros with the original FX and Sync off. Gain stays local. Next ∞ settings stay in place. Focus Base seed and check Keep my FX first to retain your effects, models, SAT, Chaos, Width and Sync. Esc cancels.</p><p>Save → Export current sound includes unsaved edits. Choose Both versions for a pair. In the library, Export preset uses the selected file. Import preset previews copies without playing them. Older XML can sound different. Update BLANDA if the format is newer.</p><h3>Compare & recover</h3><p>A and B each keep 24 edit steps. The arrow replaces the other slot and clears its history. Projects recall A, B and the active side. Choose Both versions in Save to keep a pair in the library.</p><h3>Browse</h3><p>Select to inspect, double-click or press Enter to load. Try in B leaves A intact. Drag onto a folder to move. The arrows follow current search results. Edited means unsaved changes. Match all requires every selected engine. Inspect A or B without changing the sound. Load both starts on the version you inspected. Turn Animations off to hide highlights and roll effects.</p><h3>Read the display</h3><p>Depth shows spectra over time. Layers compares three pre-FX signals and the final mix. Trails shows note activity and levels. Pause freezes the view only.</p><button id="tips"></button><p>VST® is a registered trademark of Steinberg Media Technologies GmbH.</p></div>')
+ for(const [k,n] of Object.entries({DRIVE:'Drive',AB:'A/B',UNDO:'Undo & redo',BLEND:'Roll',LOCK:'Knob locks',PIN:'Layer locks',ARROW:'Layer arrow',CHAOS:'Chaos',BANK:'Presets'}))
+  btn($('.topics'),'',n,()=>{hide();lockTopic=0;showLesson(k);bookMode(true)})
  $('#licence').onclick=()=>{
   dialog('GNU AGPL · Version 3','<pre tabindex="0" style="white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;font:14px/1.5 Consolas,monospace"></pre>','',openGuide)
   $('#modal pre').textContent=licenceText
@@ -1342,15 +1358,16 @@ function openGuide(){
 const book=el($('.glass'),'book','<div class="page"><div class="folio"><b></b><span></span><button class="depthMode">Expert</button><button class="format"></button><button class="manual">Guide</button><button class="shut" aria-label="Close help">×</button></div><div class="reading"><div><h2></h2><p></p></div><aside><b>TRY THIS</b><p></p></aside></div></div>')
 book.hidden=true
 let compact=getPref('compact',false),expert=getPref('expert',false),topic='DRIVE'
+let lockTopic=0
 const lessons={
  PAUSE:['Display','Inspect a moment','Pause freezes the picture. The mix keeps playing. Press play to see the moving display again.','Use Split to watch the display as you read.'],
  VIEW:['Display','Choose a view','Depth shows the spectrum over time. Layers compares three pre-FX signals and the mix. Trails shows note activity and levels.','Try Layers while rolling one sound. The mix also includes shared FX.'],
  SAVE:['Presets','Keep the finished sound','Save creates a new preset with your edits, local variations and locks. Choose Both versions to keep A and B together.','Use Export current sound to share your edits without saving a library copy.'],
  UPDATE:['Presets','Replace a saved sound','Update targets the loaded preset. Check the name before confirming. Save as new to keep the original too.','Undo changes the current sound. It cannot restore an overwritten file.'],
  BROWSE:['Presets','Try another preset','The arrows and shuffle load saved sounds from the current results. Clear removes the filters. Layer locks do not block a preset load.','Open the library to see the active filters. Save edits before browsing.'],
- FAMILY:['Generator','Choose a family','Pick a family for the next full roll. Changing this menu does not change the current sound. Open all padlocks to use it.','Try Bass for a single note or Pad for chords.'],
- GROUP:['Generator','Roll one section','Roll changes just this group and respects Hold. It works even with Link off or a layer locked. Shared controls can affect every layer.','Compare in B first. Use Undo to restore this group.'],
- SAT:['Saturation','Bypass or restore Drive','SAT OFF sets Drive to zero. Switch it back on to restore the previous amount. Hold protects Drive during random rolls.','Compare at a similar listening level. The rest of the effects keep working.'],
+ FAMILY:['Generator','Choose a family','Pick a family for the next full roll. Changing this menu does not change the current sound. Open all layer locks to use it.','Try Bass for a single note or Pad for chords.'],
+ GROUP:['Generator','Roll one section','Roll changes unlocked knobs in this group. It works even with Link off or a layer locked. Shared controls can affect every layer.','Compare in B first. Use Undo to restore this group.'],
+ SAT:['Saturation','Bypass or restore Drive','SAT OFF sets Drive to zero. Switch it back on to restore the previous amount. The Drive lock protects its value during random rolls.','Compare at a similar listening level. The rest of the effects keep working.'],
  DISPLAY:['Display','See the sound','Select Mix or an active layer to inspect its signal. Changing the display does not mute other layers.','Switch to Split. Try Layers to compare the signals, then return to Depth.'],
  SKIN:['Layout','Change the view','All four panels use the same controls. In Performance, use the tabs to switch between layers and effects.','Open the layout menu. Use the arrow keys to explore and Enter to choose.'],
  DRIVE:['Saturation','Warm up the sound','Drive rounds off peaks and adds harmonics. More drive gives a note extra bite. Turn it down to zero for a clean comparison.','Hold a chord. Raise Drive slowly, then switch saturation off and back on.'],
@@ -1361,10 +1378,10 @@ const lessons={
  ARROW:['Layers','Try a different engine','Roll just this layer. The dot shows a local variation. A closed padlock protects it from both this arrow and ∞.','Save the preset to keep this version. The seed alone recalls the base sound.'],
  NEXT:['Layers','Choose what starts','ON changes the sound now. ∞ ON starts this layer on the next full roll. L1 always starts on a full roll.','If you want to keep a layer, close its padlock.'],
  SEED:['Seed','Recall a starting point','The number recalls the base sound. It does not include local variations or edits. Save a preset for the full sound.','Load a seed in B to compare it with A. Loading replaces locked layers too.'],
- BLEND:['Generator','Start with the next roll','With open padlocks, ∞ creates a new sound. The ∞ switches choose what starts. Close a padlock to roll only unlocked layers.','Turn FX Link off to keep your effects while exploring a new sound.'],
+ BLEND:['Generator','Start with the next roll','With open layer locks, ∞ creates a new sound. The ∞ switches choose what starts. Close a layer lock to roll only unlocked layers.','Turn FX Link off to keep your effects while exploring a new sound.'],
  BANK:['Presets','Keep the whole sound','Enter or paste a base seed for the starting sound. Keep my FX preserves your effects. Export a preset to share edits.','Save a preset before exploring. Try another sound in B without replacing A.'],
- LINK:['Generator','Follow the next roll','Link includes this group on a full ∞ roll. A layer lock pauses Link. A local group roll always works.','Use Hold on an individual control to protect it during both kinds of roll.'],
- LOCK:['Generator','Hold a value','Hold protects a control from random changes. You can still adjust it by hand. A preset may replace its value.','Set the amount you want, choose Hold and roll the group again.'],
+ LINK:['Generator','Follow the next roll','Link includes this group on a full ∞ roll. A layer lock pauses Link. A local group roll always works.','Lock a knob to keep its value during both kinds of roll.'],
+ LOCK:['Knob locks','Keep a knob setting','A closed gold lock keeps a knob fixed during ∞ and group rolls. Gain always stays fixed. You can still turn a locked knob.','Lock Reverb and roll Effects. Room and Damp can change while the Reverb amount stays fixed.'],
  LAYER:['Layers','Now or next?','ON changes this layer now. VOL at zero keeps it silent. A padlock protects the sound during rolls, even if this layer is off.','Press the circular arrow to give one active layer a new engine and sound.'],
  SYNC:['Tempo','Follow the project','Sync locks delay time and chorus rate to note divisions in your host. It does not change the host tempo.','Try a dotted eighth on the delay. The letter d means dotted and t means triplet.']
 }
@@ -1406,8 +1423,8 @@ function detailFor(i){
  SEED:'Copy shares the base seed. Keep my FX preserves FX, models, Sync, SAT, Chaos and Width. A seed load replaces all layers.',
  BLEND:'A full roll changes the seed. Layer locks keep it fixed and roll only unlocked layers. Use a preset to share those variations.',
  BANK:'Seeds 0–999999999 start L1 + L2, reset macros and FX and keep Gain. Keep my FX includes models, Sync, SAT, Chaos and Width. Update targets the loaded file.',
- LINK:'A linked group follows full rolls. FX Link also covers Drive, Width and Chaos. Local rolls honour Hold independently of Link.',
- LOCK:'Hold protects random rolls only. Manual edits, automation, preset loads and A/B recall can change the value.',
+ LINK:'A linked group follows full rolls. FX Link also covers Drive, Width and Chaos. Both rolls respect knob locks.',
+ LOCK:'Knob locks skip random changes. Manual edits, automation, seed loads and preset recall can still change values. Gain never rolls.',
  LAYER:'A layer roll switches engines and changes tone, attack, release and filters. Volume, pan, other layers, macros and FX stay put. Undo restores the previous sound.',
  SYNC:'Both controls use 14 divisions. Host tempo is clamped to 30–400 BPM. Without tempo information the engine uses 120 BPM.',
  PAUSE:'The display pauses independently of MIDI and audio processing. Changing the view resumes the graph.',
@@ -1423,19 +1440,24 @@ function detailFor(i){
  })[topic]
 }
 function showLesson(key){
- if(key)topic=key
+ if(key){topic=key;if(key!=='LOCK')lockTopic=0}
  let [group,title,body,idea]=lessons[topic]||lessons.DRIVE
  const partial=s.held.some(Boolean)
  if(partial&&topic==='BLEND'){
   title=s.held.every(Boolean)?'All layers locked':'Roll unlocked layers'
-  body=s.held.every(Boolean)?'Open one padlock to roll that layer. Open them all to start a new sound.':'∞ changes only unlocked layers. Off layers stay off. Family, Next ∞ and Link resume when all padlocks are open.'
+  body=s.held.every(Boolean)?'Unlock one layer to roll it. Unlock all layers to start a new sound.':'∞ changes only unlocked layers. Off layers stay off. Family, Next ∞ and Link resume when all layer locks are open.'
   idea='The base seed, mixer, macros and FX stay put. Undo reverses the entire roll.'
  }
- if(partial&&topic==='NEXT')body='Layer locks keep the current switches. Open all padlocks to use Next ∞ again.'
- if(topic==='PIN'&&partial)body='Locked · '+s.held.flatMap((v,i)=>v?['L'+(i+1)]:[]).join(' + ')+'. '+(s.held.every(Boolean)?'Open a padlock to roll again.':'Press ∞ to change only unlocked layers. Open every padlock to restore full rolls.')
+ if(partial&&topic==='NEXT')body='Layer locks keep the current switches. Open all layer locks to use Next ∞ again.'
+ if(topic==='PIN'&&partial)body='Locked · '+s.held.flatMap((v,i)=>v?['L'+(i+1)]:[]).join(' + ')+'. '+(s.held.every(Boolean)?'Unlock a layer to roll again.':'Press ∞ to change only unlocked layers. Unlock all layers to restore full rolls.')
  const i=knobs.findIndex(n=>n.ctrl.getAttribute('aria-label')===topic)
+ if(topic==='LOCK'&&lockTopic){
+  const name=labels[lockTopic],held=s.locks[lockTopic]
+  title=name+(held?' is locked':' is unlocked')
+  body=held?name+' stays fixed during ∞ and group rolls. Manual edits still work. Click the gold lock to unlock.':'Lock '+name+' to keep its value during ∞ and group rolls. Click the padlock again to unlock.'
+ }
  $('.folio b').textContent=group
- $('.folio span').textContent=i>=0?topic+'   '+fmt(i):topic==='AB'?'SLOT  '+(side?'B':'A'):''
+ $('.folio span').textContent=i>=0?topic+'   '+fmt(i):topic==='AB'?'SLOT  '+(side?'B':'A'):topic==='LOCK'&&lockTopic?labels[lockTopic]+' '+(s.locks[lockTopic]?'LOCKED':'OPEN'):''
  $('.book h2').textContent=title
  $('.reading p').textContent=expert?(detailFor(i)||body):topic==='CHAOS'&&s.classicChaos?'This sound uses the original Chaos response. Adjust Chaos to use the new motion. Undo returns to the original.':body
  $('.depthMode').textContent=expert?'Basics':'Expert'
@@ -1462,7 +1484,8 @@ function inspectControl(e){
  const b=e.target.closest('button,input,select,.ctrl')
  if(!b)return
  const k=b.id==='freeze'?'PAUSE':b.matches('.modes button')?'VIEW':b.matches('.source')?'DISPLAY':b.matches('#skin,#zoom,.tabs button')?'SKIN':b.matches('.ctrl')?b.getAttribute('aria-label'):b.matches('.lock')?'LOCK':b.matches('.linked')?'LINK':b.matches('.layerHold')?'PIN':b.matches('.strip .local')?'ARROW':b.matches('.auto')?'NEXT':b.matches('.strip *')?'LAYER':b.matches('.mac .local,.fx .local')?'GROUP':({sat:'SAT',A:'AB',B:'AB',copyAB:'AB',undo:'UNDO',redo:'UNDO',library:'BANK',unfilter:'BROWSE',prev:'BROWSE',next:'BROWSE',write:'SAVE',overwrite:'UPDATE',shuffle:'BROWSE',blend:'BLEND',family:'FAMILY',sync:'SYNC',seed:'SEED',copy:'SEED',paste:'SEED',keepFX:'SEED',loadSeed:'SEED'})[b.id]
- if(k&&lessons[k]&&k!==topic)showLesson(k)
+ if(k==='LOCK'){lockTopic=Number(b.dataset.knob);showLesson(k)}
+ else if(k&&lessons[k]&&k!==topic)showLesson(k)
 }
 for(const ev of ['pointerover','pointerdown','focusin','click'])deck.addEventListener(ev,inspectControl,true)
 function hint(b,t){
@@ -1507,7 +1530,7 @@ const helpText=[
  ['Set the output level','Adjust the final level. This does not change how hard the sound hits Drive.','Match levels before comparing sounds. Double-click to reset.'],
  ['Shape the attack','Bright adds definition to the attack and opens up the tone. Each engine reacts differently.','Try a short note and listen for the leading edge.'],
  ['Add harmonic colour','This macro differs from the Texture engine. It brings out overtones and gives layer two more weight. It can push an active Drive harder.','Listen with L2 on and off, then add a little Drive.'],
- ['Add movement','Wobble moves filters and timbre and adds drift to echoes. Hold protects this value on rolls.','Sustain a chord and raise it slowly.'],
+ ['Add movement','Wobble moves filters and timbre and adds drift to echoes. Lock Wobble to keep its value during rolls.','Sustain a chord and raise it slowly.'],
  ['Widen the voices','Unison spreads voices in pitch. High settings can add voices to some engines.','Compare a single note with a full chord.'],
  null,
  ['Shape stereo width','100% keeps the base width. Turn left to narrow the sound or right to widen it.','Check at 0% to hear the mono sum. Double-click to return to 100%.'],
@@ -1545,7 +1568,7 @@ hint($('#skin'),'Switch layouts. Use arrows to explore, Enter to select and Esca
 
 for(const b of all('.on'))hint(b,'Switch this layer on or off now. The last active layer must stay on.')
 
-for(const b of all('.bar .local'))hint(b,'Roll this group only. Held controls stay put.')
+for(const b of all('.bar .local'))hint(b,'Roll only the unlocked knobs in this group.')
 for(const [i,b] of sources.entries())hint(b,i?'Inspect layer '+i+' before effects. This does not solo it.':'View the final mix after effects and master.')
 
 tips=!!getPref('tips',true)

@@ -69,11 +69,15 @@ Play a chord, choose a family and press **∞ BLANDA**. If you like the sound, s
 
 **Keep a layer you like.** Turn on L1, L2 and L3. Close the small padlock beside the L1 arrow, then press **∞ BLANDA**. L1 stays the same while L2 and L3 get new sounds. Lock two layers to change just one. If all three are locked, open a padlock to roll again. **Undo** restores the whole roll in one step.
 
-**With a lock closed**, only unlocked layers change engine, tone, attack, release and filters. An off layer can get a new sound but stays off. The base seed, family, on/off switches, volume, pan, macros and FX stay put. Shared effects still process the new mix. Save a preset to keep your changes and locks. Copying the number only shares the base sound.
+**With a layer lock closed**, only unlocked layers change engine, tone, attack, release and filters. An off layer can get a new sound but stays off. The base seed, family, on/off switches, volume, pan, macros and FX stay put. Shared effects still process the new mix. Save a preset to keep your changes and locks. Copying the number only shares the base sound.
 
-**With every lock open**, ∞ creates a new base sound. L1 starts every time. **Next ∞** chooses whether L2 and L3 start. **Link** includes macros or FX in a full roll. Your family, Next ∞ and Link choices apply again when all layers are unlocked.
+**With every layer lock open**, ∞ creates a new base sound. L1 starts every time. **Next ∞** chooses whether L2 and L3 start. **Link** includes macros or FX in a full roll. Your family, Next ∞ and Link choices apply again when all layer locks are open.
 
-**The circular arrow** rolls one active, unlocked layer. The dot on the arrow marks a local variation. The padlock protects a layer from random rolls. **Hold** protects one control. You can still edit, automate or load a seed or preset. Loading a sound can replace locked layers.
+**The circular arrow** rolls one active, unlocked layer. The dot on the arrow marks a local variation. The padlock protects a layer from random rolls. You can still edit, automate or load a seed or preset. Loading a sound can replace locked layers.
+
+**Lock a knob.** Click the small padlock beside any macro or effect. A closed gold lock keeps that value fixed during both **∞ BLANDA** and the section’s **ROLL**, even when Link is on. Gain never changes during rolls, so it has no lock.
+
+Try locking Reverb, then press **ROLL** in Effects. The Reverb amount stays fixed while Room and Damp can change. Locked knobs still respond to manual edits and automation. A seed or preset can replace their values. Save a preset to keep the locks with the sound.
 
 **Chaos** changes how the sound behaves. It never picks the seed. **Drive** adds saturation. Click **SAT ON** to hear the sound with Drive at zero, then click **SAT OFF** to restore the amount. Small nonzero settings display as **<1%**. **Sync** sets delay time and chorus rate to musical divisions.
 
@@ -82,7 +86,7 @@ Play a chord, choose a family and press **∞ BLANDA**. If you like the sound, s
 **Copy seed** copies digits only. There are one billion base seed numbers from 0 to 999999999. A number identifies a recipe. Some recipes sound similar. Include the version and recipe number when sharing. If a recipient cannot open a newer recipe, update BLANDA.
 
 - Focus **Base seed**, type up to nine digits and press Enter. You can also paste with Ctrl+V or the paste button. Groups such as 123 456 789 and 123,456,789 work. Esc cancels an unfinished entry. If the clipboard is unavailable, select the field and use Ctrl+C or Ctrl+V.
-- Loading a number resets the layers and macros and restores the recipe effects with Sync off. L1 and L2 start on, L3 starts off. Gain, family choice, Next ∞, links and holds stay local. Layer locks still apply to the next roll. Undo reverses the load in one step.
+- Loading a number resets the layers and macros and restores the recipe effects with Sync off. L1 and L2 start on, L3 starts off. Gain, family choice, Next ∞, links and knob locks stay local. Layer locks still apply to the next roll. Undo reverses the load in one step.
 - To try a new body through your existing effects, focus the number, check **Keep my FX**, then paste or press Enter. This one load keeps all eleven effect controls, effect and Chaos models, Chaos, Width, Sync and SAT memory. Someone else loading the same number may hear a different result.
 - Local rolls and edits leave the base number in place. Use a preset to send the full sound.
 
