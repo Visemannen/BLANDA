@@ -4,13 +4,19 @@
 
 Share a seed, swap presets and talk about sound design.
 
-Free and open source under [GNU AGPL version 3](LICENSE). See [building from source](BUILD.md) and [third-party notices](Notices/). The Windows release is in testing.
+Free and open source under [GNU AGPL version 3](LICENSE). See [building from source](BUILD.md) and [third-party notices](Notices/).
 
 Version **2.0** · Preset format 1 · Recipe 13
 
 A three-layer synthesizer for Windows x64, available as a VST® 3 instrument and a standalone application.
 
 ![BLANDA in Studio Console view](docs/blanda.png)
+
+## Windows privacy notice
+
+BLANDA's Windows editor uses the separately installed Microsoft Edge WebView2 Runtime. It includes Microsoft Defender SmartScreen, which collects and sends information about your use to Microsoft. See the [Microsoft Privacy Statement](https://aka.ms/privacy) and [SmartScreen in Microsoft Edge](https://learn.microsoft.com/en-us/microsoft-edge/privacy-whitepaper#smartscreen).
+
+WebView2 also sends required diagnostic data. Optional diagnostics follow your Windows settings under **Privacy & security → Diagnostics & feedback**. See [Data and privacy in WebView2](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/data-privacy). These Microsoft services are separate from BLANDA. Please share this notice with anyone who receives a copy.
 
 ## Licence
 
@@ -22,7 +28,7 @@ You can release your own music made with BLANDA, including commercial recordings
 
 ## System requirements
 
-Use Windows x64 with the [Microsoft Edge WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) and the [Microsoft Visual C++ x64 Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/). The standalone application works without a DAW. BLANDA uses a local interface and has no BLANDA account, online activation or subscription. Windows and its runtime components can check for updates separately. Windows 11 normally includes the Evergreen Runtime. If the editor cannot start, update or repair the stable Runtime in its default location and restart your host. Microsoft supplies the Runtime separately under its own terms.
+Use Windows x64 with the Microsoft Edge WebView2 Evergreen Runtime and the [Microsoft Visual C++ x64 Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/). The standalone application works without a DAW. BLANDA uses a local interface and has no BLANDA account, online activation or subscription. Windows and its runtime components can check for updates separately. Windows 11 normally includes the Evergreen Runtime. If the editor cannot start, update or repair the stable Runtime in its default location and restart your host. Microsoft supplies the Runtime separately under its own terms.
 
 Back up projects before upgrading. Keep only one bundle with the same class ID in plug-in scan folders. Keep preset folders in place.
 
