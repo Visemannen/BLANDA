@@ -1,0 +1,101 @@
+# BLANDA
+
+[**Join the Discord server**](https://discord.com/invite/PeJfSu767P) · [Wiseman on GitHub](https://github.com/Visemannen)
+
+Share a seed, swap presets and talk about sound design.
+
+Free and open source under [GNU AGPL version 3](LICENSE). See [building from source](BUILD.md) and [third-party notices](Notices/). The Windows release is in testing.
+
+Version **2.0** · Preset format 1 · Recipe 13
+
+A three-layer synthesizer for Windows x64, available as a VST® 3 instrument and a standalone application.
+
+![BLANDA in Studio Console view](docs/blanda.png)
+
+## Licence
+
+BLANDA is free software under the GNU Affero General Public License, version 3 only (AGPL-3.0-only). You can use, study, modify and redistribute it under the [licence](LICENSE). It is provided without warranty, to the extent permitted by law. Third-party components retain their own licences. BLANDA uses JUCE under its AGPLv3 option.
+
+You can release your own music made with BLANDA, including commercial recordings, without paying a BLANDA royalty. Your own music and ordinary preset data do not inherit the software licence just because you used the instrument.
+
+## System requirements
+
+Use Windows x64 with the [Microsoft Edge WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) and the [Microsoft Visual C++ x64 Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/). The standalone application works without a DAW. BLANDA uses a local interface and has no BLANDA account, online activation or subscription. Windows and its runtime components can check for updates separately.
+
+Back up projects before upgrading. Keep only one bundle with the same class ID in plug-in scan folders. Keep preset folders in place.
+
+## Get started
+
+Copy the entire **BLANDA.vst3** folder into your Windows VST3 folder and rescan instruments in your host. The standard location is `C:\Program Files\Common Files\VST3`. The editor uses Microsoft Edge WebView2 Runtime. For standalone use, launch **BLANDA.exe** and select your audio and MIDI devices.
+
+Play a chord, choose a family and press **∞ BLANDA**. If you like the sound, select **B+**. This creates a copy and switches to B. Try **Roll** in the effects section, then switch between **A** and **B**. To keep both sounds in one preset, select Save and choose **Both versions**.
+
+## Find your way around
+
+- The layout menu opens inside the panel. **Studio Console** is the default. **Soundscape** gives the display more room. **Modular Synth** groups the controls into modules. **Performance** puts layers and effects on separate tabs. Switching layouts preserves the sound.
+- Select **?** and focus a knob to read about it. Choose **Expert** for technical detail or **Basics** for a short explanation. **Split** keeps the display visible. **Expand** uses that area for reading. **Guide** opens the topic list. The controls remain live during help, so clicking a button still performs its action.
+- Drag vertically, use the mouse wheel or use the arrow keys. Hold Shift to make smaller changes.
+- In the display, **Mix** follows the master output. Layer signals are taken before shared effects. **Depth** shows the spectrum over time, **Layers** compares signals, and **Trails** shows levels and note activity. Pause freezes the display only.
+
+## Control the next sound
+
+A layer's power state determines what plays now. **Next ∞** shows what will start on the next roll. All three layers receive a new base recipe. Layer one starts every time. **Link** makes a group follow ∞. **Roll** changes a group locally. **Hold** protects a control from both kinds of roll. You can still edit it manually, automate it or recall a different preset.
+
+**Chaos** changes how the sound behaves. It never picks the seed. **Drive** adds saturation. Click **SAT ON** to hear the sound with Drive at zero, then click **SAT OFF** to restore the amount. Small nonzero settings display as **<1%**. **Sync** sets delay time and chorus rate to musical divisions.
+
+## Share an idea or a finished sound
+
+**Copy seed** copies digits only. There are one billion base seed numbers from 0 to 999999999. A number identifies a recipe. Some recipes sound similar. Include the version and recipe number when sharing. If a recipient cannot open a newer recipe, update BLANDA.
+
+- Focus **Base seed**, type up to nine digits and press Enter. You can also paste with Ctrl+V or the paste button. Groups such as 123 456 789 and 123,456,789 work. Esc cancels an unfinished entry. If the clipboard is unavailable, select the field and use Ctrl+C or Ctrl+V.
+- Loading a number resets the layers and macros and restores the recipe effects with Sync off. L1 and L2 start on, L3 starts off. Gain, family choice, Next ∞, links and holds stay local. The next ∞ uses those settings again. Undo reverses the load in one step.
+- To try a new body through your existing effects, focus the number, check **Keep my FX**, then paste or press Enter. This one load keeps all eleven effect controls, effect and Chaos models, Chaos, Width, Sync and SAT memory. Someone else loading the same number may hear a different result.
+- Local rolls and edits leave the base number in place. Use a preset to send the full sound.
+
+## Export and import
+
+1. Open Save. Name the sound and add optional tags. **Export current sound…** takes a copy including unsaved edits. Choose **Both versions** before exporting an A/B pair. Choose a new filename ending in .blanda. Export leaves the library and Edited status unchanged.
+2. In the library, **Export preset…** copies the selected saved file, including both versions of a pair. It ignores later edits. Check the name in the confirmation.
+3. Choose **Import preset…** and select one or several .blanda or older XML files. Review each name, family, number, version and tags. Choose a destination and optional favourite. A name in use gets a suggested suffix. **Add copies** keeps existing files and your playing sound. Review any skipped files, then use **Try in B** or load the imported pair.
+4. Presets include layer switches, mixer controls, local seeds, macros, FX, models, Gain, Sync, locks, generation settings and the previous Drive amount behind SAT OFF. The active side belongs to the project. Host tempo, automation, MIDI performance, undo history, notes and effect tails are outside the file. Match playback conditions when comparing two systems.
+
+## Older material
+
+Use copies of older projects and save under a new name. Older material may sound different, particularly FM parts. Render irreplaceable tracks with the original build before migration. Numbers below 100000000 remain readable. Older banks keep their scale and missing high digits start at zero. XML with just a seed recalls a starting point. Missing edits cannot be recovered. An older build may drop new fields or the second version when saving.
+
+## Compare and recover
+
+Each slot keeps up to 24 edits. One drag makes one step. **Undo** and **Redo** act on the selected slot. A new edit clears that slot's redo stack. Host automation does not create edit steps. The arrow between A and B copies the active sound over the other slot and clears the destination history.
+
+Identical sound settings preserve sounding notes. Switching to different patches restarts held notes and clears effect tails. Only the active slot plays. When both slots are identical, the copy arrow is disabled.
+
+Saving the host project keeps both versions and the active slot. Opening it again starts fresh undo histories. An older project opens on A. Save a separate preset to use the sound in other projects.
+
+## Build a library
+
+Open the preset name. If the library is empty, choose **Save your first sound**. Give it a name and optional comma-separated tags. **Edited** means you have unsaved changes. A base seed alone cannot reproduce every edit.
+
+1. Search for a name, tag, folder or seed. Combine active engines with **Match all** or **Match any**. Selecting several tags requires all of them. **More filters** covers the number of enabled layers, Texture type, Sync and ranges for Drive, Chorus, Phaser, Delay, Reverb, Chaos and Width. A switched-on layer at zero volume counts as enabled. Missing amounts in older presets cannot match a restricted range.
+2. Select a row to inspect it silently. The coloured curves illustrate the layers. Bars show saved settings, not measured audio. A crossed-out engine belongs to a disabled layer. **Find similar** ranks other sounds by family, enabled engines, layer count and effect values. It cannot predict how two sounds will feel when played.
+3. Double-click or press Enter to load one version into the active slot. **Try in B** changes B and leaves A intact. In a saved pair, **Inspect A** and **Inspect B** choose the version to examine. **Load both versions** replaces both slots after confirmation and starts on the inspected side. Use Undo in each slot to recover its previous sound.
+4. The arrows and random preset button follow the results. **Clear** removes filters without changing the sound. **Save search** keeps the criteria in the local editor profile. Recent sounds and animation preferences are local too. Changes to the library can change search results.
+
+Save uses the **current sound** by default. When A and B differ, you can choose **Both versions** instead. **Update** targets the loaded preset even when another row is selected. Updating a pair with a single sound removes its other saved version. Check the name and versions in the confirmation. If the file changed on disk, save as new or reopen the library and reload it.
+
+Drag a preset onto a folder to move it. **Rename / move** also edits tags. Changes to files, tags and favourites are separate from sound edits. Undo cannot reverse file operations. Turn **Animations** off in the library for a quieter interface. The live sound display has its own Pause button.
+
+New libraries use `Documents\BLANDA 2.0\Presets`. If an existing development library is found and this folder does not exist, BLANDA keeps using the existing library in place.
+
+## Release history
+
+**2.0** adds nine-digit seeds, new voicings across eleven families, pre-screened quick choices, Keep my FX, SAT memory and .blanda exchange for single sounds and pairs.
+
+It also introduces four layouts, contextual help, a searchable preset library, A/B comparison, per-slot undo and redo, Soundscape, new generator and effects processing, and expanded control over the three layers.
+
+**1.0** was the first public release.
+
+## Credits
+
+VST is a registered trademark of Steinberg Media Technologies GmbH.
+
+This software is based in part on the work of the Independent JPEG Group. See the accompanying Notices folder for component licences and acknowledgements.

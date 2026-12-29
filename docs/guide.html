@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BLANDA 2.0 · Guide</title><link rel="stylesheet" href="style.css"></head>
+<body><header><div class="wrap"><a class="brand" href="index.html">← BLANDA</a><nav><a href="#build">Build guide</a><a href="license.txt">Licence</a><a class="discord" href="https://discord.com/invite/PeJfSu767P" target="_blank" rel="noopener noreferrer">Discord ↗</a></nav></div></header>
+<main class="wrap manual"><p class="label">WISEMAN &nbsp; / &nbsp; USER GUIDE</p>
+<h1>BLANDA</h1>
+<p>Version <strong>2.0</strong> · Preset format 1 · Recipe 13</p>
+<p>A three-layer synthesizer for Windows x64, available as a VST® 3 instrument and a standalone application.</p>
+<h2>Licence</h2>
+<p>BLANDA is free software under the GNU Affero General Public License, version 3 only (AGPL-3.0-only). You can use, study, modify and redistribute it under the <a href="license.txt">licence</a>. It is provided without warranty, to the extent permitted by law. Third-party components retain their own licences. BLANDA uses JUCE under its AGPLv3 option.</p>
+<p>You can release your own music made with BLANDA, including commercial recordings, without paying a BLANDA royalty. Your own music and ordinary preset data do not inherit the software licence just because you used the instrument.</p>
+<h2>System requirements</h2>
+<p>Use Windows x64 with the <a href="https://developer.microsoft.com/microsoft-edge/webview2/">Microsoft Edge WebView2 Evergreen Runtime</a> and the <a href="https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/">Microsoft Visual C++ x64 Redistributable</a>. The standalone application works without a DAW. BLANDA uses a local interface and has no BLANDA account, online activation or subscription. Windows and its runtime components can check for updates separately.</p>
+<p>Back up projects before upgrading. Keep only one bundle with the same class ID in plug-in scan folders. Keep preset folders in place.</p>
+<h2>Get started</h2>
+<p>Copy the entire <strong>BLANDA.vst3</strong> folder into your Windows VST3 folder and rescan instruments in your host. The standard location is <code>C:\Program Files\Common Files\VST3</code>. The editor uses Microsoft Edge WebView2 Runtime. For standalone use, launch <strong>BLANDA.exe</strong> and select your audio and MIDI devices.</p>
+<p>Play a chord, choose a family and press <strong>∞ BLANDA</strong>. If you like the sound, select <strong>B+</strong>. This creates a copy and switches to B. Try <strong>Roll</strong> in the effects section, then switch between <strong>A</strong> and <strong>B</strong>. To keep both sounds in one preset, select Save and choose <strong>Both versions</strong>.</p>
+<h2>Find your way around</h2>
+<ul>
+<li>The layout menu opens inside the panel. <strong>Studio Console</strong> is the default. <strong>Soundscape</strong> gives the display more room. <strong>Modular Synth</strong> groups the controls into modules. <strong>Performance</strong> puts layers and effects on separate tabs. Switching layouts preserves the sound.</li>
+<li>Select <strong>?</strong> and focus a knob to read about it. Choose <strong>Expert</strong> for technical detail or <strong>Basics</strong> for a short explanation. <strong>Split</strong> keeps the display visible. <strong>Expand</strong> uses that area for reading. <strong>Guide</strong> opens the topic list. The controls remain live during help, so clicking a button still performs its action.</li>
+<li>Drag vertically, use the mouse wheel or use the arrow keys. Hold Shift to make smaller changes.</li>
+<li>In the display, <strong>Mix</strong> follows the master output. Layer signals are taken before shared effects. <strong>Depth</strong> shows the spectrum over time, <strong>Layers</strong> compares signals, and <strong>Trails</strong> shows levels and note activity. Pause freezes the display only.</li>
+</ul>
+<h2>Control the next sound</h2>
+<p>A layer&#x27;s power state determines what plays now. <strong>Next ∞</strong> shows what will start on the next roll. All three layers receive a new base recipe. Layer one starts every time. <strong>Link</strong> makes a group follow ∞. <strong>Roll</strong> changes a group locally. <strong>Hold</strong> protects a control from both kinds of roll. You can still edit it manually, automate it or recall a different preset.</p>
+<p><strong>Chaos</strong> changes how the sound behaves. It never picks the seed. <strong>Drive</strong> adds saturation. Click <strong>SAT ON</strong> to hear the sound with Drive at zero, then click <strong>SAT OFF</strong> to restore the amount. Small nonzero settings display as <strong>&lt;1%</strong>. <strong>Sync</strong> sets delay time and chorus rate to musical divisions.</p>
+<h2>Share an idea or a finished sound</h2>
+<p><strong>Copy seed</strong> copies digits only. There are one billion base seed numbers from 0 to 999999999. A number identifies a recipe. Some recipes sound similar. Include the version and recipe number when sharing. If a recipient cannot open a newer recipe, update BLANDA.</p>
+<ul>
+<li>Focus <strong>Base seed</strong>, type up to nine digits and press Enter. You can also paste with Ctrl+V or the paste button. Groups such as 123 456 789 and 123,456,789 work. Esc cancels an unfinished entry. If the clipboard is unavailable, select the field and use Ctrl+C or Ctrl+V.</li>
+<li>Loading a number resets the layers and macros and restores the recipe effects with Sync off. L1 and L2 start on, L3 starts off. Gain, family choice, Next ∞, links and holds stay local. The next ∞ uses those settings again. Undo reverses the load in one step.</li>
+<li>To try a new body through your existing effects, focus the number, check <strong>Keep my FX</strong>, then paste or press Enter. This one load keeps all eleven effect controls, effect and Chaos models, Chaos, Width, Sync and SAT memory. Someone else loading the same number may hear a different result.</li>
+<li>Local rolls and edits leave the base number in place. Use a preset to send the full sound.</li>
+</ul>
+<h2 id="export-and-import">Export and import</h2>
+<p>1. Open Save. Name the sound and add optional tags. <strong>Export current sound…</strong> takes a copy including unsaved edits. Choose <strong>Both versions</strong> before exporting an A/B pair. Choose a new filename ending in .blanda. Export leaves the library and Edited status unchanged.</p>
+<p>2. In the library, <strong>Export preset…</strong> copies the selected saved file, including both versions of a pair. It ignores later edits. Check the name in the confirmation.</p>
+<p>3. Choose <strong>Import preset…</strong> and select one or several .blanda or older XML files. Review each name, family, number, version and tags. Choose a destination and optional favourite. A name in use gets a suggested suffix. <strong>Add copies</strong> keeps existing files and your playing sound. Review any skipped files, then use <strong>Try in B</strong> or load the imported pair.</p>
+<p>4. Presets include layer switches, mixer controls, local seeds, macros, FX, models, Gain, Sync, locks, generation settings and the previous Drive amount behind SAT OFF. The active side belongs to the project. Host tempo, automation, MIDI performance, undo history, notes and effect tails are outside the file. Match playback conditions when comparing two systems.</p>
+<h2>Older material</h2>
+<p>Use copies of older projects and save under a new name. Older material may sound different, particularly FM parts. Render irreplaceable tracks with the original build before migration. Numbers below 100000000 remain readable. Older banks keep their scale and missing high digits start at zero. XML with just a seed recalls a starting point. Missing edits cannot be recovered. An older build may drop new fields or the second version when saving.</p>
+<h2>Compare and recover</h2>
+<p>Each slot keeps up to 24 edits. One drag makes one step. <strong>Undo</strong> and <strong>Redo</strong> act on the selected slot. A new edit clears that slot&#x27;s redo stack. Host automation does not create edit steps. The arrow between A and B copies the active sound over the other slot and clears the destination history.</p>
+<p>Identical sound settings preserve sounding notes. Switching to different patches restarts held notes and clears effect tails. Only the active slot plays. When both slots are identical, the copy arrow is disabled.</p>
+<p>Saving the host project keeps both versions and the active slot. Opening it again starts fresh undo histories. An older project opens on A. Save a separate preset to use the sound in other projects.</p>
+<h2>Build a library</h2>
+<p>Open the preset name. If the library is empty, choose <strong>Save your first sound</strong>. Give it a name and optional comma-separated tags. <strong>Edited</strong> means you have unsaved changes. A base seed alone cannot reproduce every edit.</p>
+<p>1. Search for a name, tag, folder or seed. Combine active engines with <strong>Match all</strong> or <strong>Match any</strong>. Selecting several tags requires all of them. <strong>More filters</strong> covers the number of enabled layers, Texture type, Sync and ranges for Drive, Chorus, Phaser, Delay, Reverb, Chaos and Width. A switched-on layer at zero volume counts as enabled. Missing amounts in older presets cannot match a restricted range.</p>
+<p>2. Select a row to inspect it silently. The coloured curves illustrate the layers. Bars show saved settings, not measured audio. A crossed-out engine belongs to a disabled layer. <strong>Find similar</strong> ranks other sounds by family, enabled engines, layer count and effect values. It cannot predict how two sounds will feel when played.</p>
+<p>3. Double-click or press Enter to load one version into the active slot. <strong>Try in B</strong> changes B and leaves A intact. In a saved pair, <strong>Inspect A</strong> and <strong>Inspect B</strong> choose the version to examine. <strong>Load both versions</strong> replaces both slots after confirmation and starts on the inspected side. Use Undo in each slot to recover its previous sound.</p>
+<p>4. The arrows and random preset button follow the results. <strong>Clear</strong> removes filters without changing the sound. <strong>Save search</strong> keeps the criteria in the local editor profile. Recent sounds and animation preferences are local too. Changes to the library can change search results.</p>
+<p>Save uses the <strong>current sound</strong> by default. When A and B differ, you can choose <strong>Both versions</strong> instead. <strong>Update</strong> targets the loaded preset even when another row is selected. Updating a pair with a single sound removes its other saved version. Check the name and versions in the confirmation. If the file changed on disk, save as new or reopen the library and reload it.</p>
+<p>Drag a preset onto a folder to move it. <strong>Rename / move</strong> also edits tags. Changes to files, tags and favourites are separate from sound edits. Undo cannot reverse file operations. Turn <strong>Animations</strong> off in the library for a quieter interface. The live sound display has its own Pause button.</p>
+<p>New libraries use <code>Documents\BLANDA 2.0\Presets</code>. If an existing development library is found and this folder does not exist, BLANDA keeps using the existing library in place.</p>
+<h2>Release history</h2>
+<p><strong>2.0</strong> adds nine-digit seeds, new voicings across eleven families, pre-screened quick choices, Keep my FX, SAT memory and .blanda exchange for single sounds and pairs.</p>
+<p>It also introduces four layouts, contextual help, a searchable preset library, A/B comparison, per-slot undo and redo, Soundscape, new generator and effects processing, and expanded control over the three layers.</p>
+<p><strong>1.0</strong> was the first public release.</p>
+<h2>Credits</h2>
+<p>VST is a registered trademark of Steinberg Media Technologies GmbH.</p>
+<p>This software is based in part on the work of the Independent JPEG Group. See the accompanying Notices folder for component licences and acknowledgements.</p>
+<h2 id="build">Build BLANDA 2.0 for Windows x64</h2>
+<p>The instrument is built with CMake 3.22 or later, a Windows SDK and a C++20 compiler. The tested toolchain is Visual Studio 2026 Build Tools with Desktop development with C++. The manifest helper uses C++17 for Windows UTF-8 paths.</p>
+<h2>Quick build</h2>
+<p>Install the tools above and the Microsoft WebView2 SDK first. Run the following in a PowerShell terminal in the repository root. The example uses the NuGet CLI to put the SDK in a local build directory.</p>
+<pre><code>
+nuget install Microsoft.Web.WebView2 -Version 1.0.3485.44 -OutputDirectory build/packages -Source https://api.nuget.org/v3/index.json
+cmake -S . -B build -G &quot;Visual Studio 18 2026&quot; -A x64 &quot;-DJUCE_WEBVIEW2_PACKAGE_LOCATION:PATH=$PWD/build/packages&quot;
+cmake --build build --config Release --parallel 1
+ctest --test-dir build -C Release --output-on-failure
+</code></pre>
+<p>If you already have this SDK installed, point JUCE_WEBVIEW2_PACKAGE_LOCATION to the parent directory of the extracted Microsoft.Web.WebView2.1.0.3485.44 package. The SDK and the WebView2 Runtime are separate. See the user guide for runtime requirements.</p>
+<p>Look under build/BLANDA_artefacts/Release for Standalone/BLANDA.exe and VST3/BLANDA.vst3. Keep the entire bundle including its Resources directory. The two CTest cases run without a sound device or a DAW. Do not register older development builds alongside this one.</p>
+<h2>Interface</h2>
+<p>The generated interface is included in ui/dist. To change it, edit ui/index.html, ui/src/console.js and ui/src/console.css. Run npm ci and npm run build from ui with a Node version supported by Vite 8, then repeat the CMake steps above. Reconfiguration updates the hashed asset filenames. No hosted application is needed.</p>
+<h2>External sources and reproducibility</h2>
+<ul>
+<li><a href="https://codeload.github.com/juce-framework/JUCE/zip/refs/tags/8.0.0">JUCE 8.0.0 source</a> under the AGPLv3 option. To build offline use FETCHCONTENT_SOURCE_DIR_JUCE pointing to its extracted root. The build applies the seed precision and Windows CRT compatibility changes in ExactSeeds.cmake to generated translation units. No shared JUCE checkout is edited.</li>
+<li><a href="https://codeload.github.com/juce-framework/JUCE/zip/refs/tags/8.0.11">Steinberg VST® 3.8.0 SDK source as included in JUCE 8.0.11</a>. Only modules/juce_audio_processors_headless/format_types/VST3_SDK is used from this archive. Point BLANDA_VST3_SDK there to build offline. The older SDK bundled with JUCE 8.0.0 is excluded. Both ZIP hashes are pinned in CMakeLists.txt. Tests/manifest.cpp reads the plug-in factory to generate metadata. VST is a registered trademark of Steinberg Media Technologies GmbH.</li>
+<li><a href="https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.3485.44">Microsoft.Web.WebView2 1.0.3485.44</a> includes the Windows SDK headers and WebView2LoaderStatic.lib. The NuGet package used for the test build has SHA-256 bc09150b179246ac90189649b13be8e6b11b3ac200e817e18df106e1f3cf489e. Microsoft distributes its Runtime separately. Before redistributing compiled builds, review the availability of corresponding source for all linked components, including the Microsoft loader.</li>
+<li>The Notices folder collects third-party texts. It does not replace the licence of BLANDA. Keep a copy of the exact source revision and build inputs for each release.</li>
+</ul>
+<p><a href="index.html">← Back to BLANDA</a></p></main></body></html>

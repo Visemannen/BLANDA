@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BLANDA 2.0</title>
+<link rel="stylesheet" href="/src/console.css">
+<body><div id="frame"><main id="deck" class="studio">
+<i class="side"></i><i class="side right"></i>
+<header>
+<div class="brand"><svg viewBox="0 0 42 36" width="40" height="36" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"><path d="M3 16v5m6-11v16M15 4v27m6-18v12m6-19v19m6-14v11m6-6v2"/></svg>BLANDA <sup>2.0</sup></div>
+<div class="presets well"><button id="prev" title="Previous preset in the current results">‹</button><button id="library" title="Browse saved sounds. Edited indicates unsaved changes."><small>PRESET</small><em></em><span></span></button><button id="next" title="Next preset in the current results">›</button><button id="unfilter" hidden aria-label="Clear preset filters" title="Clear library filters. Keeps the sound, favourites, sort and generator family.">Clear</button></div>
+<div class="tools"><button id="shuffle" title="Pick another saved sound from the current results."></button><button id="write" title="Save this sound as a new preset, including layers and effects."></button><button id="overwrite" title="Update the loaded preset. You will be asked to confirm."></button></div>
+<div class="compare"><button id="A" title="Recall slot A.">A</button><button id="copyAB" title="Copy this sound to the other slot.">→</button><button id="B" title="Recall B. First use copies A.">B</button></div>
+</header>
+<section class="generator">
+<label class="well"><small>FAMILY</small><select id="family" aria-label="Sound family"></select></label>
+<div class="well seed"><label><small>BASE SEED</small><input id="seed" inputmode="numeric" autocomplete="off" aria-label="Base seed" aria-describedby="seedNote"></label><div><button id="copy" title="Copy the base seed only. Save a preset to keep your edits."></button><button id="paste" title="Paste a base seed. Focus the number first to choose Keep my FX."></button></div></div>
+<div class="history"><button id="undo" aria-label="Undo"></button><button id="redo" aria-label="Redo"></button></div>
+<button id="blend"><svg viewBox="0 0 50 26" width="40" fill="none" stroke="currentColor" stroke-width="4"><path d="M25 13C14-4 3 2 3 13s11 17 22 0S47 2 47 13 36 30 25 13Z"/></svg>BLANDA</button>
+</section>
+<aside id="seedPanel" hidden><strong>Load base seed</strong><p id="seedNote">Enter or paste to reset layers, macros and FX. Gain stays. Links and holds apply to the next ∞.</p><label><input id="keepFX" type="checkbox"> Keep my FX</label><p>Keep effects, Chaos, Width, Sync and SAT for this load.</p><button id="loadSeed">Load seed</button></aside>
+<div class="rails"></div>
+<section class="voices"></section>
+<section class="glass">
+<div class="sources"></div>
+<canvas class="scope-canvas" aria-label="Soundscape"></canvas>
+<div class="modes"><button title="Newest spectrum at the front. Height shows energy by frequency.">DEPTH</button><button title="Compare each pre-FX layer with the final mix.">LAYERS</button><button title="Three seconds of levels, note starts and releases.">TRAILS</button><span id="tap"></span><span id="peak"></span><button id="freeze" title="Freeze the graph. Sound continues.">Ⅱ</button></div>
+</section>
+<section class="mac plate"></section><section class="fx plate"></section>
+<footer><button id="sync"></button><div class="forecast" title="Lit labels show which layers will start and which groups follow the next roll. All layers get a new recipe.">NEXT ∞ <span></span></div>
+<div id="msg" role="status"></div>
+<div class="skin-picker">
+  <button type="button" id="skin" aria-haspopup="menu" aria-expanded="false" aria-controls="skin-menu">
+    <span class="skin-symbol" aria-hidden="true"></span><span id="skin-name"></span>
+    <svg aria-hidden="true" width="12" height="9" viewBox="0 0 12 9"><path d="M1 7 6 2l5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+  <div id="skin-menu" role="menu" aria-label="Select layout" hidden></div>
+</div>
+<select id="zoom" aria-label="Panel size"><option value="0" disabled>Custom</option><option>60%</option><option>75%</option><option>100%</option><option>120%</option><option>150%</option></select>
+<button id="help" title="Toggle contextual help. Pick a control to read about it.">?</button><b>WISEMAN</b></footer>
+<div id="shade" hidden><section id="modal" role="dialog" aria-modal="true" aria-label="BLANDA 2.0"></section></div>
+<div id="tip" hidden></div></main></div>
+<script type="module" src="/src/console.js"></script></body></html>

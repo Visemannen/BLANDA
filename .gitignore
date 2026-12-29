@@ -1,0 +1,12 @@
+build/
+out/
+node_modules/
+*.user
+*.pdb
+*.obj
+*.raw
+*.log
+*.tsbuildinfo
+.vs/
+.vscode/
+.DS_Store
