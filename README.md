@@ -48,7 +48,8 @@ Restart your host and rescan instruments. If your host requires a VST3 bundle, u
 Run **Install BLANDA.exe** again to manage a recognised copy in the system VST3 folder. This also works for the matching file installed manually.
 
 - **Reinstall** replaces the same version. A newer installer offers **Update** for recognised earlier releases. Setup checks the existing file again before changing it. It stops for unknown files, newer versions, duplicates or a conflicting user installation.
-- **Back up & install** appears for a recognised legacy test version with the same plug-in ID. Save a copy of your project and render important tracks first. Sounds can change. Keeping both versions in scan folders can confuse the host.
+- **Back up & install** appears for a recognised test build with the same plug-in ID. Setup checks the old module and its bundle information before moving the complete bundle out of the scan folder. There is no need to move a matching test build by hand. Save a copy of your project and render important tracks first. Sounds can change. Keeping both versions in scan folders can confuse the host.
+- **Retry** scans again in the same installer window. If the plug-in is locked, close the audio host first. An unknown or changed copy is never replaced automatically.
 - **Backups** are saved before replacement under `C:\Program Files\Common Files\BLANDA Backups` in a separate folder for each operation. Setup shows the exact path when it finishes. Save projects and presets separately.
 - **Uninstall** asks for confirmation, then removes only the recognised single plug-in file. Presets and backups stay in place. You can also remove the file manually with the host closed. There is no separate Windows uninstaller.
 - **Restore** by closing your host, removing the current plug-in and copying one saved .vst3 file or complete .vst3 folder back into the system VST3 folder. Rescan before opening a copy of your project.
