@@ -29,9 +29,13 @@ ctest --test-dir build -C Release --output-on-failure
 
 ## Two Windows downloads
 
-From the source root, run `Installer\Build-Installer.cmd build` after a successful Release build. This uses Windows PowerShell and the .NET Framework 4 x64 C# compiler. Use a fresh Downloads output directory for each build.
+From the source root, run `Installer\Build-Installer.cmd build` after a successful Release build. This uses the .NET Framework 4 x64 C# compiler. Use a fresh Downloads output directory for each build.
 
-The build/Downloads directory contains just **Install BLANDA.exe** and **BLANDA.vst3**. The first is an unsigned first-install helper. The second is the x64 module from inside the standard VST3 bundle. The helper embeds this file, its SHA-256 digest, the licence and the notices. It checks the staged copy and refuses to replace an existing BLANDA. It installs no standalone application, shortcuts, presets or runtime components. The integrity check verifies the copy and cannot authenticate the publisher.
+The build/Downloads directory contains just **Install BLANDA.exe** and **BLANDA.vst3**. The first is an unsigned installer with update, reinstall and uninstall actions. The second is the x64 module from the standard bundle. Setup embeds this file, its SHA-256 digest, the licence and the notices. The digest verifies the copy and cannot authenticate the publisher. Setup never loads the existing plug-in to identify it.
+
+The installer reads the version from the built module at build time. For a new release, keep the product name BLANDA, the plug-in code Bl11 and the filename BLANDA.vst3. Retain the SHA-256 and version of each shipped module in the Identify method in Installer/Setup.cs before building the next release. Use the actual distributed binaries to test upgrades. An unknown rebuild is intentionally blocked. Check the version across CMake, interface assets, documentation, notices and download names before packaging.
+
+Test a fresh install, reinstall, upgrade, backup and manual restore in a disposable Windows environment. Check locked files, conflicting copies and refusal to downgrade. Run setup again to test uninstall and verify that backups and preset files remain intact.
 
 Run `build\Release\CheckVST3.exe build\Downloads\BLANDA.vst3` and test plug-in discovery in the target host before distribution. Keep the matching application source, installer code, build scripts, dependency sources and checksums available alongside the downloads.
 

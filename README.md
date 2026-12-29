@@ -1,4 +1,4 @@
-# BLANDA
+# BLANDA 2.0
 
 [**Join the Discord server**](https://discord.com/invite/PeJfSu767P) · [Wiseman on GitHub](https://github.com/Visemannen)
 
@@ -8,7 +8,7 @@ Free and open source under [GNU AGPL version 3](LICENSE). See [building from sou
 
 Version **2.0** · Preset format 1 · Recipe 13
 
-A three-layer synthesizer for Windows x64, available as a VST® 3 instrument. You can also build a standalone application from source.
+BLANDA 2.0 is a free VST® 3 synthesizer for Windows x64. Pick a family and press **∞ BLANDA** to hear three layers drawn from five synth engines. Keep a bass you like, roll a new texture over it and switch between A and B while you play. Share a seed for the starting sound or a preset for the finished patch. You can also build a standalone application from source.
 
 ![BLANDA in Studio Console view](docs/blanda.png)
 
@@ -32,16 +32,28 @@ Use Windows x64 with the Microsoft Edge WebView2 Evergreen Runtime and the [Micr
 
 Back up projects before upgrading. Keep only one copy with the same class ID in plug-in scan folders. Keep preset folders in place.
 
+## Install BLANDA 2.0
+
+Choose one Windows x64 download. Both contain the same plug-in. Close your DAW first. Check custom scan folders for duplicate copies.
+
+- **Install BLANDA.exe** requests administrator permission. Select **Install** to add the instrument for all users. Setup installs one file, **BLANDA.vst3**, in the system VST3 folder.
+- **BLANDA.vst3** is the same plug-in for manual installation. Copy it to `C:\Program Files\Common Files\VST3`. Back up any existing copy outside your scan folders before replacing it.
+
+Both files are unsigned. Compare the SHA-256 digest with the published checksums before use. Windows may show a warning or block an unknown application. Only use files from a trusted source.
+
+Restart your host and rescan instruments. If your host requires a VST3 bundle, use the full bundle from a source build in place of the single file.
+
+## Update, restore or uninstall
+
+Run **Install BLANDA.exe** again to manage a recognised copy in the system VST3 folder. This also works for the matching file installed manually.
+
+- **Reinstall** replaces the same version. A newer installer offers **Update** for recognised earlier releases. Setup checks the existing file again before changing it. It stops for unknown files, newer versions, duplicates or a conflicting user installation.
+- **Back up & install** appears for a recognised legacy test version with the same plug-in ID. Save a copy of your project and render important tracks first. Sounds can change. Keeping both versions in scan folders can confuse the host.
+- **Backups** are saved before replacement under `C:\Program Files\Common Files\BLANDA Backups` in a separate folder for each operation. Setup shows the exact path when it finishes. Save projects and presets separately.
+- **Uninstall** asks for confirmation, then removes only the recognised single plug-in file. Presets and backups stay in place. You can also remove the file manually with the host closed. There is no separate Windows uninstaller.
+- **Restore** by closing your host, removing the current plug-in and copying one saved .vst3 file or complete .vst3 folder back into the system VST3 folder. Rescan before opening a copy of your project.
+
 ## Get started
-
-Choose one Windows x64 download. Both contain the same plug-in. Close your DAW first.
-
-- **Install BLANDA.exe** asks for administrator permission and copies only **BLANDA.vst3** into the system VST3 folder. It stops if it finds an existing BLANDA file or bundle in a standard location. Check custom folders too.
-- **BLANDA.vst3** is the single plug-in file. Copy it directly into `C:\Program Files\Common Files\VST3` if you prefer manual installation.
-
-Both downloads are unsigned. Check the SHA-256 digest against the published checksums before use. Windows may show a warning or block an unknown application. Only use files from a trusted source.
-
-Restart your host and rescan instruments. To uninstall, close the host and remove only the file you installed. Your presets stay in place. If your host requires a VST3 bundle, use the full bundle from a source build in place of the single file.
 
 Play a chord, choose a family and press **∞ BLANDA**. If you like the sound, select **B+**. This creates a copy and switches to B. Try **Roll** in the effects section, then switch between **A** and **B**. To keep both sounds in one preset, select Save and choose **Both versions**.
 
@@ -99,15 +111,13 @@ Save uses the **current sound** by default. When A and B differ, you can choose 
 
 Drag a preset onto a folder to move it. **Rename / move** also edits tags. Changes to files, tags and favourites are separate from sound edits. Undo cannot reverse file operations. Turn **Animations** off in the library for a quieter interface. The live sound display has its own Pause button.
 
-New libraries use `Documents\BLANDA 2.0\Presets`. If an existing development library is found and this folder does not exist, BLANDA keeps using the existing library in place.
+New libraries use `Documents\BLANDA 2.0\Presets`. If BLANDA finds a compatible older library and the new folder does not exist, it keeps using that library in place.
 
-## Release history
+## What is new in BLANDA 2.0
 
-**2.0** uses a source-built WebView loader for the editor. It adds nine-digit seeds, new voicings across eleven families, pre-screened quick choices, Keep my FX, SAT memory and .blanda exchange for single sounds and pairs.
+BLANDA 2.0 brings nine-digit seeds, new voicings across eleven families, pre-screened quick choices, Keep my FX, SAT memory and .blanda exchange for single sounds and pairs.
 
 It also introduces four layouts, contextual help, a searchable preset library, A/B comparison, per-slot undo and redo, Soundscape, new generator and effects processing, and expanded control over the three layers.
-
-**1.0** was the first public release.
 
 ## Credits
 
