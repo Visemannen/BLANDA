@@ -178,10 +178,5 @@ nav{row-gap:8px}
   #download{padding:36px 0}
   .requirements p+p{margin-top:12px}
 }
-.compatibility{display:flex;align-items:center;gap:16px;text-align:left;max-width:100%}
-.compatibility img,.manual .vst-logo img{flex:none;width:94px;height:auto}
-.compatibility .meta{min-width:0;margin:0;font:0.8125rem/1.5 "Segoe UI",sans-serif}
-.compatibility strong{display:inline-block;color:var(--ink);font-weight:600;margin-bottom:3px}
+.manual .vst-logo img{flex:none;width:94px;height:auto}
 .manual .vst-logo{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
-@media(max-width:61.25rem){.compatibility{max-width:min(100%,32rem)}}
-@media(max-width:26rem){.compatibility{flex-direction:column;text-align:center;gap:10px}}
