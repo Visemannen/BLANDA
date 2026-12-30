@@ -488,7 +488,7 @@ const shade=$('#shade'),modal=$('#modal'),esc=x=>String(x).replaceAll('&','&amp;
 
 // One bridge per editor. All patch operations are sequenced, including rapid A/B clicks.
 const backend=window.__JUCE__.backend, pending=new Map()
-attachWheels($('.midiPair'),backend)
+const resizeWheels=attachWheels($('.midiPair'),backend)
 let serial=0, queue=Promise.resolve(), busy=0, session=-1, scopeKey=''
 
 backend.addEventListener('__juce__complete',({promiseId,result})=>{
@@ -1196,6 +1196,7 @@ deck.onpointerout=hideTip;deck.addEventListener('pointerdown',hideTip)
 function resize(){
 
  scale=Math.min(innerWidth/1260,innerHeight/790)
+ resizeWheels(scale)
  const z=Math.round(innerWidth/11)
  $('#zoom').value=[60,75,100,120,150].includes(z)?z+'%':'0'
  $('#frame').style.cssText='width:'+1260*scale+'px;height:'+790*scale+'px'
