@@ -1,6 +1,8 @@
 # Build BLANDA 2.0 for Windows x64
 
-The instrument is built with CMake 3.22 or later, a Windows SDK and a C++20 compiler. The tested toolchain is Visual Studio 2026 Build Tools with Desktop development with C++. The manifest helper uses C++17 for Windows UTF-8 paths.
+<img src="docs/vst-compatible.png" width="94" alt="VST Compatible">
+
+The VST® 3 instrument is built with CMake 3.22 or later, a Windows SDK and a C++20 compiler. The tested toolchain is Visual Studio 2026 Build Tools with Desktop development with C++. The manifest helper uses C++17 for Windows UTF-8 paths.
 
 ## Quick build
 
@@ -40,6 +42,8 @@ Test the wizard on a disposable Windows system. Include fresh installation, both
 Run `build\Release\CheckVST3.exe build\Downloads\BLANDA.vst3` and test plug-in discovery in the target host before distribution. Keep the matching application source, installer code, build scripts, dependency sources and checksums available alongside the downloads.
 
 ## Interface
+
+The interface embeds the original [VST Compatible logo](https://steinbergmedia.github.io/vst3_dev_portal/resources/licensing_6.png) from Steinberg. Keep `docs/vst-compatible.png` available when rebuilding the interface. See the [usage guidelines](https://steinbergmedia.github.io/vst3_dev_portal/pages/VST%2B3%2BLicensing/Usage%2Bguidelines.html).
 
 The generated interface is included in ui/dist. To change it, edit ui/index.html, ui/src/console.js and ui/src/console.css. Run npm ci and npm run build from ui with a Node version supported by Vite 8, then repeat the CMake steps above. Reconfiguration updates the hashed asset filenames. No hosted application is needed.
 

@@ -6,6 +6,8 @@ Share a seed, swap presets and talk about sound design.
 
 Free and open source under [GNU AGPL version 3](LICENSE). See [building from source](BUILD.md) and [third-party notices](Notices/).
 
+<img src="docs/vst-compatible.png" width="94" alt="VST Compatible">
+
 Version **2.0** · Preset format 1 · Recipe 13
 
 BLANDA 2.0 is a free VST® 3 synthesizer for Windows x64. Pick a family and press **∞ BLANDA** to hear three layers drawn from five synth engines. Keep a bass you like, roll a new texture over it and switch between A and B while you play. Share a seed for the starting sound or a preset for the finished patch. You can also build a standalone application from source.
@@ -22,7 +24,7 @@ WebView2 also sends required diagnostic data. Optional diagnostics follow your W
 
 Copyright © 2026 Shaun Wiseman. BLANDA is free software under the GNU Affero General Public License, version 3 only (AGPL-3.0-only). You can use, study, modify and redistribute it under the [licence](LICENSE). It is provided without warranty, to the extent permitted by law. Third-party components retain their own licences. BLANDA uses JUCE under its AGPLv3 option.
 
-Open **? → Guide → Read the licence** for the full licence offline. Choose **Notices & privacy** in the same guide to see third-party terms and the Windows privacy notice. When redistributing the Windows binaries, provide the corresponding application and build sources at the same download location without an extra charge. See [the build guide](BUILD.md).
+Open **? → Guide → About → Read the licence** for the full licence offline. Choose **Notices & privacy** on the same tab to see third-party terms and the Windows privacy notice. When redistributing the Windows binaries, provide the corresponding application and build sources at the same download location without an extra charge. See [the build guide](BUILD.md).
 
 You can release your own music made with BLANDA, including commercial recordings, without paying a BLANDA royalty. Your own music and ordinary preset data do not inherit the software licence just because you used the instrument.
 
@@ -61,7 +63,7 @@ Play a chord, choose a family and press **∞ BLANDA**. If you like the sound, s
 ## Find your way around
 
 - The layout menu opens inside the panel. **Studio Console** is the default. **Soundscape** gives the display more room. **Modular Synth** groups the controls into modules. **Performance** puts layers and effects on separate tabs. Switching layouts preserves the sound.
-- Select **?** and hover over a control or focus it with the keyboard. Choose **Expert** for technical detail or **Basics** for a short explanation. **Split** keeps the display visible. **Expand** uses that area for reading. **Guide** opens the topic list. The controls remain live during help, so clicking a button still performs its action.
+- Select **?** and hover over a control or focus it with the keyboard. Choose **Expert** for technical detail or **Basics** for a short explanation. **Split** keeps the display visible. **Expand** uses that area for reading. **Guide** opens the topic list. Choose **About** for the version, licence and privacy information. The controls remain live during help, so clicking a button still performs its action.
 - Drag vertically, use the mouse wheel or use the arrow keys. Hold Shift to make smaller changes.
 - In the display, **Mix** follows the master output. Layer signals are taken before shared effects. **Depth** shows the spectrum over time, **Layers** compares signals, and **Trails** shows levels and note activity. Pause freezes the display only.
 

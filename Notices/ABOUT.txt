@@ -3,7 +3,7 @@ BLANDA 2.0   |   Copyright 2026 Wiseman
 Free software under GNU AGPL version 3 only. You may modify and redistribute it under this licence. No warranty to the extent permitted by law.
 For the corresponding source, see BLANDA-2.0-Direct-source.zip and BLANDA-2.0-build-sources.zip alongside the Windows downloads. When sharing a binary, supply matching source and build scripts too.
 
-Windows x64 requires the Visual C++ x64 Redistributable and Microsoft Edge WebView2 Evergreen Runtime. These are supplied separately.
+The VST® 3 instrument for Windows x64 requires the Visual C++ x64 Redistributable and Microsoft Edge WebView2 Evergreen Runtime. These are supplied separately.
 
 Windows privacy notice
 
@@ -11,5 +11,6 @@ BLANDA's Windows editor uses the separately installed Microsoft Edge WebView2 Ru
 
 WebView2 also sends required diagnostic data. Optional diagnostics follow your Windows settings under Privacy & security → Diagnostics & feedback. See Data and privacy in WebView2 (https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/data-privacy). These Microsoft services are separate from BLANDA. Please share this notice with anyone who receives a copy.
 
+The VST Compatible logo is provided by Steinberg Media Technologies GmbH.
 VST is a registered trademark of Steinberg Media Technologies GmbH.
 This software is based in part on the work of the Independent JPEG Group.

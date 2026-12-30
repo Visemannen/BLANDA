@@ -10,7 +10,7 @@ AppPublisher=Wiseman
 VersionInfoCompany=Wiseman
 VersionInfoVersion={#FileVersion}
 VersionInfoProductVersion={#BlandaVersion}
-VersionInfoDescription=BLANDA VST3 Setup
+VersionInfoDescription=BLANDA VST® 3 Setup
 AppCopyright={#SetupCopyright}
 DefaultDirName={autopf}\Wiseman\BLANDA
 UsePreviousAppDir=no
@@ -39,7 +39,7 @@ OutputBaseFilename=Install BLANDA
 
 [Messages]
 WelcomeLabel1=Welcome to the BLANDA {#BlandaVersion} Setup Wizard
-WelcomeLabel2=This will install the BLANDA VST3 instrument for all users.%n%nClose your audio host before continuing. Check your custom scan folders for other copies of BLANDA.%n%nSave important projects and presets separately. Older projects may sound different.
+WelcomeLabel2=This will install the BLANDA VST® 3 instrument for all users.%n%nClose your audio host before continuing. Check your custom scan folders for other copies of BLANDA.%n%nSave important projects and presets separately. Older projects may sound different.
 WizardInfoBefore=Requirements, privacy and licence
 InfoBeforeLabel=BLANDA requires the Visual C++ x64 Redistributable and Microsoft Edge WebView2 Runtime.
 ConfirmUninstall=Remove BLANDA {#BlandaVersion} from this computer for all users?%n%nPresets, projects and saved backups will stay in place.

@@ -10,17 +10,19 @@ Pick a family and press **∞ BLANDA** to try a sound. Keep the bass, roll a new
 - Press the circular arrow on any active, unlocked layer to switch engines and reshape its sound. The other layers, macros and effects stay put.
 - Load a seed with **Keep my FX** to hear it through your own effects. Switch saturation off and back on to recall your Drive setting.
 - Compare two versions with separate undo histories. Save a single sound or share both versions in one `.blanda` file.
-- Search your library by engine, tag or effect range. Choose from four layouts and open contextual help while playing.
+- Search your library by engine, tag or effect range. Choose from four layouts and open contextual help while playing. Find the version, licence and privacy information under **? → Guide → About**.
 
 ## Before downloading
 
-Use a Windows x64 VST3 host with the Visual C++ x64 Redistributable and the separately installed Microsoft Edge WebView2 Evergreen Runtime. WebView2 sends diagnostic data to Microsoft and its SmartScreen feature sends usage information. Read the [Windows privacy notice and requirements](https://github.com/Visemannen/BLANDA/blob/v2.0/README.md#windows-privacy-notice).
+<img src="https://raw.githubusercontent.com/Visemannen/BLANDA/v2.0/docs/vst-compatible.png" width="94" alt="VST Compatible">
+
+Use a Windows x64 VST® 3 host with the Visual C++ x64 Redistributable and the separately installed Microsoft Edge WebView2 Evergreen Runtime. WebView2 sends diagnostic data to Microsoft and its SmartScreen feature sends usage information. Read the [Windows privacy notice and requirements](https://github.com/Visemannen/BLANDA/blob/v2.0/README.md#windows-privacy-notice).
 
 Both downloads are unsigned. Windows may warn you or block the file. Use a trusted source and compare your file with **BLANDA-2.0-Direct-SHA256.txt** before use.
 
 ## Choose one download
 
-- **Install BLANDA.exe** requests administrator permission and installs the instrument for all users. The Inno Setup wizard asks before replacing an existing version. Choose **Yes** to save a verified backup or **No** to overwrite without keeping a copy. Uninstall from **Windows Settings → Apps → Installed apps**.
+- **Install BLANDA.exe** (recommended) requests administrator permission and installs the instrument for all users. The Inno Setup wizard asks before replacing an existing version. Choose **Yes** to save a verified backup or **No** to overwrite without keeping a copy. Uninstall from **Windows Settings → Apps → Installed apps**.
 - **BLANDA.vst3** is the same instrument for manual installation. Copy it to `C:\Program Files\Common Files\VST3`.
 
 Close your host before installing. Back up projects and presets, render important tracks and keep only one copy in your scan folders. Older sounds may change. Restart your host and rescan instruments. See the [installation and recovery guide](https://github.com/Visemannen/BLANDA/blob/v2.0/README.md#install-blanda-20).

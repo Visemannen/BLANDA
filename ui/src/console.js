@@ -1,4 +1,5 @@
 
+import vstLogo from '../../docs/vst-compatible.png?inline'
 import licenceText from '../../LICENSE?raw'
 const colors = ['#ffc676', '#ee9676', '#b5cdae', '#e9bc83'];
 const names = ['MIX', 'L1', 'L2', 'L3'];
@@ -669,7 +670,7 @@ shade.onclick=e=>{if(e.target===shade)close()}
 document.addEventListener('keydown',e=>{
  if(shade.hidden)return
  if(e.key==='Escape'){e.preventDefault();close()}
- if(e.key==='Tab'){const elems=all('#modal :is(button,input,select,[tabindex]):not(:disabled)').filter(x=>x.offsetWidth)
+ if(e.key==='Tab'){const elems=all('#modal :is(button,input,select,[tabindex]):not(:disabled)').filter(x=>x.offsetWidth&&x.tabIndex>=0)
  if(e.shiftKey&&document.activeElement===elems[0]){e.preventDefault();elems.at(-1)?.focus()}else if(!e.shiftKey&&document.activeElement===elems.at(-1)){e.preventDefault();elems[0]?.focus()}}
 })
 function ask(text,ok,back=null,label='Confirm'){
@@ -1332,17 +1333,84 @@ $('#loadSeed').onclick=()=>commit(input.value)
 input.onpaste=e=>{e.preventDefault();commit(e.clipboardData.getData('text'))}
 $('#copy').onclick=async()=>{cancelSeed();try{await navigator.clipboard.writeText(s.seed);message('Base seed copied. Export a preset to include edits.')}catch{input.focus();input.select();message('Copy with Ctrl+C')}}
 $('#paste').onclick=async()=>{try{commit(await navigator.clipboard.readText())}catch{input.focus();input.select();message('Paste with Ctrl+V')}}
-function openGuide(){
- dialog('BLANDA 2.0 · Guide','<div class="guide"><p>Play a MIDI note. If silent, check your MIDI input, audio output, layer switches and Gain. Open all layer padlocks, choose a family and press ∞ BLANDA. Hover or focus to read help. Clicking a control still changes it. Split keeps the graph visible. Esc closes help.</p><div class="topics"></div><p>© 2026 Wiseman · Free software under GNU AGPL v3 only. You may modify and redistribute it under this licence. No warranty to the extent permitted by law.</p><button id="licence">Read the licence</button> <button id="notices">Notices &amp; privacy</button><h3>Play & edit</h3><p>Drag vertically, scroll or use the arrow keys. Hold Shift for finer steps. Double-click Gain, Width, Pan or a macro to reset it. Automation from your host does not create edit steps here.</p><h3>Roll a sound</h3><p>With all layer padlocks open, ∞ creates three layers. L1 starts every time. Set ∞ ON for L2 or L3 to hear it on the next full roll. Link includes macros or FX.</p><h3>Keep a knob setting</h3><p>Click the small padlock beside a macro or effect. A closed gold lock keeps its value during ∞ BLANDA and the section’s ROLL, even with Link on. Gain never changes during rolls, so it has no lock.</p><p>Try locking Reverb, then roll Effects. The Reverb amount stays fixed while Room and Damp can still change. You can adjust or automate a locked knob. Loading a seed or preset can replace its value. Save a preset to keep your locks.</p><h3>Keep a layer</h3><p>Turn on all three layers. Click the padlock beside the L1 arrow, then press ∞. Only L2 and L3 get new engines, tones, envelopes and filters. Lock two layers to roll just one. Unlock all three for a full roll.</p><p>While locked, the base seed, switches, volume, pan, macros and FX stay put. Off layers get new sounds but stay silent. Family and Link apply again on the next full roll. Undo reverses the whole roll. You can still edit, automate or load a sound.</p><p>The circular arrow changes just one active, unlocked layer. The dot on the arrow means a local variation. The closed padlock means protected. Save a preset to keep both.</p><h3>Share a sound · Version 2.0</h3><p>Copy sends digits only. Enter or paste 0–999999999 to recall the base layers and macros with the original FX and Sync off. Gain stays local. Next ∞ settings stay in place. Focus Base seed and check Keep my FX first to retain your effects, models, SAT, Chaos, Width and Sync. Esc cancels.</p><p>Save → Export current sound includes unsaved edits. Choose Both versions for a pair. In the library, Export preset uses the selected file. Import preset previews copies without playing them. Older XML can sound different. Update BLANDA if the format is newer.</p><h3>Compare & recover</h3><p>A and B each keep 24 edit steps. The arrow replaces the other slot and clears its history. Projects recall A, B and the active side. Choose Both versions in Save to keep a pair in the library.</p><h3>Browse</h3><p>Select to inspect, double-click or press Enter to load. Try in B leaves A intact. Drag onto a folder to move. The arrows follow current search results. Edited means unsaved changes. Match all requires every selected engine. Inspect A or B without changing the sound. Load both starts on the version you inspected. Turn Animations off to hide highlights and roll effects.</p><h3>Read the display</h3><p>Depth shows spectra over time. Layers compares three pre-FX signals and the final mix. Trails shows note activity and levels. Pause freezes the view only.</p><button id="tips"></button><p>VST® is a registered trademark of Steinberg Media Technologies GmbH.</p></div>')
+function openGuide(returnTo=''){
+ dialog('BLANDA 2.0',`
+  <div class="guide" id="guidePanel" role="tabpanel" aria-labelledby="guideTab">
+    <p>Play a MIDI note. If silent, check your MIDI input, audio output, layer switches and Gain. Open all layer padlocks, choose a family and press ∞ BLANDA. Hover or focus to read help. Clicking a control still changes it. Split keeps the graph visible. Esc closes help.</p>
+    <div class="topics"></div>
+    <h3>Play & edit</h3>
+    <p>Drag vertically, scroll or use the arrow keys. Hold Shift for finer steps. Double-click Gain, Width, Pan or a macro to reset it. Automation from your host does not create edit steps here.</p>
+    <h3>Roll a sound</h3>
+    <p>With all layer padlocks open, ∞ creates three layers. L1 starts every time. Set ∞ ON for L2 or L3 to hear it on the next full roll. Link includes macros or FX.</p>
+    <h3>Keep a knob setting</h3>
+    <p>Click the small padlock beside a macro or effect. A closed gold lock keeps its value during ∞ BLANDA and the section’s ROLL, even with Link on. Gain never changes during rolls, so it has no lock.</p>
+    <p>Try locking Reverb, then roll Effects. The Reverb amount stays fixed while Room and Damp can still change. You can adjust or automate a locked knob. Loading a seed or preset can replace its value. Save a preset to keep your locks.</p>
+    <h3>Keep a layer</h3>
+    <p>Turn on all three layers. Click the padlock beside the L1 arrow, then press ∞. Only L2 and L3 get new engines, tones, envelopes and filters. Lock two layers to roll just one. Unlock all three for a full roll.</p>
+    <p>While locked, the base seed, switches, volume, pan, macros and FX stay put. Off layers get new sounds but stay silent. Family and Link apply again on the next full roll. Undo reverses the whole roll. You can still edit, automate or load a sound.</p>
+    <p>The circular arrow changes just one active, unlocked layer. The dot on the arrow means a local variation. The closed padlock means protected. Save a preset to keep both.</p>
+    <h3>Share a sound · Version 2.0</h3>
+    <p>Copy sends digits only. Enter or paste 0–999999999 to recall the base layers and macros with the original FX and Sync off. Gain stays local. Next ∞ settings stay in place. Focus Base seed and check Keep my FX first to retain your effects, models, SAT, Chaos, Width and Sync. Esc cancels.</p>
+    <p>Save → Export current sound includes unsaved edits. Choose Both versions for a pair. In the library, Export preset uses the selected file. Import preset previews copies without playing them. Older XML can sound different. Update BLANDA if the format is newer.</p>
+    <h3>Compare & recover</h3>
+    <p>A and B each keep 24 edit steps. The arrow replaces the other slot and clears its history. Projects recall A, B and the active side. Choose Both versions in Save to keep a pair in the library.</p>
+    <h3>Browse</h3>
+    <p>Select to inspect, double-click or press Enter to load. Try in B leaves A intact. Drag onto a folder to move. The arrows follow current search results. Edited means unsaved changes. Match all requires every selected engine. Inspect A or B without changing the sound. Load both starts on the version you inspected. Turn Animations off to hide highlights and roll effects.</p>
+    <h3>Read the display</h3>
+    <p>Depth shows spectra over time. Layers compares three pre-FX signals and the final mix. Trails shows note activity and levels. Pause freezes the view only.</p>
+    <button id="tips"></button>
+  </div>
+  <div class="guide" id="aboutPanel" role="tabpanel" aria-labelledby="aboutTab" hidden>
+    <div class="aboutName">BLANDA <sup>2.0</sup></div>
+    <p>A three-layer synthesizer by Wiseman.</p>
+    <h3>© 2026 Wiseman</h3>
+    <p>Free software under GNU AGPL v3 only. You may modify and redistribute it under this licence. No warranty to the extent permitted by law.</p>
+    <div class="aboutLinks">
+      <button id="licence">Read the licence</button>
+      <button id="notices">Notices &amp; privacy</button>
+    </div>
+    <div class="aboutFormat">
+      <img src="${vstLogo}" alt="VST Compatible">
+      <div><strong>VST® 3 instrument · Windows x64</strong>
+        <small>VST is a registered trademark of Steinberg Media Technologies GmbH.</small>
+      </div>
+    </div>
+  </div>`,'guideDialog')
+ $('.topline h2').outerHTML=`
+  <div role="tablist" aria-label="BLANDA 2.0">
+    <button id="guideTab" role="tab" aria-controls="guidePanel">Guide</button>
+    <button id="aboutTab" role="tab" aria-controls="aboutPanel">About</button>
+  </div><span class="guideMaker">WISEMAN</span>`
+ const tabs=all('.guideDialog [role=tab]')
+ function selectTab(tab){
+  for(const item of tabs){
+   const active=item===tab
+   item.tabIndex=active?0:-1
+   item.setAttribute('aria-selected',String(active))
+   document.getElementById(item.getAttribute('aria-controls')).hidden=!active
+  }
+  modal.scrollTop=0
+  tab.focus()
+ }
+ for(const tab of tabs){
+  tab.onclick=()=>selectTab(tab)
+  tab.onkeydown=e=>{
+   if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return
+   e.preventDefault()
+   selectTab(e.key==='Home'?tabs[0]:e.key==='End'?tabs[1]:tabs.find(t=>t!==tab))
+  }
+ }
+ selectTab(returnTo?$('#aboutTab'):$('#guideTab'))
+ if(returnTo)$(returnTo).focus()
  for(const [k,n] of Object.entries({DRIVE:'Drive',AB:'A/B',UNDO:'Undo & redo',BLEND:'Roll',LOCK:'Knob locks',PIN:'Layer locks',ARROW:'Layer arrow',CHAOS:'Chaos',BANK:'Presets'}))
   btn($('.topics'),'',n,()=>{hide();lockTopic=0;showLesson(k);bookMode(true)})
  $('#licence').onclick=()=>{
-  dialog('GNU AGPL · Version 3','<pre tabindex="0" style="white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;font:14px/1.5 Consolas,monospace"></pre>','',openGuide)
+  dialog('GNU AGPL · Version 3','<pre tabindex="0" style="white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;font:14px/1.5 Consolas,monospace"></pre>','',()=>openGuide('#licence'))
   $('#modal pre').textContent=licenceText
   $('#modal').scrollTop=0
  }
  $('#notices').onclick=async()=>{
-  dialog('Notices & privacy','<pre tabindex="0" style="white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;font:14px/1.5 Consolas,monospace">Loading…</pre>','',openGuide)
+  dialog('Notices & privacy','<pre tabindex="0" style="white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;font:14px/1.5 Consolas,monospace">Loading…</pre>','',()=>openGuide('#notices'))
   const out=$('#modal pre')
   $('#modal').scrollTop=0
   try{

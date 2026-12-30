@@ -5,7 +5,7 @@ using System.IO;
 using System.Reflection;
 using System.Security.Cryptography;
 
-[assembly: AssemblyTitle("BLANDA VST3 Installer")]
+[assembly: AssemblyTitle("BLANDA VST\u00AE 3 Installer")]
 [assembly: AssemblyProduct("BLANDA")]
 [assembly: AssemblyCompany("Wiseman")]
 
@@ -25,6 +25,7 @@ internal static class BlandaSetup
         if (hash == Digest) return Package.Number;
         switch (hash)
         {
+            case "12C678BC1692AE05E0B09AE40A526B380BFD56CAF558B23529C0EBAF8B9A3A4F":
             case "8B97C4535057CCFF55B457FFEEF1BE16B573E06F7C38AB423A22765BB9CB924A":
             case "83C90B7A1FF5C948E8C23983117F3D461EEC9A4EDB63E8914D3A44B1A727BF33":
             case "C9921849497CF805C718F24C7A64EA2D178D31FE9E46657AF4EB48E93BAAEDFA":
