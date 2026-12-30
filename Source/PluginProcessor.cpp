@@ -645,6 +645,7 @@ void BlandaAudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::
     auto capture = display.begin(buffer.getNumSamples());
     unsigned markers = 0;
     director.update(last);
+    director.applyEditorWheels(); // Block boundary, before sample-timed host MIDI.
     int cursor = 0;
     auto renderTo = [&](int limit)
     {

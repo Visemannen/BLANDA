@@ -71,6 +71,21 @@ class Director
         wheels = value;
         wheelDisplay.store(value, std::memory_order_relaxed);
     }
+    // UI writes only the latest positions. Audio owns bend, wheel and the MIDI handoff.
+    static constexpr int idle = -1, releasePitch = -2;
+    std::atomic<int> pendingPitch{idle}, pendingMod{idle};
+    bool pitchFromEditor = false;
+    void applyPitch(int value, bool fromEditor)
+    {
+        pitchFromEditor = fromEditor;
+        bend = std::exp2((value - 8192) / 49152.f);
+        publishWheels((wheels & ~16383) | value);
+    }
+    void applyMod(int value)
+    {
+        wheel = value / 127.f;
+        publishWheels((wheels & 16383) | (value << 14));
+    }
     bool pedal = false;
     struct Strip
     {
@@ -127,6 +142,24 @@ class Director
         deltaL = deltaR = tailL = tailR = 0;
     }
     int wheelPosition() const noexcept { return wheelDisplay.load(std::memory_order_relaxed); }
+    void playPitch(int value) { pendingPitch.store(juce::jlimit(0, 16383, value), std::memory_order_relaxed); }
+    void releaseEditorPitch() { pendingPitch.store(releasePitch, std::memory_order_relaxed); }
+    void playMod(int value) { pendingMod.store(juce::jlimit(0, 127, value), std::memory_order_relaxed); }
+
+    void applyEditorWheels()
+    {
+        if (pendingPitch.load(std::memory_order_relaxed) != idle)
+        {
+            const int value = pendingPitch.exchange(idle, std::memory_order_relaxed);
+            if (value >= 0) applyPitch(value, true);
+            else if (value == releasePitch && pitchFromEditor) applyPitch(8192, false);
+        }
+        if (pendingMod.load(std::memory_order_relaxed) != idle)
+        {
+            const int value = pendingMod.exchange(idle, std::memory_order_relaxed);
+            if (value >= 0) applyMod(value);
+        }
+    }
     int latency() const { return sat.latency(); }
     const char *getLayerEngineTag(int i) const
     {
@@ -146,6 +179,9 @@ class Director
         pedal = false;
         bend = 1;
         wheel = 0;
+        pitchFromEditor = false;
+        pendingPitch.store(idle, std::memory_order_relaxed);
+        pendingMod.store(idle, std::memory_order_relaxed);
         publishWheels(8192);
         tailL = tailR = 0;
         deClick = false;
@@ -399,17 +435,9 @@ class Director
             }
         }
         else if (msg.isPitchWheel())
-        {
-            const int pitchValue = msg.getPitchWheelValue();
-            bend = std::exp2((pitchValue - 8192) / 49152.f);
-            publishWheels((wheels & ~16383) | pitchValue);
-        }
+            applyPitch(msg.getPitchWheelValue(), false);
         else if (msg.isController() && msg.getControllerNumber() == 1)
-        {
-            const int modValue = msg.getControllerValue();
-            wheel = modValue / 127.f;
-            publishWheels((wheels & 16383) | (modValue << 14));
-        }
+            applyMod(msg.getControllerValue());
         else if (msg.isController() && msg.getControllerNumber() == 64)
         {
             pedal = msg.getControllerValue() >= 64;

@@ -81,6 +81,20 @@ BlandaAudioProcessorEditor::BlandaAudioProcessorEditor (BlandaAudioProcessor& p,
                         }
                         done(command(args));
                     })
+                    .withEventListener ("playWheel", [this](juce::var event) {
+                        if (!editorAlive.load() || !event.isObject()) return;
+                        const auto type = event.getProperty("type", {}).toString();
+                        const auto value = event.getProperty("value", {});
+                        if (!value.isInt()) return;
+                        if (type == "pitch")
+                        {
+                            bending = true;
+                            processor.getDirector().playPitch(int(value));
+                        }
+                        else if (type == "release") releasePitch();
+                        else if (type == "mod") processor.getDirector().playMod(int(value));
+                        previousWheels = -1;
+                    })
                     .withNativeFunction ("scopeControl", [this](const juce::Array<juce::var>& args, juce::WebBrowserComponent::NativeFunctionCompletion completion) {
                         if (!editorAlive.load() || args.size()!=3) { completion(false); return; }
                         landscape.mode = juce::jlimit(0, 2, int(args[0]));
@@ -112,6 +126,7 @@ BlandaAudioProcessorEditor::BlandaAudioProcessorEditor (BlandaAudioProcessor& p,
     webComponent.onPageFinishedLoading = [this]
     {
         if (! editorAlive.load()) return;
+        releasePitch();
         previousWheels = -1;
         pageLoaded.store (true);
         startTimerHz (15);
@@ -152,12 +167,19 @@ BlandaAudioProcessorEditor::~BlandaAudioProcessorEditor()
     // Do NOT call goToURL here — firing an async WebView2 navigation at
     // destruction time was observed to correlate with heap corruption.
     editorAlive.store (false);
+    releasePitch();
     chooser.reset();
     scanner.reset(); // join before the browser and the index are destroyed
     processor.display.setActive(false);
     stopTimer();
     finishGesture();
     webComponent.onPageFinishedLoading = nullptr;
+}
+
+void BlandaAudioProcessorEditor::releasePitch()
+{
+    if (bending) processor.getDirector().releaseEditorPitch();
+    bending = false;
 }
 
 void BlandaAudioProcessorEditor::timerCallback()
@@ -172,7 +194,7 @@ void BlandaAudioProcessorEditor::timerCallback()
         landscape.reset();
         processor.display.setActive(capture);
     }
-    if (!visible) return;
+    if (!visible) { releasePitch(); return; }
 
     // Reuse the display timer, even when the spectrum is paused. Wheel movement
     // must not rebuild the patch, mark a preset as edited or trigger selection.

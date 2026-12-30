@@ -1,4 +1,4 @@
-// Offline orthographic rendering of the two read-only MIDI wheels.
+// Offline orthographic rendering of the two performance wheels.
 // Run from the project root with node ui/render-wheel.mjs after Vite.
 import {writeFileSync} from 'node:fs'
 import {deflateSync} from 'node:zlib'

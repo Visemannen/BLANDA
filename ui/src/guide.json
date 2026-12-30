@@ -458,15 +458,15 @@
    ],
    [
     "Pitch Bend",
-    "The PITCH wheel reads incoming MIDI bend in semitones, from about −2 to +2. The centre is zero. A bent note follows the latest value until a new message arrives."
+    "Drag PITCH up or down by up to two semitones. Release to return to centre. Hold Shift for fine control on either wheel. You can also use the arrow keys."
    ],
    [
     "Modulation · CC1",
-    "MOD shows the modulation wheel from 0 to 127. Its vibrato depends on the engine. A PM layer can show movement without adding vibrato. The last CC1 value stays until you send another."
+    "Drag MOD from 0 to 127. It stays where you leave it. Double-click to reset. Vibrato depends on the engine. PM has no direct CC1 vibrato."
    ],
    [
     "Automation",
-    "Record pitch bend or modulation in the host and play it back. The two wheels are read-only and show the latest messages BLANDA receives across MIDI channels. They follow live playing and host playback, not internal Wobble or Chaos. Rapid events between display updates may be heard without being drawn."
+    "Both wheels follow incoming MIDI across channels, even with the graph paused. Mouse gestures play locally and send no automation to the host. For playback, record pitch bend and CC1 on your MIDI track. Incoming messages can take over during a drag."
    ]
   ],
   "Hold a SUB note. Bend up, return to centre and raise CC1 slowly. Pause the graph and try again.",

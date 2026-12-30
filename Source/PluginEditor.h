@@ -54,6 +54,8 @@ private:
     juce::String previousOptions;
     int previousSession=-1;
     int previousWheels=-1;
+    bool bending = false;
+    void releasePitch();
     bool previousUndo=false;
     int dragging=-1;
     bool started=false;

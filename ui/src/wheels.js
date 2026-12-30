@@ -11,6 +11,59 @@ export function attachWheels(panel, backend) {
   const colour = getComputedStyle(element).getPropertyValue('--lit').trim()
   let previous, lastLabel, lastFrame = -1, target, from, since
   let pending = 0
+  let drag = null, pitchHeld = false
+  const max = index ? 127 : 16383
+  function play(raw) {
+   const value = Math.max(0, Math.min(max, Math.round(raw)))
+   if (value === previous) return
+   if (!index) pitchHeld = true
+   setValue(value)
+   backend.emitEvent('playWheel', {type:index ? 'mod' : 'pitch', value})
+  }
+  function finish() {
+   const id = drag?.id
+   drag = null
+   if (id !== undefined && element.hasPointerCapture(id)) element.releasePointerCapture(id)
+   if (pitchHeld) {
+    pitchHeld = false
+    setValue(8192)
+    backend.emitEvent('playWheel', {type:'release', value:8192})
+   }
+  }
+  element.onpointerdown = e=>{
+   if (drag || e.button !== 0) return
+   e.preventDefault()
+   element.focus({preventScroll:true})
+   element.setPointerCapture(e.pointerId)
+   const distance = Math.max(88, element.getBoundingClientRect().height)
+   drag = {id:e.pointerId, y:e.clientY, position:previous, sensitivity:max/distance}
+  }
+  element.onpointermove = e=>{
+   if (drag?.id !== e.pointerId) return
+   if (!(e.buttons & 1)) return finish()
+   const delta = (drag.y-e.clientY)*drag.sensitivity*(e.shiftKey ? .1 : 1)
+   drag.y = e.clientY
+   drag.position = Math.max(0, Math.min(max, drag.position+delta))
+   play(drag.position)
+  }
+  element.onpointerup = element.onpointercancel = element.onlostpointercapture = e=>{
+   if (drag?.id === e.pointerId) finish()
+  }
+  if (index) element.ondblclick = ()=>play(0)
+  const steps = {ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}
+  element.onkeydown = e=>{
+   if (e.key==='Escape') return finish()
+   if (drag || !(Object.hasOwn(steps,e.key) || e.key==='Home' || e.key==='End')) return
+   e.preventDefault()
+   const step = index ? 1 : e.shiftKey ? 41 : 410
+   play(e.key==='Home' ? 0 : e.key==='End' ? max : previous+steps[e.key]*step)
+  }
+  element.onkeyup = e=>{
+   if (!drag && (Object.hasOwn(steps,e.key) || e.key==='Home' || e.key==='End')) finish()
+  }
+  element.onblur = finish
+  window.addEventListener('blur',finish)
+  document.addEventListener('visibilitychange',()=>{if (document.hidden) finish()})
 
   function paint(frame) {
    if (frame === lastFrame || !sheet.complete || !sheet.naturalWidth) return
@@ -70,7 +123,7 @@ export function attachWheels(panel, backend) {
    const next = Math.round(travel*128)
    if (next === target) return
    target = next
-   if (lastFrame < 0 || still() || Math.abs(target-lastFrame)<=1) {
+   if (drag || lastFrame < 0 || still() || Math.abs(target-lastFrame)<=1) {
     if (pending) cancelAnimationFrame(pending)
     pending = 0
     paint(target)

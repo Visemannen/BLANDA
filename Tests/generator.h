@@ -351,7 +351,34 @@ static void heldTest()
     check(position() == (8192 | (127 << 14)), "pitch centre and held modulation");
     s.prepareToPlay(48000, 256);
     check(position() == 8192, "wheel reset on prepare");
-    std::cout << "Pitch and modulation display OK" << std::endl;
+    auto& d = s.getDirector();
+    d.playPitch(10000);
+    d.playPitch(16383);
+    d.playMod(88);
+    check(position()==8192, "editor does not write into live audio state");
+    tick(s,b,m);
+    check(position()==(16383 | (88 << 14)), "latest mouse gesture per wheel");
+    d.releaseEditorPitch();
+    tick(s,b,m);
+    check(position()==(8192 | (88 << 14)), "pitch springs back and mod stays");
+    d.playPitch(0);
+    d.playMod(127);
+    m.addEvent(Midi::pitchWheel(2, 9700), 127);
+    m.addEvent(Midi::controllerEvent(4, 1, 21), 252);
+    tick(s,b,m);
+    d.releaseEditorPitch();
+    tick(s,b,m);
+    check(position()==(9700 | (21 << 14)), "release does not cancel later host bend");
+    d.playPitch(0);
+    d.releaseEditorPitch();
+    tick(s,b,m);
+    check(position()==(9700 | (21 << 14)), "cancel before audio block");
+    d.playPitch(16383);
+    d.playMod(0);
+    s.prepareToPlay(48000, 256);
+    tick(s,b,m);
+    check(position()==8192, "reset pending gestures on prepare");
+    std::cout << "Pitch and modulation display and editor handoff OK" << std::endl;
     std::cout << "Held chord, sustain, poly/mono, release during switch, stop OK\n";
 }
 

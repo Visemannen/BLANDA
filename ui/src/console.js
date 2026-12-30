@@ -1445,8 +1445,8 @@ const lessons={
  GROUP:['Generator','Roll one section','Roll changes unlocked knobs in this group. It works even with Link off or a layer locked. Shared controls can affect every layer.','Compare in B first. Use Undo to restore this group.'],
  SAT:['Saturation','Bypass or restore Drive','SAT OFF sets Drive to zero. Switch it back on to restore the previous amount. The Drive lock protects its value during random rolls.','Compare at a similar listening level. The rest of the effects keep working.'],
  DISPLAY:['Display','See the sound','Select Mix or an active layer to inspect its signal. Changing the display does not mute other layers.','Switch to Split. Try Layers to compare the signals, then return to Depth.'],
- PITCH:['Pitch bend','Bend the playing note','PITCH shows incoming MIDI pitch bend in semitones. Centre is 0.00. The wheel follows your controller or host playback.','Hold a note, bend up and release the wheel. The note returns when your controller sends centre.'],
- MOD:['Modulation','Add vibrato','MOD shows MIDI CC1 from 0 to 127. Raising the wheel adds vibrato on supported engines. The value stays until another message arrives.','Try a sustained SUB layer. Raise CC1 slowly and return it to zero.'],
+ PITCH:['Pitch bend','Bend the playing note','Drag up or down for pitch bend. Release to return to 0.00. The wheel also follows MIDI.','Hold a note and drag up. Hold Shift for finer control.'],
+ MOD:['Modulation','Add vibrato','Drag MOD to add vibrato on supported engines. It stays where you leave it and follows MIDI CC1.','Try a sustained SUB layer. Drag up, then double-click to reset.'],
  ZOOM:['Zoom','Resize the instrument','Select a percentage to resize the entire panel. You can also drag a window edge if your host allows it.','Try 120% to read the guide. Return to 100% from the same menu.'],
  SKIN:['Layout','Change the view','All four panels use the same controls. In Performance, use the tabs to switch between layers and effects.','Open the layout menu. Use the arrow keys to explore and Enter to choose.'],
  DRIVE:['Saturation','Warm up the sound','Drive rounds off peaks and adds harmonics. More drive gives a note extra bite. Turn it down to zero for a clean comparison.','Hold a chord. Raise Drive slowly, then switch saturation off and back on.'],
@@ -1515,8 +1515,8 @@ function detailFor(i){
  GROUP:'Macro Roll changes Bright, Texture, Wobble and Unison. FX Roll includes Chaos and Width. Held controls stay fixed.',
  SAT:'SAT OFF stores the previous Drive amount. If none is available, switching on starts at 25%. A roll can change Drive unless held.',
  DISPLAY:'Layer taps are taken after filters and pan, before shared effects. Mix includes output processing. The individual taps will not sum to the final meter.',
- PITCH:'The 14-bit bend range is approximately ±2 semitones. This read-only display shows the latest value across channels, even when the graph is paused.',
- MOD:'The read-only wheel shows the last CC1 message across channels. PM has no direct CC1 vibrato. Wobble and Chaos do not move this wheel.',
+ PITCH:'The 14-bit bend range is approximately ±2 semitones. Mouse bends play locally. Record MIDI in your host for playback.',
+ MOD:'MOD follows the latest drag or CC1 message across channels. PM has no direct CC1 vibrato. Wobble and Chaos do not move this wheel.',
  ZOOM:'60%, 75%, 100%, 120% and 150% scale the same panel. Host limits and screen resolution can affect the available size. Zoom leaves the audio unchanged.',
  SKIN:'The layout preference is local to the host browser profile. Changing the panel does not change automation or the sound.'
  })[topic]
