@@ -29,6 +29,6 @@ Close your host before installing. Back up projects and presets, render importan
 
 Download **BLANDA-2.0-Direct-source.zip** for the instrument, installer and build scripts, and **BLANDA-2.0-build-sources.zip** for the matching dependencies. Extract them side by side and follow [the offline build instructions](https://github.com/Visemannen/BLANDA/blob/v2.0/BUILD.md#offline-build).
 
-© 2026 Wiseman · [GNU AGPL version 3 only](https://github.com/Visemannen/BLANDA/blob/v2.0/LICENSE) · [Third-party notices](https://github.com/Visemannen/BLANDA/tree/v2.0/Notices)
+Copyright © 2026 Shaun Wiseman · [GNU AGPL version 3 only](https://github.com/Visemannen/BLANDA/blob/v2.0/LICENSE) · [Third-party notices](https://github.com/Visemannen/BLANDA/tree/v2.0/Notices)
 
 VST is a registered trademark of Steinberg Media Technologies GmbH. This software is based in part on the work of the Independent JPEG Group.

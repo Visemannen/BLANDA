@@ -20,7 +20,7 @@ WebView2 also sends required diagnostic data. Optional diagnostics follow your W
 
 ## Licence
 
-Copyright © 2026 Wiseman. BLANDA is free software under the GNU Affero General Public License, version 3 only (AGPL-3.0-only). You can use, study, modify and redistribute it under the [licence](LICENSE). It is provided without warranty, to the extent permitted by law. Third-party components retain their own licences. BLANDA uses JUCE under its AGPLv3 option.
+Copyright © 2026 Shaun Wiseman. BLANDA is free software under the GNU Affero General Public License, version 3 only (AGPL-3.0-only). You can use, study, modify and redistribute it under the [licence](LICENSE). It is provided without warranty, to the extent permitted by law. Third-party components retain their own licences. BLANDA uses JUCE under its AGPLv3 option.
 
 Open **? → Guide → Read the licence** for the full licence offline. Choose **Notices & privacy** in the same guide to see third-party terms and the Windows privacy notice. When redistributing the Windows binaries, provide the corresponding application and build sources at the same download location without an extra charge. See [the build guide](BUILD.md).
 
