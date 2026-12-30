@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
   <assemblyIdentity name="Wiseman.Blanda.Setup" processorArchitecture="amd64" type="win32" version="@NUMERIC@"/>
-  <description>BLANDA @VERSION@ VST3 installer</description>
+  <description>BLANDA @VERSION@ file transaction</description>
   <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3">
     <security><requestedPrivileges>
-      <requestedExecutionLevel level="requireAdministrator" uiAccess="false"/>
+      <requestedExecutionLevel level="asInvoker" uiAccess="false"/>
     </requestedPrivileges></security>
   </trustInfo>
 </assembly>

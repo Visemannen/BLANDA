@@ -20,7 +20,7 @@ Both downloads are unsigned. Windows may warn you or block the file. Use a trust
 
 ## Choose one download
 
-- **Install BLANDA.exe** requests administrator permission and installs the instrument for all users. Run it again to reinstall or uninstall.
+- **Install BLANDA.exe** requests administrator permission and installs the instrument for all users. The Inno Setup wizard asks before replacing an existing version. Choose **Yes** to save a verified backup or **No** to overwrite without keeping a copy. Uninstall from **Windows Settings → Apps → Installed apps**.
 - **BLANDA.vst3** is the same instrument for manual installation. Copy it to `C:\Program Files\Common Files\VST3`.
 
 Close your host before installing. Back up projects and presets, render important tracks and keep only one copy in your scan folders. Older sounds may change. Restart your host and rescan instruments. See the [installation and recovery guide](https://github.com/Visemannen/BLANDA/blob/v2.0/README.md#install-blanda-20).

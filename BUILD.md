@@ -29,13 +29,13 @@ ctest --test-dir build -C Release --output-on-failure
 
 ## Two Windows downloads
 
-From the source root, run `Installer\Build-Installer.cmd build` after a successful Release build. This uses the .NET Framework 4 x64 C# compiler. Use a fresh Downloads output directory for each build.
+To package the installer, use Inno Setup 7 (tested with 7.1.1 x64) and the .NET Framework 4 x64 C# compiler. Set the `ISCC` environment variable to the full path of `ISCC.exe` if it is outside the default Program Files location. From the source root, run `Installer\Build-Installer.cmd build` after a successful Release build. Use a fresh Downloads directory.
 
-The build/Downloads directory contains just **Install BLANDA.exe** and **BLANDA.vst3**. The first is an unsigned installer with update, reinstall and uninstall actions. The second is the x64 module from the standard bundle. Setup embeds this file, its SHA-256 digest, the licence and the notices. The digest verifies the copy and cannot authenticate the publisher. Setup never loads the existing plug-in to identify it.
+`build\Downloads` contains **Install BLANDA.exe** and the identical **BLANDA.vst3** for manual installation. The unsigned Inno Setup wizard embeds the notices and a temporary x64 helper containing the instrument and its SHA-256 digest. The helper verifies the existing file without loading it. A digest checks the bytes and cannot identify the publisher. Windows stores the uninstaller and notices under Program Files in `Wiseman\BLANDA`.
 
-The installer reads the version from the built module at build time. For a new release, keep the product name BLANDA, the plug-in code Bl11 and the filename BLANDA.vst3. Retain the SHA-256 and version of each shipped module in the Identify method in Installer/Setup.cs before building the next release. Use the actual distributed binaries to test upgrades. An unknown rebuild is intentionally blocked. Check the version across CMake, interface assets, documentation, notices and download names before packaging.
+The installer reads the version from the built module at build time. Keep the product name BLANDA, plug-in code Bl11 and filename BLANDA.vst3. Retain the SHA-256 and version of each shipped module in the Identify method in Installer/Setup.cs before building the next release. Use the actual distributed binaries to test upgrades. Setup blocks unknown rebuilds.
 
-Test a fresh install, reinstall, upgrade, backup and manual restore in a disposable Windows environment. Check locked files, conflicting copies and refusal to downgrade. Run setup again to test uninstall and verify that backups and preset files remain intact.
+Test the wizard on a disposable Windows system. Include fresh installation, both backup choices, cancellation, rollback, an unwritable backup folder, a locked module, conflicting copies and refusal to downgrade. Verify that changing the detected file blocks installation. Uninstall through Windows Settings, check that presets and previous backups remain and test manual restoration. Repeat with a standard account and separate administrator credentials.
 
 Run `build\Release\CheckVST3.exe build\Downloads\BLANDA.vst3` and test plug-in discovery in the target host before distribution. Keep the matching application source, installer code, build scripts, dependency sources and checksums available alongside the downloads.
 

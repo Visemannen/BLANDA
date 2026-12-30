@@ -3,6 +3,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Drawing;
 using System.Security.Cryptography;
 
 class Prepare
@@ -25,6 +26,21 @@ class Prepare
         using (var stream = File.OpenRead("BLANDA.vst3"))
         using (var sha = SHA256.Create())
             File.WriteAllText(@"..\plugin.sha256", BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", ""));
+        File.WriteAllText(@"..\Version.iss",
+            "#define BlandaVersion \"" + version + "\"\r\n#define FileVersion \"" + numeric +
+            "\"\r\n#define ModuleHash \"" + File.ReadAllText(@"..\plugin.sha256") + "\"\r\n");
+        File.WriteAllText(@"..\Notices.txt", File.ReadAllText(@"..\BLANDAnotices.txt"), System.Text.Encoding.UTF8);
+        using (var logo = new Bitmap(220, 220))
+        using (var g = Graphics.FromImage(logo))
+        using (var font = new Font("Georgia", 145, FontStyle.Bold, GraphicsUnit.Pixel))
+        using (var ink = new SolidBrush(Color.FromArgb(255, 201, 133)))
+        using (var centre = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+        {
+            g.Clear(Color.FromArgb(32, 30, 27));
+            g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+            g.DrawString("B", font, ink, new RectangleF(0, 0, 220, 215), centre);
+            logo.Save(@"..\Blanda.png", System.Drawing.Imaging.ImageFormat.Png);
+        }
         Console.WriteLine("BLANDA " + version + "  " + File.ReadAllText(@"..\plugin.sha256"));
         return 0;
     }

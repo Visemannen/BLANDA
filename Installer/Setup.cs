@@ -1,11 +1,9 @@
 // Copyright 2026 Wiseman. SPDX-License-Identifier: AGPL-3.0-only
-// Windows x64 single-file installer and maintenance tool.
+// Private x64 file transaction for the Inno Setup wizard. No UI.
 using System;
 using System.IO;
-using System.Drawing;
 using System.Reflection;
 using System.Security.Cryptography;
-using System.Windows.Forms;
 
 [assembly: AssemblyTitle("BLANDA VST3 Installer")]
 [assembly: AssemblyProduct("BLANDA")]
@@ -14,7 +12,6 @@ using System.Windows.Forms;
 
 internal static class BlandaSetup
 {
-    const string Title = "BLANDA " + Package.Number + "  |  VST3 for Windows x64";
     const string Plugin = "BLANDA.vst3";
     const string PreviewName = "BLANDA 2.0.vst3";
     const string Preview = "Preview";
@@ -128,14 +125,14 @@ internal static class BlandaSetup
             plan.Fingerprint = Inspect(path, plan.Bundle, out plan.Version);
             if (plan.Version == Preview)
             {
-                plan.Action = "Back up & install";
+                plan.Action = "Upgrade";
                 continue;
             }
             if (!Paths.Equals(name, Plugin) && plan.Version != "1.1")
                 throw new IOException("Unexpected plug-in name. No changes were made.");
             Version installed = new Version(plan.Version);
             if (installed > Current) throw new IOException("A newer BLANDA is installed. Downgrades are blocked.");
-            plan.Action = installed.Major == 1 ? "Back up & install" : installed == Current ? "Reinstall" : "Update";
+            plan.Action = installed == Current ? "Reinstall" : "Update";
         }
         return plan;
     }
@@ -154,7 +151,7 @@ internal static class BlandaSetup
         Directory.CreateDirectory(root);
         CheckPath(root);
         string dir = Path.Combine(root, plan.Version + " - " + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss") +
-            "-" + Guid.NewGuid().ToString("N").Substring(0, 8));
+            "-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dir);
         CheckPath(dir);
         return Path.Combine(dir, Path.GetFileName(plan.Old));
@@ -166,15 +163,42 @@ internal static class BlandaSetup
         else File.Move(from, to);
     }
 
-    internal static string Apply(Plan plan, bool uninstall)
+    // Bind the user's choice to the exact installation that was displayed.
+    static string Identity(Plan plan)
+    {
+        if (plan.Old == null) return "fresh";
+        return (plan.Bundle ? "B" : "F") +
+            (Paths.Equals(plan.Old, plan.Target) ? "0" :
+             Paths.Equals(Path.GetFileName(plan.Old), PreviewName) ? "2" : "1") + plan.Fingerprint;
+    }
+
+    static void Discard(string old, bool bundle, string fingerprint)
+    {
+        string version;
+        if (Inspect(old, bundle, out version) != fingerprint)
+            throw new IOException("Recovery data changed. Kept " + old);
+        if (bundle)
+        {
+            // Never recursively delete a folder, even after checking its contents.
+            string contents = Path.Combine(old, "Contents");
+            string code = Path.Combine(contents, "x86_64-win");
+            string data = Path.Combine(contents, "Resources");
+            File.Delete(Path.Combine(code, Path.GetFileName(old)));
+            File.Delete(Path.Combine(data, "moduleinfo.json"));
+            Directory.Delete(code);
+            Directory.Delete(data);
+            Directory.Delete(contents);
+            Directory.Delete(old);
+        }
+        else File.Delete(old);
+        Directory.Delete(Path.GetDirectoryName(old));
+    }
+
+    // During the transaction the old module must be recoverable even for No.
+    // The short-lived holding directory is outside VST3 and never in BLANDA Backups.
+    static string Apply(Plan plan, bool keep)
     {
         Recheck(plan);
-        if (uninstall)
-        {
-            if (!plan.CanRemove) throw new IOException("This copy cannot be uninstalled by this installer.");
-            File.Delete(plan.Target);
-            return null;
-        }
         string vst = Path.GetDirectoryName(plan.Target);
         Directory.CreateDirectory(vst);
         CheckPath(vst);
@@ -195,157 +219,157 @@ internal static class BlandaSetup
             {
                 File.Move(stage, plan.Target);
                 staged = false;
-                return null;
+                return "";
             }
 
-            string backup = ReserveBackup(plan);
+            string saved;
+            if (keep) saved = ReserveBackup(plan);
+            else
+            {
+                string temp = Path.Combine(plan.Common, ".blanda-" + Guid.NewGuid().ToString("N") + ".tmp");
+                Directory.CreateDirectory(temp);
+                CheckPath(temp);
+                saved = Path.Combine(temp, Path.GetFileName(plan.Old));
+            }
+
             if (!plan.Bundle && Paths.Equals(plan.Old, plan.Target))
             {
-                File.Copy(plan.Old, backup, false);
-                if (Hash(backup) != plan.Fingerprint) throw new IOException("Backup verification failed.");
-                Recheck(plan);
-                File.Replace(stage, plan.Target, null);
+                try
+                {
+                    if (keep)
+                    {
+                        File.Copy(plan.Old, saved, false);
+                        if (Hash(saved) != plan.Fingerprint) throw new IOException("Backup verification failed.");
+                    }
+                    Recheck(plan);
+                    File.Replace(stage, plan.Target, keep ? null : saved);
+                }
+                catch
+                {
+                    if (!File.Exists(saved)) Directory.Delete(Path.GetDirectoryName(saved));
+                    throw;
+                }
             }
             else
             {
-                // Relocate a legacy name or a complete bundle on the same volume.
-                Move(plan.Old, backup, plan.Bundle);
+                Move(plan.Old, saved, plan.Bundle);
                 try
                 {
                     string version;
-                    if (Inspect(backup, plan.Bundle, out version) != plan.Fingerprint)
-                        throw new IOException("Backup verification failed.");
+                    if (Inspect(saved, plan.Bundle, out version) != plan.Fingerprint)
+                        throw new IOException("Previous module verification failed.");
                     if (Scan(plan.Common, plan.UserVst).Old != null)
                         throw new IOException("Another installation appeared. Please restart setup.");
                     File.Move(stage, plan.Target);
                 }
                 catch
                 {
-                    try { Move(backup, plan.Old, plan.Bundle); }
-                    catch (Exception ex) { throw new IOException("Restore the previous copy from " + backup, ex); }
+                    try { Move(saved, plan.Old, plan.Bundle); Directory.Delete(Path.GetDirectoryName(saved)); }
+                    catch (Exception ex) { throw new IOException("Check the previous copy at " + saved, ex); }
                     throw;
                 }
             }
             staged = false;
-            return backup;
+            return saved;
         }
-        finally
-        {
-            if (staged) File.Delete(stage);
-        }
+        finally { if (staged) File.Delete(stage); }
     }
 
-    static void ShowNotices(Form owner)
+    static void Finish(string common, string userVst, string id, string saved, bool undo)
     {
-        using (var view = new Form { Text = "BLANDA " + Package.Number + "  |  Notices, privacy and licence",
-            Size = new Size(740, 540), StartPosition = FormStartPosition.CenterParent, ShowIcon = false })
+        string target = Path.Combine(common, "VST3", Plugin);
+        if (undo)
         {
-            var body = new TextBox { Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical,
-                Dock = DockStyle.Fill, Font = owner.Font, Text = ReadText("notices") };
-            var close = new Button { Dock = DockStyle.Bottom, Height = 42, Text = "Close", DialogResult = DialogResult.Cancel };
-            view.Controls.Add(body);
-            view.Controls.Add(close);
-            view.CancelButton = close;
-            view.Shown += delegate { body.Select(0, 0); };
-            view.ShowDialog(owner);
+            var current = Scan(common, userVst);
+            if (!current.CanRemove || current.Fingerprint != Digest)
+                throw new IOException("Installation changed. Check the previous copy at " + saved);
         }
+        if (id == "fresh")
+        {
+            if (undo) File.Delete(target);
+            return;
+        }
+        string name = id[1] == '0' ? Plugin : id[1] == '1' ? "BLANDA 1.1.vst3" : PreviewName;
+        bool bundle = id[0] == 'B';
+        string parent = Path.GetDirectoryName(saved);
+        string root = Path.GetDirectoryName(parent);
+        string archive = Path.Combine(common, Archive);
+        bool keep = Paths.Equals(root, archive);
+        Guid token;
+        string folder = Path.GetFileName(parent);
+        if (Path.GetFullPath(saved) != saved || !Paths.Equals(Path.GetFileName(saved), name) ||
+            (!keep && (!Paths.Equals(root, common) || !folder.StartsWith(".blanda-") ||
+              !folder.EndsWith(".tmp") || folder.Length != 44 ||
+              !Guid.TryParseExact(folder.Substring(8, 32), "N", out token))))
+            throw new IOException("Unexpected recovery location.");
+        CheckPath(common);
+        CheckPath(root);
+        CheckPath(parent);
+        if (!undo)
+        {
+            if (!keep) Discard(saved, bundle, id.Substring(2));
+            return;
+        }
+        string version;
+        if (Inspect(saved, bundle, out version) != id.Substring(2))
+            throw new IOException("Previous module changed. Check " + saved);
+        string original = Path.Combine(Path.GetDirectoryName(target), name);
+        if (!bundle && Paths.Equals(original, target)) File.Replace(saved, target, null);
+        else
+        {
+            string pending = target + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            File.Move(target, pending);
+            try { Move(saved, original, bundle); }
+            catch { File.Move(pending, target); throw; }
+            File.Delete(pending);
+        }
+        Directory.Delete(parent);
     }
 
-    static Form CreatePrompt(Plan plan)
-    {
-        string target = plan.Target;
-        bool legacy = plan.Version == "1.1";
-        string action = plan.Old == null ? "Install one VST3 instrument for all users" :
-            plan.Version == Preview ? "Replace the test build with BLANDA " + Package.Number + "?" :
-            legacy ? "Replace BLANDA 1.1 with BLANDA " + Package.Number + "?" :
-            plan.Action + " BLANDA " + plan.Version + (plan.Action == "Update" ? " to " + Package.Number : "") + "?";
-        string detail = plan.Old == null ? "Check custom scan folders for other copies before installing." :
-            "Setup will back up " + Path.GetFileName(plan.Old) + " outside the scan folder before replacing it. Presets stay in place. " +
-            (legacy || plan.Version == Preview ? "Older projects may sound different. Save a copy or render important tracks first. " : "") +
-            "\n\nBackup folder\n" + Path.Combine(plan.Common, Archive);
-        Color gold = Color.FromArgb(255, 201, 133);
-        var form = new Form { Text = Title, ShowIcon = false, MaximizeBox = false,
-            FormBorderStyle = FormBorderStyle.FixedDialog, StartPosition = FormStartPosition.CenterScreen,
-            BackColor = Color.FromArgb(32, 30, 27), ForeColor = Color.FromArgb(249, 242, 228),
-            Font = new Font("Segoe UI", 10), AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink };
-        var stack = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
-            FlowDirection = FlowDirection.TopDown, WrapContents = false, Padding = new Padding(24,16,24,16) };
-        form.Controls.Add(stack);
-        stack.Controls.Add(new Label { Text = "BLANDA  " + Package.Number, AutoSize = true,
-            Font = new Font("Georgia", 23, FontStyle.Bold), ForeColor = gold });
-        foreach (string line in new[] {
-            action,
-            target,
-            "Close your audio host first. " + detail,
-            "Requires the Visual C++ x64 Redistributable and Microsoft Edge WebView2 Runtime. Its SmartScreen feature collects and sends usage information to Microsoft. See Notices for details and privacy links.",
-            "Copyright 2026 Wiseman. You may modify and share this software under GNU AGPL v3 only. No warranty to the extent allowed by law." })
-        {
-            stack.Controls.Add(new Label { AutoSize = true, MaximumSize = new Size(490, 0),
-                Margin = new Padding(4, 10, 4, 0), Text = line, UseMnemonic = false,
-                ForeColor = line == target ? gold : form.ForeColor });
-        }
-        var buttons = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0,20,0,0) };
-        stack.Controls.Add(buttons);
-        var info = new Button { Text = "Notices && licence", AutoSize = true, FlatStyle = FlatStyle.Flat };
-        info.Click += delegate { ShowNotices(form); };
-        var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel, FlatStyle = FlatStyle.Flat };
-        var remove = new Button { Text = "Uninstall...", DialogResult = DialogResult.No, FlatStyle = FlatStyle.Flat };
-        var install = new Button { Text = plan.Action.Replace("&", "&&"), DialogResult = DialogResult.OK,
-            FlatStyle = FlatStyle.Flat, BackColor = gold, ForeColor = form.BackColor };
-        foreach (var b in plan.CanRemove ? new[] { info, remove, cancel, install } : new[] { info, cancel, install })
-        {
-            b.AutoSize = true;
-            b.MinimumSize = new Size(96, 38);
-            b.Padding = new Padding(8, 2, 8, 2);
-            buttons.Controls.Add(b);
-        }
-        form.CancelButton = cancel;
-        form.Shown += delegate { cancel.Focus(); };
-        return form;
-    }
-
-    [STAThread]
-    static int Main()
-    {
-        Application.EnableVisualStyles();
-        for (;;)
-        {
-            try { return RunSetup(); }
-            catch (Exception ex)
-            {
-                int code = ex.HResult & 0xffff;
-                string message = ex is IOException && (code == 32 || code == 33)
-                    ? "This plug-in is in use. Close your audio host, then choose Retry."
-                    : ex.Message;
-                if (MessageBox.Show(message + "\n\nRetry scans the folders again before asking for confirmation.",
-                    Title, MessageBoxButtons.RetryCancel, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2)
-                    != DialogResult.Retry) return 2;
-            }
-        }
-    }
-
-    static int RunSetup()
+    static int Main(string[] args)
     {
         string common = Environment.GetFolderPath(Environment.SpecialFolder.CommonProgramFiles);
         string user = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        if (!Environment.Is64BitProcess || String.IsNullOrEmpty(common) || String.IsNullOrEmpty(user))
-            throw new InvalidOperationException("Windows x64 and standard program folders are required.");
         string userVst = Path.Combine(user, "Programs", "Common", "VST3");
-        Plan plan = Scan(common, userVst);
-        DialogResult choice;
-        using (var form = CreatePrompt(plan)) choice = form.ShowDialog();
-        bool remove = choice == DialogResult.No && plan.CanRemove;
-        if (choice != DialogResult.OK && !remove) return 1;
-        if (remove && MessageBox.Show("Uninstall BLANDA " + plan.Version + " for all users?\n\n" +
-            plan.Target + "\n\nOnly this file will be removed. Presets and backups will be kept. " +
-            "Projects using BLANDA will need it installed again.", Title, MessageBoxButtons.YesNo,
-            MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return 1;
-        string backup = Apply(plan, remove);
-        string message = remove ? "BLANDA " + plan.Version + " uninstalled. Presets and backups were kept." :
-            "Installed BLANDA " + Package.Number + ".\n\n" + plan.Target +
-            (backup == null ? "" : "\n\nPrevious version saved to:\n" + backup) +
-            "\n\nRestart your host and rescan instruments. Run this installer again to uninstall.";
-        MessageBox.Show(message, Title, MessageBoxButtons.OK, MessageBoxIcon.Information);
-        return 0;
+        string result = typeof(BlandaSetup).Assembly.Location + ".txt";
+        try
+        {
+            if (!Environment.Is64BitProcess || String.IsNullOrEmpty(common) || String.IsNullOrEmpty(user))
+                throw new IOException("Windows x64 and standard program folders are required.");
+            if (args.Length == 3 && (args[0] == "finish" || args[0] == "undo"))
+            {
+                Finish(common, userVst, args[1], args[2], args[0] == "undo");
+                return 0;
+            }
+            Plan plan = Scan(common, userVst);
+            string id = Identity(plan);
+            string answer;
+            if (args.Length == 1 && args[0] == "scan")
+                answer = id + "\r\n" + plan.Action + "\r\n" + (plan.Version ?? "new");
+            else
+            {
+                if (args.Length != 2 || id != args[1])
+                    throw new IOException("The installation changed. Go back to Welcome and check again.");
+                if (args[0] == "check") return 0;
+                if (plan.Old == null ? args[0] != "fresh" : (args[0] != "yes" && args[0] != "no"))
+                    throw new IOException("Choose Yes or No before replacing BLANDA.");
+                answer = Apply(plan, args[0] == "yes");
+            }
+            try { File.WriteAllText(result, answer, System.Text.Encoding.UTF8); }
+            catch
+            {
+                if (args[0] != "scan") Finish(common, userVst, id, answer, true);
+                throw;
+            }
+            return 0;
+        }
+        catch (Exception ex)
+        {
+            int code = ex.HResult & 0xffff;
+            string message = code == 32 || code == 33 ?
+                "BLANDA is in use. Close your audio host and try again." : ex.Message;
+            File.WriteAllText(result, message.Replace('\r',' ').Replace('\n',' '), System.Text.Encoding.UTF8);
+            return 1;
+        }
     }
 }
