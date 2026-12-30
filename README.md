@@ -24,7 +24,7 @@ WebView2 also sends required diagnostic data. Optional diagnostics follow your W
 
 Copyright © 2026 Shaun Wiseman. BLANDA is free software under the GNU Affero General Public License, version 3 only (AGPL-3.0-only). You can use, study, modify and redistribute it under the [licence](LICENSE). It is provided without warranty, to the extent permitted by law. Third-party components retain their own licences. BLANDA uses JUCE under its AGPLv3 option.
 
-Open **? → Guide → About → Read the licence** for the full licence offline. Choose **Notices & privacy** on the same tab to see third-party terms and the Windows privacy notice. When redistributing the Windows binaries, provide the corresponding application and build sources at the same download location without an extra charge. See [the build guide](BUILD.md).
+Click the **BLANDA** logo or **WISEMAN** to open **About**, then choose **Read the licence** for the full licence offline. Choose **Notices & privacy** on the same tab to see third-party terms and the Windows privacy notice. When redistributing the Windows binaries, provide the corresponding application and build sources at the same download location without an extra charge. See [the build guide](BUILD.md).
 
 You can release your own music made with BLANDA, including commercial recordings, without paying a BLANDA royalty. Your own music and ordinary preset data do not inherit the software licence just because you used the instrument.
 
@@ -288,7 +288,7 @@ Open **? → Guide** in BLANDA to search these chapters and jump to a control.
 
 **Keyboard** — Tab and Shift+Tab move focus. In a preset list use ↑ or ↓ to inspect, Enter to load or Delete to request removal. In Base seed use Ctrl+C or Ctrl+V, Enter to load and Esc to cancel. Your host may reserve some keys.
 
-**Help and preferences** — Open ? and choose Split to view the graph alongside help. Expand gives more reading space. Guide searches chapters and controls. Use the Guide and About tabs for instructions or version, licence and privacy details. In About, Join Discord opens the community invite in your default browser. Switch Hover tips in Guide. Turn Animations off in the library to stop roll effects and wheel smoothing. In the search box, type one or more words. Use ↓ to select a chapter and Tab to reach its links. Esc clears the search before closing the guide.
+**Help and preferences** — Open ? and choose Split to view the graph alongside help. Expand gives more reading space. Guide searches chapters and controls. Click the BLANDA logo at the top or WISEMAN at the bottom to open About directly. You can also select About in Guide to see the version, licence and privacy details. In About, Join Discord opens the community invite in your default browser. Switch Hover tips in Guide. Turn Animations off in the library to stop roll effects and wheel smoothing. In the search box, type one or more words. Use ↓ to select a chapter and Tab to reach its links. Esc clears the search before closing the guide.
 
 **Try this** — Use Tab to reach a knob, then hold Shift and press ↑. Open Expert to check the value.
 

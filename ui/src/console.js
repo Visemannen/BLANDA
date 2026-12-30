@@ -1338,7 +1338,7 @@ $('#loadSeed').onclick=()=>commit(input.value)
 input.onpaste=e=>{e.preventDefault();commit(e.clipboardData.getData('text'))}
 $('#copy').onclick=async()=>{cancelSeed();try{await navigator.clipboard.writeText(s.seed);message('Base seed copied. Export a preset to include edits.')}catch{input.focus();input.select();message('Copy with Ctrl+C')}}
 $('#paste').onclick=async()=>{try{commit(await navigator.clipboard.readText())}catch{input.focus();input.select();message('Paste with Ctrl+V')}}
-function openGuide(returnTo=''){
+function openGuide(startTab='#guideTab',returnTo=''){
  dialog('BLANDA 2.0',`
   <div class="guide" id="guidePanel" role="tabpanel" aria-labelledby="guideTab"></div>
   <div class="guide" id="aboutPanel" role="tabpanel" aria-labelledby="aboutTab" hidden>
@@ -1368,8 +1368,10 @@ function openGuide(returnTo=''){
   <div role="tablist" aria-label="BLANDA 2.0">
     <button id="guideTab" role="tab" aria-controls="guidePanel">Guide</button>
     <button id="aboutTab" role="tab" aria-controls="aboutPanel">About</button>
-  </div><span class="guideMaker">WISEMAN</span>`
+  </div><button type="button" class="guideMaker plain" aria-label="About BLANDA by Wiseman">WISEMAN</button>`
  const tabs=all('.guideDialog [role=tab]')
+ const maker=$('.guideMaker')
+ maker.onclick=()=>selectTab($('#aboutTab'))
  function selectTab(tab){
   for(const item of tabs){
    const active=item===tab
@@ -1377,6 +1379,8 @@ function openGuide(returnTo=''){
    item.setAttribute('aria-selected',String(active))
    document.getElementById(item.getAttribute('aria-controls')).hidden=!active
   }
+  maker.disabled=tab.id==='aboutTab'
+  maker.dataset.hint=maker.disabled?'':'About BLANDA'
   modal.scrollTop=0
   tab.focus()
  }
@@ -1388,7 +1392,7 @@ function openGuide(returnTo=''){
    selectTab(e.key==='Home'?tabs[0]:e.key==='End'?tabs[1]:tabs.find(t=>t!==tab))
   }
  }
- selectTab(returnTo?$('#aboutTab'):$('#guideTab'))
+ selectTab($(startTab))
  if(returnTo)$(returnTo).focus()
  mountGuide($('#guidePanel'),k=>{
   hide()
@@ -1409,12 +1413,12 @@ function openGuide(returnTo=''){
   inviteStatus.hidden=false
  }
  $('#licence').onclick=()=>{
-  dialog('GNU AGPL · Version 3','<pre tabindex="0" style="white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;font:14px/1.5 Consolas,monospace"></pre>','',()=>openGuide('#licence'))
+  dialog('GNU AGPL · Version 3','<pre tabindex="0" style="white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;font:14px/1.5 Consolas,monospace"></pre>','',()=>openGuide('#aboutTab','#licence'))
   $('#modal pre').textContent=licenceText
   $('#modal').scrollTop=0
  }
  $('#notices').onclick=async()=>{
-  dialog('Notices & privacy','<pre tabindex="0" style="white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;font:14px/1.5 Consolas,monospace">Loading…</pre>','',()=>openGuide('#notices'))
+  dialog('Notices & privacy','<pre tabindex="0" style="white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;font:14px/1.5 Consolas,monospace">Loading…</pre>','',()=>openGuide('#aboutTab','#notices'))
   const out=$('#modal pre')
   $('#modal').scrollTop=0
   try{
@@ -1555,6 +1559,7 @@ $('.depthMode').onclick=()=>{expert=!expert;store('expert',expert);showLesson()}
 $('.shut').onclick=()=>bookMode(false)
 $('.format').onclick=()=>{compact=!compact;store('compact',compact);bookMode(true)}
 $('.manual').onclick=()=>openGuide()
+for(const logo of all('.brand,footer .maker'))logo.onclick=()=>openGuide('#aboutTab')
 $('#help').onclick=()=>{
  if(book.hidden)compact=getPref('compact',false)
  bookMode(book.hidden)

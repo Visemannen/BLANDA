@@ -22,7 +22,7 @@ header{justify-self:start;width:674px}.generator{justify-self:end;width:515px;ju
 #library{display:block;width:151px;text-align:left;font:600 15px 'Segoe UI';position:relative;padding-left:4px}
 #library:after{content:'⌄';position:absolute;right:3px;top:12px;color:#dfc5a5}
 #library span{display:block;max-width:128px;text-overflow:ellipsis;overflow:hidden}
-small,.bar strong,.forecast,footer b,.label,.tag,.well small,.title{font:650 12px/1 'Segoe UI',sans-serif;letter-spacing:.105em;text-transform:uppercase}
+small,.bar strong,.forecast,.maker,.label,.tag,.well small,.title{font:650 12px/1 'Segoe UI',sans-serif;letter-spacing:.105em;text-transform:uppercase}
 .well small{color:#c3b39f;font-size:10px;display:block;margin-bottom:3px;letter-spacing:.14em}
 .tools,.compare{gap:2px;padding:3px}
 .tools button,.compare button,#undo{width:32px;height:33px}
@@ -46,7 +46,7 @@ small,.bar strong,.forecast,footer b,.label,.tag,.well small,.title{font:650 12p
 .on[aria-pressed=true] em:before,.led[aria-pressed=true]:before,.forecast i.in:before,.source b:before{background:var(--ch,var(--led));box-shadow:0 0 6px color-mix(in srgb,var(--ch,var(--led)) 48%,transparent),inset 0 1px 2px #fff8}
 .on[aria-pressed=false] em{color:var(--soft)}
 .strip .pair{display:flex;grid-column:span 2;gap:4px;justify-content:center}
-.pair button,.bar button,footer button,footer select,.lock,.tabs button{background:var(--key);box-shadow:var(--shadow);border:1px solid #181716;height:29px;padding:0 10px;font-size:12px;letter-spacing:.035em}
+.pair button,.bar button,footer button:where(:not(.maker)),footer select,.lock,.tabs button{background:var(--key);box-shadow:var(--shadow);border:1px solid #181716;height:29px;padding:0 10px;font-size:12px;letter-spacing:.035em}
 .pair button,.bar button{height:28px}.pair .local{width:32px;padding:0}.pair .auto{flex:1;padding:0 4px}
 .pair .layerHold{width:26px;padding:0;color:var(--soft)}
 .pair .layerHold svg{width:16px;height:16px}
@@ -110,7 +110,7 @@ canvas{width:100%;height:0;min-height:0;flex:1;display:block}
 .fx .dial:nth-child(-n+3) .lock{left:calc(50% + var(--sz)/2 - 7px)}
 .fx .dial:nth-child(8){grid-column:2}.fx .bank:before{content:'FX';grid-area:2/1;align-self:center;justify-self:center;color:var(--soft);font:italic 700 28px Georgia;opacity:.29}
 footer{grid-area:5/1/6/-1;gap:12px;color:var(--soft)}
-footer b{font-size:12px;letter-spacing:.2em;margin:0 3px 0 4px}footer select{padding:0 6px}#msg{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:13px Consolas}
+.maker{height:29px;letter-spacing:.2em;margin:0 3px 0 4px}footer select{padding:0 6px}#msg{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:13px Consolas}
 .forecast{gap:10px;font-size:11px}.forecast span{gap:12px}.forecast i{display:flex;align-items:center;gap:5px;font:600 13px Consolas;color:var(--soft)}
 .forecast i.in{color:var(--led)}.forecast i:not(.in){text-decoration:line-through}
 .forecast i:before{border-radius:2px;width:6px;height:6px}
@@ -479,7 +479,10 @@ body:has(#seedPanel:not([hidden])) #tip{display:none}
 .guideDialog .topline{gap:16px}
 .guideDialog [role=tablist],.aboutLinks{display:flex;gap:9px}
 #deck #modal.guideDialog [role=tab][aria-selected=true]{color:#ffce90;background:#241e19;box-shadow:inset 0 1px 5px #0009,inset 0 -2px #e6ac64}
-.guideMaker{margin-left:auto;font:700 13px 'Segoe UI';letter-spacing:2px;color:var(--amber)}
+#modal .guideMaker{background:none;box-shadow:none;padding:0;margin-left:auto;font:700 13px 'Segoe UI';letter-spacing:2px;color:var(--amber)}
+#modal .guideMaker:disabled{opacity:1}
+.brand,.maker{flex:none}
+.brand:hover,.maker:hover,#modal .guideMaker:hover:enabled{color:var(--amber);background:none}
 #modal.guideDialog .dismiss{margin-left:0}
 #guidePanel{padding-top:12px}
 .aboutHeader{display:flex;align-items:center;justify-content:space-between;margin-top:24px}
