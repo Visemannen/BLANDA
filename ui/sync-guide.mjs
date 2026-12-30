@@ -28,5 +28,5 @@ function sync(path,body,separator,end) {
  if (process.argv.includes('--check')) throw Error('Run node ui/sync-guide.mjs to update '+path)
  writeFileSync(file(path),updated)
 }
-sync('../README.md',mdBody,'\n\n','## What is new in BLANDA 2.0')
-sync('../docs/guide.html',web,'\n','<h2>What is new in BLANDA 2.0</h2>')
+sync('../README.md',mdBody,'\n\n','## Version notes')
+sync('../docs/guide.html',web,'\n','<h2>Version notes</h2>')

@@ -1,4 +1,4 @@
-# Build BLANDA 2.0 for Windows x64
+# Build BLANDA for Windows x64
 
 <img src="docs/vst-compatible.png" width="94" alt="VST Compatible">
 
@@ -33,7 +33,7 @@ ctest --test-dir build -C Release --output-on-failure
 
 To package the installer, use Inno Setup 7 (tested with 7.1.1 x64) and the .NET Framework 4 x64 C# compiler. Set the `ISCC` environment variable to the full path of `ISCC.exe` if it is outside the default Program Files location. From the source root, run `Installer\Build-Installer.cmd build` after a successful Release build. Use a fresh Downloads directory.
 
-`build\Downloads` contains **Install BLANDA.exe** and the identical **BLANDA.vst3** for manual installation. The unsigned Inno Setup wizard embeds the notices and a temporary x64 helper containing the instrument and its SHA-256 digest. The helper verifies the existing file without loading it. A digest checks the bytes and cannot identify the publisher. Windows stores the uninstaller and notices under Program Files in `Wiseman\BLANDA`.
+`build\Downloads` contains **Install BLANDA.exe** and the identical **BLANDA.vst3** for manual installation. The release download uses the name **Install-BLANDA.exe** for the same installer. The unsigned Inno Setup wizard embeds the notices and a temporary x64 helper containing the instrument and its SHA-256 digest. The helper verifies the existing file without loading it. A digest checks the bytes and cannot identify the publisher. Windows stores the uninstaller and notices under Program Files in `Wiseman\BLANDA`.
 
 The installer reads the version from the built module at build time. Keep the product name BLANDA, plug-in code Bl11 and filename BLANDA.vst3. Retain the SHA-256 and version of each shipped module in the Identify method in Installer/Setup.cs before building the next release. Verify those values against the release checksum list. Keep the corresponding notices hash in Installer/Checks.iss when updating the notices. Approve an older bundle only after verifying its exact module and metadata together. Setup blocks unknown rebuilds.
 

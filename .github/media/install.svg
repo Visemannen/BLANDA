@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="218" height="62" viewBox="0 0 218 62" role="img" aria-label="Install BLANDA">
+  <rect x="1" y="1" width="216" height="60" rx="9" fill="#ffcc87" stroke="#887664" stroke-opacity=".4"/>
+  <g stroke="#301d10" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M29 15v21m-9-9 9 9 9-9M17 39v5h24v-5"/></g>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#301d10" font-weight="bold">
+    <text x="55" y="28" font-size="17">Install BLANDA</text>
+    <text x="55" y="45" font-size="10" letter-spacing="1.2">WINDOWS  •  .EXE</text>
+  </g>
+</svg>

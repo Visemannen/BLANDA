@@ -1,32 +1,48 @@
-# BLANDA 2.0
+<h1 align="center">BLANDA</h1>
+<p align="center"><strong>A free three-layer synthesizer for Windows x64 · VST® 3 · by Wiseman</strong></p>
 
-[**Join the Discord server**](https://discord.com/invite/PeJfSu767P) · [Wiseman on GitHub](https://github.com/Visemannen)
+<p align="center">
+  <a href="https://github.com/Visemannen/BLANDA/releases/download/v2.0/Install-BLANDA.exe"><img src=".github/media/install.svg" width="218" alt="Download the Windows installer (.exe)"></a>
+  <a href="https://github.com/Visemannen/BLANDA/releases/download/v2.0/BLANDA.vst3"><img src=".github/media/plugin.svg" width="218" alt="Download the single .vst3 file"></a>
+  <a href="https://visemannen.github.io/BLANDA/#listen"><img src=".github/media/listen.svg" width="218" alt="Hear 100 BLANDA sounds"></a>
+</p>
 
-Share a seed, swap presets and talk about sound design.
+<p align="center"><a href="https://visemannen.github.io/BLANDA/">Visit the BLANDA website</a> · <a href="https://visemannen.github.io/BLANDA/guide.html#instrument">Player’s guide</a> · <a href="https://github.com/Visemannen/BLANDA/releases/tag/v2.0">All downloads</a> · <a href="https://discord.com/invite/PeJfSu767P">Join Discord</a></p>
 
-Free and open source under [GNU AGPL version 3](LICENSE). See [building from source](BUILD.md) and [third-party notices](Notices/).
+Like the weight of a bass sound but want a different attack? Lock the low layer, let the same riff loop and press **∞ BLANDA**. The bottom stays in place while you try a metallic strike, a softer edge or a breath of noise over it.
 
-<img src="docs/vst-compatible.png" width="94" alt="VST Compatible">
+[![BLANDA in Studio Console view with its three layer strips, pitch and modulation wheels, spectrum, macros and effects](docs/blanda.png)](https://visemannen.github.io/BLANDA/#listen)
 
-Version **2.0** · Preset format 1 · Recipe 13
+## Play your first sound
 
-BLANDA 2.0 is a free VST® 3 synthesizer for Windows x64. Pick a family and press **∞ BLANDA** to hear three layers drawn from five synth engines. Keep a bass you like, roll a new texture over it and combine layers and effects from up to four takes while you play. Share a seed for the starting sound or a preset for the finished patch. You can also build a standalone application from source.
+1. **Pick a family.** Load BLANDA on an instrument track. Choose **Bass** for a single-note line, **Keys** for chords or **Pad** for a slow swell. Press **∞ BLANDA**, then play a few notes.
+2. **Listen to the layers.** Lower the three faders and bring them up one at a time. Each layer has its own pan, attack, release and filters. Use the circular arrow on one active, unlocked layer to give just that part a new sound.
+3. **Give it movement.** Hold a chord and ease up **Wobble**. Turn **Bright** down to soften the top end, then add a little chorus or a tempo-synced delay. Lock a knob to keep its setting on the next roll.
 
-![BLANDA in Studio Console view](docs/blanda.png)
+BLANDA generates its sounds as you go. Eleven families draw on subtractive, wavetable, FM, phase modulation and texture engines. A **seed** is a number that recalls a starting sound. [Listen to 100 examples](https://visemannen.github.io/BLANDA/#listen), copy a seed and paste it into **Base Seed**. Save a preset to keep your edits and effects too. Your library starts empty.
 
-## Windows privacy notice
+## Take the parts you like
 
-BLANDA's Windows editor uses the separately installed Microsoft Edge WebView2 Runtime. It includes Microsoft Defender SmartScreen, which collects and sends information about your use to Microsoft. See the [Microsoft Privacy Statement](https://aka.ms/privacy) and [SmartScreen in Microsoft Edge](https://learn.microsoft.com/en-us/microsoft-edge/privacy-whitepaper#smartscreen).
+Press **B+** to try a change while keeping A. For a fresh idea, open **Takes → ∞ New random take**. Each new take gets its own letter, name and undo history. Use **Pin reference** to keep a favourite one click away as you compare up to 26 variations.
 
-WebView2 also sends required diagnostic data. Optional diagnostics follow your Windows settings under **Privacy & security → Diagnostics & feedback**. See [Data and privacy in WebView2](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/data-privacy). These Microsoft services are separate from BLANDA. Please share this notice with anyone who receives a copy.
+<p align="center"><img src=".github/media/takes.png" width="670" alt="Build from Takes with A for the low end, B for a bell attack, C for air and D for the effects"></p>
 
-## Licence
+In this example, **Build from Takes** combines the low end of A, the bell attack of B and a little air from C, then runs the result through D’s effects. Click **Create E** to play the new combination. A through D stay available. E uses the active take’s macros, gain and voicing.
 
-Copyright © 2026 Shaun Wiseman. BLANDA is free software under the GNU Affero General Public License, version 3 only (AGPL-3.0-only). You can use, study, modify and redistribute it under the [licence](LICENSE). It is provided without warranty, to the extent permitted by law. Third-party components retain their own licences. BLANDA uses JUCE under its AGPLv3 option.
+Choose **Save as… → All takes** to keep the whole set in one preset. Use **Current take** to share just the sound you finished. Older single sounds and A/B projects still load. To reopen a new format 2 preset, use a version of BLANDA with Takes support.
 
-Click the **BLANDA** logo or **WISEMAN** to open **About**, then choose **Read the licence** for the full licence offline. Choose **Notices & privacy** on the same tab to see third-party terms and the Windows privacy notice. When redistributing the Windows binaries, provide the corresponding application and build sources at the same download location without an extra charge. See [the build guide](BUILD.md).
+## Install BLANDA
 
-You can release your own music made with BLANDA, including commercial recordings, without paying a BLANDA royalty. Your own music and ordinary preset data do not inherit the software licence just because you used the instrument.
+Close your DAW and **choose one** of these downloads. Both contain the same instrument.
+
+| Windows x64 | How to use it |
+| --- | --- |
+| [**Download Install-BLANDA.exe**](https://github.com/Visemannen/BLANDA/releases/download/v2.0/Install-BLANDA.exe) | **Recommended.** Run the wizard, approve the administrator prompt and follow the steps. On an upgrade, choose whether to keep the previous plug-in. |
+| [**Download BLANDA.vst3**](https://github.com/Visemannen/BLANDA/releases/download/v2.0/BLANDA.vst3) | For manual installation, place the single file in `C:\Program Files\Common Files\VST3`. Keep just one copy in your scan folders. |
+
+Reopen your DAW, rescan instruments and add **BLANDA** to a MIDI track. Click **? → Guide** for examples or click the **BLANDA** logo for About.
+
+Both files are unsigned. Windows may show a warning. Check the [SHA-256 checksums](https://github.com/Visemannen/BLANDA/releases/download/v2.0/BLANDA-2.0-Direct-SHA256.txt), [requirements](#system-requirements) and [Windows privacy notice](#windows-privacy-notice) before installing.
 
 ## System requirements
 
@@ -34,11 +50,14 @@ Use Windows x64 with the Microsoft Edge WebView2 Evergreen Runtime and the [Micr
 
 Back up projects before upgrading. Keep only one copy with the same class ID in plug-in scan folders. Keep preset folders in place.
 
-## Install BLANDA 2.0
+<details>
+<summary><strong>Installation, automatic backup, restore and removal</strong></summary>
+
+### Using the wizard
 
 Choose one [Windows x64 download](https://github.com/Visemannen/BLANDA/releases/tag/v2.0). Both contain the same plug-in. Close your DAW first. Check custom scan folders for duplicate copies.
 
-- **Install BLANDA.exe** opens the Windows setup wizard. Approve the administrator prompt to install for all users. Select **Next**, read the requirements and notices, then review **Ready to Install**. Select **Install** and then **Finish**. The instrument goes in the system VST3 folder. On a first installation there is no backup question.
+- **Install-BLANDA.exe** opens the Windows setup wizard. Approve the administrator prompt to install for all users. Select **Next**, read the requirements and notices, then review **Ready to Install**. Select **Install** and then **Finish**. The instrument goes in the system VST3 folder. On a first installation there is no backup question.
 - **BLANDA.vst3** is the same plug-in for manual installation. Copy it to `C:\Program Files\Common Files\VST3`. Back up any existing copy outside your scan folders before replacing it.
 
 The wizard uses Microsoft .NET Framework 4 and checks for Visual C++ and WebView2 before installation. No development tools are needed. If you cancel the Windows permission prompt, setup exits before installing BLANDA.
@@ -51,7 +70,7 @@ Restart your host and rescan instruments. If your host requires a VST3 bundle, u
 
 ## Update, restore or uninstall
 
-Close your audio host and run **Install BLANDA.exe** again. If setup recognises an existing version, including a matching manual installation, the **Automatic backup** page asks whether to keep it. Choose each time. Neither option is preselected.
+Close your audio host and run **Install-BLANDA.exe** again. If setup recognises an existing version, including a matching manual installation, the **Automatic backup** page asks whether to keep it. Choose each time. Neither option is preselected.
 
 - **Yes** saves the previous plug-in in a new folder under `C:\Program Files\Common Files\BLANDA Backups`. Setup verifies the copy and shows the path when it finishes. If setup cannot save it, the replacement stops.
 - **No** replaces the recognised plug-in without keeping a backup. Setup creates no BLANDA Backups folder and leaves any older backups alone. Temporary recovery files are cleared after a successful installation. Choose **Yes** if you might need the old version.
@@ -59,6 +78,11 @@ Close your audio host and run **Install BLANDA.exe** again. If setup recognises 
 - **If setup stops**, close the host and retry. Setup checks the shared VST3 folder and tries to check the desktop and setup accounts. It stops for a conflicting BLANDA copy or an unsafe destination. It skips unrelated folder links and may miss copies in inaccessible folders. Check extra scan folders and other accounts separately. Leave other plug-ins in place. If setup reports recovery files after an interruption, check the path shown and keep the previous version safe before retrying.
 - **Uninstall** from **Windows Settings → Apps → Installed apps → BLANDA 2.0 (VST3)** and confirm. Setup checks the installed plug-in before removal. Projects, presets and saved backups stay in place. If you only copied the VST3 manually, close the host and remove that file yourself.
 - **Restore** a saved version with your host closed. Uninstall the current version first, then copy one saved .vst3 file or complete .vst3 folder back into the system VST3 folder. Rescan instruments before opening a copy of your project.
+
+</details>
+
+<details>
+<summary><strong>Full instrument guide · 15 chapters</strong></summary>
 
 ## Instrument guide
 
@@ -316,13 +340,31 @@ Open **? → Guide** in BLANDA to search these chapters and jump to a control.
 
 **Try this** — If an effect seems silent, raise its mix first. For example, turn up Reverb before adjusting Room.
 
-## What is new in BLANDA 2.0
+## Version notes
 
-BLANDA 2.0 brings nine-digit seeds, new voicings across eleven families, pre-screened quick choices, Keep my FX, SAT memory and .blanda exchange for single sounds and pairs.
+Version 2.0 · Preset format 2 · Recipe 13. Older format 1 presets are supported.
 
-It also introduces four layouts, contextual help, a searchable preset library, up to 26 takes in one preset, Build from Takes, per-take undo and redo, Soundscape, new generator and effects processing, and expanded control over the three layers.
+</details>
+
+## Windows privacy notice
+
+BLANDA's Windows editor uses the separately installed Microsoft Edge WebView2 Runtime. It includes Microsoft Defender SmartScreen, which collects and sends information about your use to Microsoft. See the [Microsoft Privacy Statement](https://aka.ms/privacy) and [SmartScreen in Microsoft Edge](https://learn.microsoft.com/en-us/microsoft-edge/privacy-whitepaper#smartscreen).
+
+WebView2 also sends required diagnostic data. Optional diagnostics follow your Windows settings under **Privacy & security → Diagnostics & feedback**. See [Data and privacy in WebView2](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/data-privacy). These Microsoft services are separate from BLANDA. Please share this notice with anyone who receives a copy.
+
+## Licence
+
+Copyright © 2026 Shaun Wiseman. BLANDA is free software under the GNU Affero General Public License, version 3 only (AGPL-3.0-only). You can use, study, modify and redistribute it under the [licence](LICENSE). It is provided without warranty, to the extent permitted by law. Third-party components retain their own licences. BLANDA uses JUCE under its AGPLv3 option.
+
+Click the **BLANDA** logo or **WISEMAN** to open **About**, then choose **Read the licence** for the full licence offline. Choose **Notices & privacy** on the same tab to see third-party terms and the Windows privacy notice. When redistributing the Windows binaries, provide the corresponding application and build sources at the same download location without an extra charge. See [the build guide](BUILD.md).
+
+You can release your own music made with BLANDA, including commercial recordings, without paying a BLANDA royalty. Your own music and ordinary preset data do not inherit the software licence just because you used the instrument.
+
+[Build from source](BUILD.md) · [Third-party notices](Notices/) · [Wiseman on GitHub](https://github.com/Visemannen)
 
 ## Credits
+
+<img src="docs/vst-compatible.png" width="94" alt="VST Compatible">
 
 VST is a registered trademark of Steinberg Media Technologies GmbH.
 

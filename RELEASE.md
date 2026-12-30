@@ -1,18 +1,21 @@
-# BLANDA 2.0 · Windows x64
+# BLANDA
 
-Pick a family and press **∞ BLANDA** to try a sound. Keep the bass, roll a new layer over it and switch between A and B while you play.
+**A free three-layer synthesizer for Windows x64 · VST® 3**
 
-## What's new
+[**Download the installer (.exe)**](https://github.com/Visemannen/BLANDA/releases/download/v2.0/Install-BLANDA.exe) · [**Download BLANDA.vst3**](https://github.com/Visemannen/BLANDA/releases/download/v2.0/BLANDA.vst3) · [**Hear 100 sounds**](https://visemannen.github.io/BLANDA/#listen)
 
-- Explore a billion starting seeds across eleven families, with three layers and five synth engines.
-- Lock any macro or effect knob to keep its setting during full and group rolls. Gain always stays fixed.
-- Close a layer padlock and press **∞ BLANDA** to roll only unlocked layers. Undo brings them back together. Open all padlocks to generate a new base sound.
-- Press the circular arrow on any active, unlocked layer to switch engines and reshape its sound. The other layers, macros and effects stay put.
-- Load a seed with **Keep my FX** to hear it through your own effects. Switch saturation off and back on to recall your Drive setting.
-- Keep up to 26 named takes with separate undo histories. Pin a reference and compare it with any take. Build from Takes creates a new sound from three layer sources and an FX source.
-- Save or export a single take or the whole set. Existing single presets, A/B pairs and projects still load. Use a Takes-capable build to reopen new format 2 files.
-- Search your library by engine, tag or effect range. Choose from four layouts and open contextual help while playing. Find the version, licence and privacy information under **? → Guide → About**.
-- Drag the pitch and modulation wheels or play them via MIDI, even with the graph paused. Search the 15-chapter Guide for controls, playing examples and troubleshooting.
+Pick a family, press **∞ BLANDA** and play. Lock the part of the sound you want to keep and try a new layer over it. Start with a solid bass line, add a bell-like attack and put both through a tempo-synced delay.
+
+![BLANDA Studio Console](https://raw.githubusercontent.com/Visemannen/BLANDA/v2.0/docs/blanda.png)
+
+## Make it yours
+
+- Choose from eleven sound families, from basses and plucks to strings, pads and textures. Each patch combines up to three layers drawn from five synth engines.
+- Shape the attack, release and filters of each layer. Adjust brightness and movement, add drive or space, then lock individual controls before generating the next idea.
+- Keep up to 26 named **Takes** inside one preset. Pin a favourite for quick comparisons. Use **Build from Takes** to combine three layers and an effects chain from different takes without losing the originals.
+- Copy a seed from the [sound library](https://visemannen.github.io/BLANDA/#listen) for a starting point or share a complete preset. Older single presets, A/B pairs and projects still load. New format 2 files need a build with Takes support.
+
+[Read the player’s guide](https://visemannen.github.io/BLANDA/guide.html#instrument) · [Join Discord](https://discord.com/invite/PeJfSu767P)
 
 ## Before downloading
 
@@ -24,10 +27,10 @@ Both downloads are unsigned. Windows may warn you or block the file. Use a trust
 
 ## Choose one download
 
-- **Install BLANDA.exe** (recommended) requests administrator permission and installs the instrument for all users. The Inno Setup wizard asks before replacing an existing version. Choose **Yes** to save a verified backup or **No** to overwrite without keeping a copy. Setup checks for conflicting copies in ordinary subfolders and skips unrelated folder links. Uninstall from **Windows Settings → Apps → Installed apps**.
+- **Install-BLANDA.exe** (recommended) requests administrator permission and installs the instrument for all users. The Inno Setup wizard asks before replacing an existing version. Choose **Yes** to save a verified backup or **No** to overwrite without keeping a copy. Setup checks for conflicting copies in ordinary subfolders and skips unrelated folder links. Uninstall from **Windows Settings → Apps → Installed apps**.
 - **BLANDA.vst3** is the same instrument for manual installation. Copy it to `C:\Program Files\Common Files\VST3`.
 
-Close your host before installing. Back up projects and presets, render important tracks and keep only one copy in your scan folders. Older sounds may change. Restart your host and rescan instruments. See the [installation and recovery guide](https://github.com/Visemannen/BLANDA/blob/v2.0/README.md#install-blanda-20).
+Close your host before installing. Back up projects and presets, render important tracks and keep only one copy in your scan folders. Older sounds may change. Restart your host and rescan instruments. See the [installation and recovery guide](https://github.com/Visemannen/BLANDA/blob/v2.0/README.md#install-blanda).
 
 ## Source and credits
 

@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BLANDA 2.0 · Guide</title><link rel="stylesheet" href="style.css"></head>
+<title>BLANDA · Guide</title><link rel="stylesheet" href="style.css"></head>
 <body><header><div class="wrap"><a class="brand" href="index.html">← BLANDA</a><nav><a href="#build">Build guide</a><a href="license.txt">Licence</a><a class="discord" href="https://discord.com/invite/PeJfSu767P" target="_blank" rel="noopener noreferrer">Discord ↗</a></nav></div></header>
 <main class="wrap manual"><p class="label">WISEMAN &nbsp; / &nbsp; USER GUIDE</p>
-<h1>BLANDA 2.0</h1>
-<p class="vst-logo"><img src="vst-compatible.png" width="94" height="62" alt="VST Compatible"><span>Version <strong>2.0</strong> · Preset format 1 · Recipe 13</span></p>
-<p>BLANDA 2.0 is a free VST® 3 synthesizer for Windows x64. Pick a family and press <strong>∞ BLANDA</strong> to hear three layers drawn from five synth engines. Keep a bass you like, roll a new texture over it and combine layers and effects from up to four takes while you play. Share a seed for the starting sound or a preset for the finished patch. You can also build a standalone application from source.</p>
+<h1>BLANDA</h1>
+<p class="vst-logo"><img src="vst-compatible.png" width="94" height="62" alt="VST Compatible"><span>Version <strong>2.0</strong> · Preset format 2 · Recipe 13</span></p>
+<p>BLANDA is a free VST® 3 synthesizer for Windows x64. Pick a family and press <strong>∞ BLANDA</strong> to hear three layers drawn from five synth engines. Keep a bass you like, roll a new texture over it and combine layers and effects from up to four takes while you play. Share a seed for the starting sound or a preset for the finished patch. You can also build a standalone application from source.</p>
 <h2 id="privacy">Windows privacy notice</h2>
 <p>BLANDA&#x27;s Windows editor uses the separately installed Microsoft Edge WebView2 Runtime. It includes Microsoft Defender SmartScreen, which collects and sends information about your use to Microsoft. See the <a href="https://aka.ms/privacy">Microsoft Privacy Statement</a> and <a href="https://learn.microsoft.com/en-us/microsoft-edge/privacy-whitepaper#smartscreen">SmartScreen in Microsoft Edge</a>.</p>
 <p>WebView2 also sends required diagnostic data. Optional diagnostics follow your Windows settings under <strong>Privacy &amp; security → Diagnostics &amp; feedback</strong>. See <a href="https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/data-privacy">Data and privacy in WebView2</a>. These Microsoft services are separate from BLANDA. Please share this notice with anyone who receives a copy.</p>
@@ -16,10 +16,10 @@
 <h2 id="requirements">System requirements</h2>
 <p>Use Windows x64 with the Microsoft Edge WebView2 Evergreen Runtime and the <a href="https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/">Microsoft Visual C++ x64 Redistributable</a>. The standalone application works without a DAW. BLANDA uses a local interface and has no BLANDA account, online activation or subscription. Windows and its runtime components can check for updates separately. Windows 11 normally includes the Evergreen Runtime. If the editor cannot start, update or repair the stable Runtime in its default location and restart your host. Microsoft supplies the Runtime separately under its own terms.</p>
 <p>Back up projects before upgrading. Keep only one copy with the same class ID in plug-in scan folders. Keep preset folders in place.</p>
-<h2 id="install">Install BLANDA 2.0</h2>
+<h2 id="install">Install BLANDA</h2>
 <p>Choose one <a href="index.html#download">Windows x64 download</a>. Both contain the same plug-in. Close your DAW first. Check custom scan folders for duplicate copies.</p>
 <ul>
-<li><strong>Install BLANDA.exe</strong> opens the Windows setup wizard. Approve the administrator prompt to install for all users. Select <strong>Next</strong>, read the requirements and notices, then review <strong>Ready to Install</strong>. Select <strong>Install</strong> and then <strong>Finish</strong>. The instrument goes in the system VST3 folder. On a first installation there is no backup question.</li>
+<li><strong>Install-BLANDA.exe</strong> opens the Windows setup wizard. Approve the administrator prompt to install for all users. Select <strong>Next</strong>, read the requirements and notices, then review <strong>Ready to Install</strong>. Select <strong>Install</strong> and then <strong>Finish</strong>. The instrument goes in the system VST3 folder. On a first installation there is no backup question.</li>
 <li><strong>BLANDA.vst3</strong> is the same plug-in for manual installation. Copy it to <code>C:\Program Files\Common Files\VST3</code>. Back up any existing copy outside your scan folders before replacing it.</li>
 </ul>
 <p>The wizard uses Microsoft .NET Framework 4 and checks for Visual C++ and WebView2 before installation. No development tools are needed. If you cancel the Windows permission prompt, setup exits before installing BLANDA.</p>
@@ -27,7 +27,7 @@
 <p>Both files are unsigned. Compare the SHA-256 digest with the published checksums before use. Windows may show a warning or block an unknown application. Only use files from a trusted source.</p>
 <p>Restart your host and rescan instruments. If your host requires a VST3 bundle, use the full bundle from a source build in place of the single file.</p>
 <h2>Update, restore or uninstall</h2>
-<p>Close your audio host and run <strong>Install BLANDA.exe</strong> again. If setup recognises an existing version, including a matching manual installation, the <strong>Automatic backup</strong> page asks whether to keep it. Choose each time. Neither option is preselected.</p>
+<p>Close your audio host and run <strong>Install-BLANDA.exe</strong> again. If setup recognises an existing version, including a matching manual installation, the <strong>Automatic backup</strong> page asks whether to keep it. Choose each time. Neither option is preselected.</p>
 <ul>
 <li><strong>Yes</strong> saves the previous plug-in in a new folder under <code>C:\Program Files\Common Files\BLANDA Backups</code>. Setup verifies the copy and shows the path when it finishes. If setup cannot save it, the replacement stops.</li>
 <li><strong>No</strong> replaces the recognised plug-in without keeping a backup. Setup creates no BLANDA Backups folder and leaves any older backups alone. Temporary recovery files are cleared after a successful installation. Choose <strong>Yes</strong> if you might need the old version.</li>
@@ -165,13 +165,13 @@
 <p><strong>Older files</strong> — Numbers below 100000000 remain readable. Missing high digits start at zero. XML with just a seed recalls a starting point. Older builds may drop new fields or the second version when saving. Update BLANDA if a file uses a newer format.</p>
 <p><strong>Missing plug-in or editor</strong> — Use a Windows x64 VST3 host. Keep one copy in a scanned folder, restart the host and rescan instruments. Check the Visual C++ x64 Redistributable. If the editor fails, install or repair Microsoft Edge WebView2 Evergreen Runtime and restart the host.</p>
 <p><strong>Try this</strong> — If an effect seems silent, raise its mix first. For example, turn up Reverb before adjusting Room.</p>
-<h2>What is new in BLANDA 2.0</h2>
-<p>BLANDA 2.0 brings nine-digit seeds, new voicings across eleven families, pre-screened quick choices, Keep my FX, SAT memory and .blanda exchange for single sounds and pairs.</p>
+<h2>Version notes</h2>
+<p>BLANDA 2.0 brings nine-digit seeds, new voicings across eleven families, pre-screened quick choices, Keep my FX, SAT memory and .blanda exchange for single sounds and complete sets. Older format 1 presets still load. To open a format 2 preset, use a version of BLANDA with Takes support.</p>
 <p>It also introduces four layouts, contextual help, a searchable preset library, up to 26 takes in one preset, Build from Takes, per-take undo and redo, Soundscape, new generator and effects processing, and expanded control over the three layers.</p>
 <h2 id="credits">Credits</h2>
 <p>VST is a registered trademark of Steinberg Media Technologies GmbH.</p>
 <p>This software is based in part on the work of the Independent JPEG Group. See Notices &amp; privacy in the instrument or the <a href="https://github.com/Visemannen/BLANDA/tree/v2.0/Notices">Notices folder in the source</a> for component licences and acknowledgements.</p>
-<h2 id="build">Build BLANDA 2.0 for Windows x64</h2>
+<h2 id="build">Build BLANDA for Windows x64</h2>
 <p>The VST® 3 instrument is built with CMake 3.22 or later, a Windows SDK and a C++20 compiler. The tested toolchain is Visual Studio 2026 Build Tools with Desktop development with C++. The manifest helper uses C++17 for Windows UTF-8 paths.</p>
 <h2>Quick build</h2>
 <p>Install the tools above. Only two C++ headers from the Microsoft WebView2 SDK are needed. Run the following in a PowerShell terminal in the repository root. The example uses the NuGet CLI to put the SDK in a local build directory.</p>
@@ -192,7 +192,7 @@ ctest --test-dir build -C Release --output-on-failure
 </code></pre>
 <h2>Two Windows downloads</h2>
 <p>To package the installer, use Inno Setup 7 (tested with 7.1.1 x64) and the .NET Framework 4 x64 C# compiler. Set the <code>ISCC</code> environment variable to the full path of <code>ISCC.exe</code> if it is outside the default Program Files location. From the source root, run <code>Installer\Build-Installer.cmd build</code> after a successful Release build. Use a fresh Downloads directory.</p>
-<p><code>build\Downloads</code> contains <strong>Install BLANDA.exe</strong> and the identical <strong>BLANDA.vst3</strong> for manual installation. The unsigned Inno Setup wizard embeds the notices and a temporary x64 helper containing the instrument and its SHA-256 digest. The helper verifies the existing file without loading it. A digest checks the bytes and cannot identify the publisher. Windows stores the uninstaller and notices under Program Files in <code>Wiseman\BLANDA</code>.</p>
+<p><code>build\Downloads</code> contains <strong>Install BLANDA.exe</strong> and the identical <strong>BLANDA.vst3</strong> for manual installation. The release download uses the name <strong>Install-BLANDA.exe</strong> for the same installer. The unsigned Inno Setup wizard embeds the notices and a temporary x64 helper containing the instrument and its SHA-256 digest. The helper verifies the existing file without loading it. A digest checks the bytes and cannot identify the publisher. Windows stores the uninstaller and notices under Program Files in <code>Wiseman\BLANDA</code>.</p>
 <p>The installer reads the version from the built module at build time. Keep the product name BLANDA, plug-in code Bl11 and filename BLANDA.vst3. Retain the SHA-256 and version of each shipped module in the Identify method in Installer/Setup.cs before building the next release. Use the actual distributed binaries to test upgrades. Setup blocks unknown rebuilds.</p>
 <p>Test the wizard on a disposable Windows system. Include fresh installation, both backup choices, cancellation, rollback, an unwritable backup folder, a locked module, conflicting copies and refusal to downgrade. Verify that changing the detected file blocks installation. Uninstall through Windows Settings, check that presets and previous backups remain and test manual restoration. Repeat with a standard account and separate administrator credentials.</p>
 <p>Run <code>build\Release\CheckVST3.exe build\Downloads\BLANDA.vst3</code> and test plug-in discovery in the target host before distribution. Keep the matching application source, installer code, build scripts, dependency sources and checksums available alongside the downloads.</p>
