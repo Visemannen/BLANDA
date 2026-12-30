@@ -7,7 +7,7 @@ Pick a family and press **∞ BLANDA** to try a sound. Keep the bass, roll a new
 - Explore a billion starting seeds across eleven families, with three layers and five synth engines.
 - Lock any macro or effect knob to keep its setting during full and group rolls. Gain always stays fixed.
 - Close a layer padlock and press **∞ BLANDA** to roll only unlocked layers. Undo brings them back together. Open all padlocks to generate a new base sound.
-- Press the circular arrow on any active layer to switch engines and reshape its sound. The other layers, macros and effects stay put.
+- Press the circular arrow on any active, unlocked layer to switch engines and reshape its sound. The other layers, macros and effects stay put.
 - Load a seed with **Keep my FX** to hear it through your own effects. Switch saturation off and back on to recall your Drive setting.
 - Compare two versions with separate undo histories. Save a single sound or share both versions in one `.blanda` file.
 - Search your library by engine, tag or effect range. Choose from four layouts and open contextual help while playing.
