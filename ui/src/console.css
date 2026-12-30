@@ -482,7 +482,13 @@ body:has(#seedPanel:not([hidden])) #tip{display:none}
 .guideMaker{margin-left:auto;font:700 13px 'Segoe UI';letter-spacing:2px;color:var(--amber)}
 #modal.guideDialog .dismiss{margin-left:0}
 #guidePanel{padding-top:12px}
-.aboutName{margin-top:24px;font:54px/1.1 Georgia,serif;letter-spacing:-.02em}
+.aboutHeader{display:flex;align-items:center;justify-content:space-between;margin-top:24px}
+#modal #discord{gap:10px;font:600 15px "Segoe UI",sans-serif;letter-spacing:0;text-transform:none;color:#f5eee4;background:#242322;box-shadow:inset 0 0 0 1px #ffffff30,0 1px 2px #0003}
+#modal #discord img{display:block;width:20px;height:auto}
+#modal #discord span{color:#f2c183;font:16px "Segoe UI Symbol",sans-serif}
+#modal #discord:hover{box-shadow:inset 0 0 0 1px #f2c183}
+#inviteStatus{margin-top:12px;color:var(--ink);user-select:text;cursor:text;overflow-wrap:anywhere}
+.aboutName{font:54px/1.1 Georgia,serif;letter-spacing:-.02em}
 .aboutName sup{display:inline-block;vertical-align:top;margin-top:6px;color:var(--amber);font:500 20px 'Segoe UI'}
 #aboutPanel h3,.aboutFormat{border-top:1px solid var(--line);padding-top:19px}
 .aboutLinks{margin-top:16px}

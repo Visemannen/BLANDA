@@ -288,7 +288,7 @@ Open **? → Guide** in BLANDA to search these chapters and jump to a control.
 
 **Keyboard** — Tab and Shift+Tab move focus. In a preset list use ↑ or ↓ to inspect, Enter to load or Delete to request removal. In Base seed use Ctrl+C or Ctrl+V, Enter to load and Esc to cancel. Your host may reserve some keys.
 
-**Help and preferences** — Open ? and choose Split to view the graph alongside help. Expand gives more reading space. Guide searches chapters and controls. Use the Guide and About tabs for instructions or version, licence and privacy details. Switch Hover tips in Guide. Turn Animations off in the library to stop roll effects and wheel smoothing. In the search box, type one or more words. Use ↓ to select a chapter and Tab to reach its links. Esc clears the search before closing the guide.
+**Help and preferences** — Open ? and choose Split to view the graph alongside help. Expand gives more reading space. Guide searches chapters and controls. Use the Guide and About tabs for instructions or version, licence and privacy details. In About, Join Discord opens the community invite in your default browser. Switch Hover tips in Guide. Turn Animations off in the library to stop roll effects and wheel smoothing. In the search box, type one or more words. Use ↓ to select a chapter and Tab to reach its links. Esc clears the search before closing the guide.
 
 **Try this** — Use Tab to reach a knob, then hold Shift and press ↑. Open Expert to check the value.
 

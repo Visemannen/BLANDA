@@ -259,6 +259,14 @@ juce::var BlandaAudioProcessorEditor::command(const juce::Array<juce::var>& args
     const auto op=args[0].toString();
     auto str=[&](int i){return args[i].toString();};
     if (op=="state") return uiState();
+    if (op=="openDiscord")
+    {
+        // Only this fixed invite may leave the editor. No URL from the web view.
+        if (args.size()!=1) return false;
+        const juce::String invite ("https://discord.com/invite/PeJfSu767P");
+        if (juce::URL (invite).launchInDefaultBrowser()) return true;
+        return invite; // The user can copy it if the OS could not open a browser.
+    }
     if (op=="list") return library.getPresetsAndCategories();
     if (op=="begin" && args.size()==2)
     {

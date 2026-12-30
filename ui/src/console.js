@@ -1,6 +1,7 @@
 import { attachWheels } from './wheels.js'
 import { mountGuide } from './guide.js'
 
+import discordSymbol from './discord-symbol.svg?inline'
 import vstLogo from '../../docs/vst-compatible.png?inline'
 import licenceText from '../../LICENSE?raw'
 const colors = ['#ffc676', '#ee9676', '#b5cdae', '#e9bc83'];
@@ -1341,7 +1342,14 @@ function openGuide(returnTo=''){
  dialog('BLANDA 2.0',`
   <div class="guide" id="guidePanel" role="tabpanel" aria-labelledby="guideTab"></div>
   <div class="guide" id="aboutPanel" role="tabpanel" aria-labelledby="aboutTab" hidden>
-    <div class="aboutName">BLANDA <sup>2.0</sup></div>
+    <div class="aboutHeader">
+      <div class="aboutName">BLANDA <sup>2.0</sup></div>
+      <button type="button" id="discord" role="link" title="Open the Discord invite in your default browser" aria-description="Opens the community invite in your default browser">
+        <img src="${discordSymbol}" width="20" height="15" alt="">
+        Join Discord <span aria-hidden="true">↗</span>
+      </button>
+    </div>
+    <div id="inviteStatus" role="status" hidden></div>
     <p>A three-layer synthesizer by Wiseman.</p>
     <h3>© 2026 Wiseman</h3>
     <p>Free software under GNU AGPL v3 only. You may modify and redistribute it under this licence. No warranty to the extent permitted by law.</p>
@@ -1389,6 +1397,17 @@ function openGuide(returnTo=''){
   showLesson(k)
   bookMode(true)
  })
+ const discord=$('#discord'), inviteStatus=$('#inviteStatus')
+ discord.onclick=async event=>{
+  if(!event.isTrusted||event.detail>1)return
+  inviteStatus.hidden=true
+  const result=await send('openDiscord')
+  if(result===true||!discord.isConnected)return
+  inviteStatus.textContent=typeof result==='string'
+   ? 'Could not open your browser. Copy this invite: '+result
+   : 'Could not open the Discord invite.'
+  inviteStatus.hidden=false
+ }
  $('#licence').onclick=()=>{
   dialog('GNU AGPL · Version 3','<pre tabindex="0" style="white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;font:14px/1.5 Consolas,monospace"></pre>','',()=>openGuide('#licence'))
   $('#modal pre').textContent=licenceText
