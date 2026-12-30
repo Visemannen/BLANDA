@@ -255,7 +255,11 @@ juce::var BlandaAudioProcessorEditor::uiState()
     juce::Array<juce::var> values,engines;
     for (auto id:controls) values.add(processor.getVTS().getParameter(id)->getValue());
     auto seed=processor.exactSeed();
-    for (int j=0;j<3;++j) engines.add(PresetManager::engine(seed,j,processor.exactSeed(j),processor.layerRoutes()));
+    for (int j=0;j<3;++j)
+    {
+        const auto o=processor.origin(j);
+        engines.add(PresetManager::engine(o.seed>=0?o.seed:seed,j,processor.exactSeed(j),o.seed>=0?o.routes:processor.layerRoutes()));
+    }
     obj->setProperty("v",values);
     obj->setProperty("eng",engines);
     obj->setProperty("seed",juce::String(seed));
@@ -336,28 +340,35 @@ juce::var BlandaAudioProcessorEditor::command(const juce::Array<juce::var>& args
     if (op=="save" && args.size()==8)
     {
         const auto session=processor.session();
-        const int active=processor.currentSlot();
-        auto state=processor.snapshot();
-        const bool pair=bool(args[6]);
-        juce::ValueTree second;
-        if(pair){
-            second=processor.otherSnapshot();
-            if(!second.isValid()||state.isEquivalentTo(second))return false;
-            if(active)std::swap(state,second);
+        const auto id=identify(str(1),str(2));
+        const bool all=bool(args[6]),update=bool(args[4]);
+        const int part=update?processor.updatePart(id,str(7)):0;
+        if(part<0)return false;
+        auto work=processor.takes();
+        blanda::Takes saved;
+        if(all)saved=work;
+        else
+        {
+            if(update)
+            {
+                auto xml=library.readLibrary(str(1),str(2));
+                if(!xml)return false;
+                saved=PresetManager::readSet(xml.get());
+                if(xml->getChildByName("Takes") && !saved.valid())return false;
+                if(xml->getChildByName("VersionB"))
+                {
+                    auto legacy=blanda::Share::decode(xml.get(),str(1));
+                    if(!legacy.valid()||!legacy.b.isValid())return false;
+                    saved.items[0].state=legacy.a;saved.items[1].state=legacy.b;
+                }
+                if(!saved.has(part) && (part!=0 || xml->getChildByName("VTS")))return false;
+            }
+            saved.items[part]=work.items[work.active];
         }
-        PresetManager::Record record;
-        record.state=state;
-        auto seed=record.number("",-1);
-        juce::StringArray layers;
-        for(int j=1;j<=3;++j)
-            if(record.value("layer"+juce::String(j)+"_enabled",0)>.5f)layers.add("L"+juce::String(j));
-        if(!blanda::valid(seed))return false;
-        auto ok=library.savePreset(str(1),seed,record.value("bpm_sync",0)>.5f,
-                 getArchetypeFromSeed(seed),layers.joinIntoString(","),str(2),bool(args[3]),
-                 state["ui_state"].toString(),state.createXml(),bool(args[4]),str(5),
-                 pair?second.createXml():nullptr);
-        if(ok && processor.session()==session && processor.currentSlot()==active)
-            processor.markPreset(identify(str(1),str(2)),library.stamp(str(1),str(2)),0,true,state,second);
+        if(!saved.valid() || (update&&!library.unchanged(str(1),str(2),str(7))))return false;
+        auto ok=library.saveSet(str(1),str(2),bool(args[3]),update,str(5),saved);
+        if(ok && processor.session()==session && processor.currentSlot()==work.active)
+            processor.savedTakes(saved,id,library.stamp(str(1),str(2)),all,update);
         return ok;
     }
     if (op=="star" && args.size()==5){
@@ -389,31 +400,45 @@ juce::var BlandaAudioProcessorEditor::command(const juce::Array<juce::var>& args
     if (op=="load" && args.size()==6)
     {
         const int choice=int(args[4]),dest=int(args[3]);
-        if(choice<0||choice>2||dest<0||dest>1)return false;
-        auto preset=library.load(str(1),str(2),choice==1?1:0);
-        if(choice==2){
-            auto second=library.load(str(1),str(2),1);
-            if(!preset.state.isValid()||!second.state.isValid())return false;
-            processor.loadPair(preset.state,second.state,dest,identify(str(1),str(2)),str(5));
+        if(!blanda::Takes::validSlot(dest))return false;
+        if(choice==-1)
+        {
+            auto xml=library.readLibrary(str(1),str(2));
+            auto t=PresetManager::readSet(xml.get());
+            if(!t.valid())return false;
+            if(!xml->getChildByName("Takes")){t.active=dest;if(!t.valid())return false;}
+            if(!processor.loadTakes(t,identify(str(1),str(2)),str(5)))return false;
             return uiState();
         }
+        if(!blanda::Takes::validSlot(choice))return false;
+        auto preset=library.load(str(1),str(2),choice);
         if (!blanda::valid(preset.seed)) return false;
-        processor.compare(int(args[3]));
+        processor.compare(dest);
         if (preset.state.isValid()) processor.restore(preset.state);
         else
         {
             processor.loadSeedOnly(preset.seed,preset.sync);
             processor.setOptions(preset.options);
         }
+        const auto source=PresetManager::readSet(library.readLibrary(str(1),str(2)).get());
+        processor.takeAction("rename",dest,source.items[choice].name);
         processor.markPreset(identify(str(1),str(2)),str(5),choice);
     }
     else if (op=="compare" && args.size()==3) processor.compare(int(args[1]),bool(args[2]));
+    else if(op=="take" && args.size()==4)
+    {
+        if(!processor.takeAction(str(1),int(args[2]),str(3)))return false;
+    }
+    else if(op=="buildTake" && args.size()==5)
+    {
+        if(!processor.buildTake({int(args[1]),int(args[2]),int(args[3]),int(args[4])}))return false;
+    }
     else if (op=="undo") processor.undo();
     else if (op=="redo") processor.redo();
     else if (op=="driveHold" && args.size()==2) processor.setDriveHold(bool(args[1]));
     else if (op=="base" && args.size()==3 && blanda::valid(blanda::parseSeed(str(1))))processor.baseSeed(blanda::parseSeed(str(1)),bool(args[2]));
     else if (op=="layer" && args.size()==3) processor.rollLayer(int(args[1]),blanda::parseSeed(str(2)));
-    else if (args.size()==2 && (op=="all" || op=="fx" || op=="macro"))
+    else if (args.size()==2 && (op=="all" || op=="fx" || op=="macro" || op=="randomTake"))
     {
         // Resolve locks and family in native event order. A delayed browser echo
         // must not reuse the previous selection after a filter change.
@@ -422,11 +447,14 @@ juce::var BlandaAudioProcessorEditor::command(const juce::Array<juce::var>& args
         blanda::Options opts{flag("l2Lock"),flag("l3Lock",false),flag("macroLink"),flag("wobbleLock"),
                              flag("chaosLock"),flag("widthLock")};
         auto seed=blanda::parseSeed(str(1));
-        if (op=="all" && str(1)=="next" && (flag("holdL1",false) || flag("holdL2",false) || flag("holdL3",false)))
+        const bool randomTake=op=="randomTake";
+        if(randomTake && (processor.freeTake()<0 || (flag("holdL1",false)&&flag("holdL2",false)&&flag("holdL3",false))))return false;
+        if ((op=="all"||randomTake) && str(1)=="next" && (flag("holdL1",false) || flag("holdL2",false) || flag("holdL3",false)))
             seed=juce::Random::getSystemRandom().nextInt(1000000000);
-        else if (op=="all" && str(1)=="next")
+        else if ((op=="all"||randomTake) && str(1)=="next")
             seed=selector.next(blanda::request(processor.context(opts),
                                familyFilter(settings.getProperty("family","All").toString())));
+        if(randomTake && (!blanda::valid(seed)||!processor.takeAction("duplicate",0)))return false;
         if (!blanda::valid(seed)) return false;
         if (op=="macro") processor.rollMacros(seed,opts.wobble);
         else if (op=="fx") processor.rollEffects(seed,opts.chaos,opts.width);
@@ -475,13 +503,10 @@ void BlandaAudioProcessorEditor::chooseFile(const juce::Array<juce::var>& args,C
     if(op=="export" && args.size()==4)
     {
         patch.name=args[1].toString(); patch.tags=args[2].toString();
-        patch.a=processor.snapshot();
-        if(bool(args[3]))
-        {
-            patch.b=processor.otherSnapshot();
-            if(!patch.b.isValid()){done("The second slot is empty.");return;}
-            if(processor.currentSlot()==1)std::swap(patch.a,patch.b);
-        }
+        auto work=processor.takes();
+        if(bool(args[3]))patch.takes=work;
+        else patch.takes.items[0]=work.items[work.active];
+        patch.a=patch.takes.items[patch.takes.active].state;
     }
     else if(op=="exportSaved" && args.size()==4)
     {
@@ -529,11 +554,19 @@ void BlandaAudioProcessorEditor::chooseFile(const juce::Array<juce::var>& args,C
             row->setProperty("error",copy.error);row->setProperty("note",copy.note);
             row->setProperty("tags",copy.tags);
             juce::StringArray versions;
-            if(copy.valid())for(auto state:{copy.a,copy.b})if(state.isValid())
+            if(copy.valid())
             {
-                PresetManager::Record r;r.state=state;
-                auto id=r.number("",-1);
-                versions.add(juce::String(blanda::family(id).name)+" · "+juce::String(id));
+                auto describe=[&](auto state, int i,juce::String name){
+                    auto id=PresetManager::record(state).seed;
+                    versions.add(blanda::Takes::letter(i)+" · "+(name.isEmpty()?juce::String():name+" · ")+
+                        juce::String(blanda::family(id).name)+" · "+juce::String(id));
+                };
+                if(copy.takes.valid())
+                {
+                    for(int i=0;i<26;i++)if(copy.takes.has(i))
+                        describe(copy.takes.items[i].state,i,copy.takes.items[i].name);
+                }
+                else{describe(copy.a,0,{});if(copy.b.isValid())describe(copy.b,1,{});}
             }
             row->setProperty("versions",versions);
             rows.add(juce::var(row.get()));

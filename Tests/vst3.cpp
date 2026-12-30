@@ -125,11 +125,9 @@ struct Notes final : IEventList
         return kNoInterface;
     }
 };
-int wmain(int argc, wchar_t **argv)
+static int checkPlugin(const wchar_t* path, bool sweep, State* fromPrevious=nullptr, State* capture=nullptr)
 {
-    if (argc != 2 && !(argc == 3 && std::wstring(argv[2]) == L"--wheels"))
-        return 1;
-    auto module = LoadLibraryW(argv[1]);
+    auto module = LoadLibraryW(path);
     if (!module)
         return 2;
     auto init = reinterpret_cast<bool (*)()>(GetProcAddress(module, "InitDll"));
@@ -149,6 +147,8 @@ int wmain(int argc, wchar_t **argv)
     IAudioProcessor *audio = nullptr;
     if (instrument->queryInterface(IAudioProcessor_iid, (void **)&audio) != kResultOk)
         return 7;
+    State initial;
+    if(fromPrevious && instrument->getState(&initial)!=kResultOk)return 20;
     ProcessSetup setup{kRealtime, kSample32, 512, 48000};
     if (audio->setupProcessing(setup) != kResultOk)
         return 8;
@@ -184,7 +184,7 @@ int wmain(int argc, wchar_t **argv)
     Changes changes;
     data.inputParameterChanges = &changes;
     data.inputEvents = nullptr;
-    if (argc == 3)
+    if (sweep)
     {
         // Channel 1 in the bundled JUCE VST3 wrapper. Exercise both controllers
         // every block while the first note sounds. No editor or real-time waits.
@@ -249,8 +249,15 @@ int wmain(int argc, wchar_t **argv)
     }
     audio->setProcessing(false);
     instrument->setActive(false);
+    if(capture)capture->bytes=saved.bytes;
+    if(fromPrevious)
+    {
+        State baseline;
+        if(instrument->setState(&initial)!=kResultOk||instrument->getState(&baseline)!=kResultOk||
+           !baseline.contains("seed",1377))return 21;
+    }
     State restored;
-    if (instrument->setState(&saved) != kResultOk || instrument->getState(&restored) != kResultOk ||
+    if (instrument->setState(fromPrevious?fromPrevious:&saved) != kResultOk || instrument->getState(&restored) != kResultOk ||
         !restored.contains("seed_high",9) || !restored.contains("seed", 9999999) || !restored.contains("seed_bank", 9) ||
         !restored.contains("layer1_seed", 9999999) || !restored.contains("chaos", 1) ||
         restored.bytes.find("fxModel=\"1\"") == std::string::npos ||
@@ -264,4 +271,17 @@ int wmain(int argc, wchar_t **argv)
     done();
     FreeLibrary(module);
     return peak > .0001f && peak < 1 ? 0 : 12;
+}
+int wmain(int argc, wchar_t **argv)
+{
+    if(argc==4 && std::wstring(argv[2])==L"--previous")
+    {
+        State state;
+        if(auto result=checkPlugin(argv[3],false,nullptr,&state))return result;
+        if(auto result=checkPlugin(argv[1],false,&state))return result;
+        std::cout<<"Previous VST3 state accepted by current module\n";
+        return 0;
+    }
+    if(argc!=2 && !(argc==3 && std::wstring(argv[2])==L"--wheels"))return 1;
+    return checkPlugin(argv[1],argc==3);
 }

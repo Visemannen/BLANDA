@@ -1,5 +1,5 @@
 #pragma once
-#include "DSP/Recipe.h"
+#include "Takes.h"
 #include <charconv>
 #include <map>
 #if JUCE_WINDOWS
@@ -57,7 +57,7 @@ class PresetManager
             if(raw[i]=='<')
             {
                 const char next=raw[i+1];
-                if(next=='!' || ++tags>300 || (next=='?' && i>3))return {};
+                if(next=='!' || ++tags>3200 || (next=='?' && i>3))return {};
                 if(next=='/')--depth;
                 else if(next!='?' && ++depth>8)return {};
             }
@@ -155,11 +155,21 @@ public:
     {
         Record r;
         if (!xml) return {};
+        if(xml->getChildByName("Takes"))
+        {
+            auto t=readSet(xml);
+            if(!t.has(part))return {};
+            r=record(t.items[part].state);
+            r.fav=xml->getBoolAttribute("favourite");
+            return r;
+        }
+        if(xml->hasAttribute("formatVersion")&&xml->getStringAttribute("formatVersion")!="1")return {};
         if (auto* wrap=xml->getChildByName(part?"VersionB":"VTS"))
         {
             auto* p=wrap->getFirstChildElement();
             if (!p || !p->hasTagName("Parameters")) return {};
             r.state=juce::ValueTree::fromXml(*p);
+            if (!blanda::Origin::check(r.state))return {};
             if (r.state.hasProperty("layerRoutes"))
             {
                 const auto text = r.state["layerRoutes"].toString();
@@ -192,6 +202,61 @@ public:
         if (r.state.isValid()) r.state.setProperty("ui_state",r.options,nullptr);
         return r;
     }
+    using Takes=blanda::Takes;
+    static Record record(const juce::ValueTree& value)
+    {
+        Record r;r.state=value;r.options=value["ui_state"].toString();
+        r.seed=r.number("",-1);r.sync=r.value("bpm_sync",0)>.5f;
+        return r;
+    }
+    static Takes readSet(const Xml* x)
+    {
+        Takes t;
+        if(!x)return {};
+        if(const auto* list=x->getChildByName("Takes"))
+        {
+            if(x->getStringAttribute("formatVersion")!="2" || x->getStringAttribute("recipeVersion")!="13" ||
+               x->getNumChildElements()!=1 || list->getNumChildElements()>Takes::limit ||
+               x->getStringAttribute("parts")!=String(list->getNumChildElements()))return {};
+            auto number=[](const Xml& e,const char* key){
+                const int v=e.getIntAttribute(key,-2);
+                return String(v)==e.getStringAttribute(key)?v:-2;
+            };
+            t.active=number(*list,"active");t.pin=number(*list,"pin");t.other=number(*list,"other");
+            for(auto* take:list->getChildIterator())
+            {
+                const int i=number(*take,"slot");
+                auto name=take->getStringAttribute("name");
+                if(!take->hasTagName("Take") || !Takes::validSlot(i)||t.has(i)||
+                   !Takes::validName(name)||take->getNumChildElements()!=1)return {};
+                Xml wrapper("BLANDA_PRESET");
+                wrapper.createNewChildElement("VTS")->addChildElement(new Xml(*take->getFirstChildElement()));
+                auto r=decode(&wrapper,0);
+                if(!r.state.isValid()||r.state.getNumChildren()!=53||
+                   r.state.getProperty("recipeVersion").toString()!="13")return {};
+                t.items[i]={r.state,name};
+            }
+            if(!t.valid() || blanda::parseSeed(x->getStringAttribute("seed"))!=record(t.items[t.active].state).seed)return {};
+        }
+        else
+        {
+            if(x->hasAttribute("formatVersion") && x->getStringAttribute("formatVersion")!="1")return {};
+            t.items[0].state=decode(x,0).state;
+            if(x->getChildByName("VersionB"))
+            {
+                t.items[1].state=decode(x,1).state;
+                t.other=1;
+            }
+        }
+        return t.valid()?t:Takes{};
+    }
+    bool saveSet(const String& name,const String& cat,bool fav,bool overwrite,const String& tags,const Takes& t)
+    {
+        if(!t.valid())return false;
+        auto r=record(t.items[t.active].state);
+        if(!blanda::valid(r.seed))return false;
+        return savePreset(name,r.seed,r.sync,blanda::family(r.seed).name,"",cat,fav,r.options,{},overwrite,tags,{},&t);
+    }
     std::unique_ptr<Xml> loadPresetVTS(const String& name,const String& cat)
     {
         return load(name,cat).state.createXml();
@@ -199,7 +264,7 @@ public:
     bool savePreset(const String& name,blanda::Seed seed,bool sync,const String& family,
                     const String& layers,const String& cat,bool fav,const String& ui,
                     std::unique_ptr<Xml> state={}, bool overwrite=false, String tags={},
-                    std::unique_ptr<Xml> second={})
+                    std::unique_ptr<Xml> second={},const Takes* takes=nullptr)
     {
         auto f=file(name,cat);
         if (f==File{} || !blanda::valid(seed) || (overwrite ? !parse(f) : f.exists())) return false;
@@ -215,6 +280,12 @@ public:
         x.setAttribute("ui_state",ui);
         x.setAttribute("modified",String(juce::Time::currentTimeMillis()));
         x.setAttribute("tags",tags.substring(0,512));
+        if(takes){
+            x.setAttribute("formatVersion","2");x.setAttribute("recipeVersion","13");
+            x.setAttribute("parts",takes->size());
+            takes->write(x);
+            if(!readSet(&x).valid())return false;
+        }
         if(second){
             if(!state)return false;
             x.createNewChildElement("VersionB")->addChildElement(second.release());
@@ -292,7 +363,9 @@ public:
         juce::Array<juce::var> eng,on,vol;
         for(int j=0;j<3;++j){
             auto prefix="layer"+String(j+1)+"_";
-            eng.add(engine(r.seed,j,r.number(prefix,-1),{int(r.state.getProperty("layerRoutes",0))}));
+            const auto o=blanda::Origin::read(r.state,j);
+            eng.add(engine(o.seed>=0?o.seed:r.seed,j,r.number(prefix,-1),
+                           o.seed>=0?o.routes:blanda::LayerRoutes{int(r.state.getProperty("layerRoutes",0))}));
             on.add(r.value(prefix+"enabled",j==2?0.f:1.f)>.5f);
             vol.add(r.value(prefix+"vol",-1.f));
         }
@@ -323,16 +396,25 @@ public:
                     }
                 }
                 auto xml=parse(f);
-                auto r=decode(xml.get(),0);
+                if(!xml){++skipped;continue;}
+                const bool modern=xml->getChildByName("Takes")!=nullptr;
+                auto t=readSet(xml.get());
+                if((modern||xml->getChildByName("VersionB"))&&!t.valid()){++skipped;continue;}
+                auto r=modern?record(t.items[t.active].state):decode(xml.get(),0);
+                r.fav=xml->getBoolAttribute("favourite");
                 if(r.seed<0){++skipped;continue;}
                 juce::DynamicObject::Ptr p=new juce::DynamicObject();
                 describe(*p,r);
-                if(xml->getChildByName("VersionB")){
-                    auto alt=decode(xml.get(),1);
-                    if(alt.seed<0){++skipped;continue;}
-                    juce::DynamicObject::Ptr other=new juce::DynamicObject();
-                    describe(*other,alt);p->setProperty("second",juce::var(other.get()));
+                juce::Array<juce::var> versions;
+                for(int i=0;i<Takes::limit;i++)if(t.has(i))
+                {
+                    juce::DynamicObject::Ptr item=new juce::DynamicObject();
+                    describe(*item,record(t.items[i].state));
+                    item->setProperty("slot",i);item->setProperty("takeName",t.items[i].name);
+                    versions.add(juce::var(item.get()));
+                    if(i==1)p->setProperty("second",juce::var(item.get()));
                 }
+                p->setProperty("modern",modern);p->setProperty("takes",versions);p->setProperty("start",t.active);
                 p->setProperty("name",name);p->setProperty("cat",cat);
                 p->setProperty("time",xml->getStringAttribute("modified",String(time)).getLargeIntValue());
                 p->setProperty("stamp",revision(f,*xml));p->setProperty("fav",r.fav);

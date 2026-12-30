@@ -9,7 +9,8 @@ Pick a family and press **∞ BLANDA** to try a sound. Keep the bass, roll a new
 - Close a layer padlock and press **∞ BLANDA** to roll only unlocked layers. Undo brings them back together. Open all padlocks to generate a new base sound.
 - Press the circular arrow on any active, unlocked layer to switch engines and reshape its sound. The other layers, macros and effects stay put.
 - Load a seed with **Keep my FX** to hear it through your own effects. Switch saturation off and back on to recall your Drive setting.
-- Compare two versions with separate undo histories. Save a single sound or share both versions in one `.blanda` file.
+- Keep up to 26 named takes with separate undo histories. Pin a reference and compare it with any take. Build from Takes creates a new sound from three layer sources and an FX source.
+- Save or export a single take or the whole set. Existing single presets, A/B pairs and projects still load. Use a Takes-capable build to reopen new format 2 files.
 - Search your library by engine, tag or effect range. Choose from four layouts and open contextual help while playing. Find the version, licence and privacy information under **? → Guide → About**.
 - Drag the pitch and modulation wheels or play them via MIDI, even with the graph paused. Search the 15-chapter Guide for controls, playing examples and troubleshooting.
 

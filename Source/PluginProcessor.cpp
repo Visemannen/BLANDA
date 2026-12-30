@@ -103,6 +103,7 @@ Director::Controls BlandaAudioProcessor::controls() const noexcept
     c.classicFx = classicFx.load();
     c.seed = exactSeed();
     c.routes = layerRoutes();
+    for(int i=0;i<4;i++)c.origins[i]=origin(i);
     c.sync = syncParam->load() > .5f;
     for (int i = 0; i < 3; ++i)
     {
@@ -135,6 +136,7 @@ void BlandaAudioProcessor::setSeed(int layer, Seed seed)
 }
 void BlandaAudioProcessor::applyLayer(int i, Seed seed)
 {
+    originSeed[i].store(-1); originRoute[i].store(0);
     setSeed(i, seed);
     auto id = prefix(i);
     const auto patch = exactSeed();
@@ -278,7 +280,8 @@ void BlandaAudioProcessor::applySound(Seed seed, const blanda::Context &ctx, boo
     auto &c = patch.ctl;
     remember(seedOnly?"Load preset":shared?"Base seed":"BLANDA");
     auto previousDrive=identity.lastDrive;
-    identity={};
+    if(!seedOnly && compared>=0 && identity.id.isNotEmpty())identity.lastDrive=0;
+    else identity={};
     if (keep || (!shared && !seedOnly && (!ctx.fxLink || holdDrive))) identity.lastDrive=previousDrive;
     identity.edited=keep;
     if(seedOnly)holdDrive=false;
@@ -293,6 +296,7 @@ void BlandaAudioProcessor::applySound(Seed seed, const blanda::Context &ctx, boo
         uiOptions.clear();
     }
     routeBits.store(0);
+    for(int i=0;i<(keep?3:4);++i){originSeed[i].store(-1);originRoute[i].store(0);}
     setSeed(-1, seed);
     for (int i = 0; i < 3; ++i)
     {
@@ -347,6 +351,7 @@ juce::ValueTree BlandaAudioProcessor::snapshot()
 {
     const juce::ScopedLock lock(stateLock);
     auto state = vts.copyState();
+    for(int i=0;i<4;++i)origin(i).write(state,i);
     if (auto bits = routeBits.load()) state.setProperty("layerRoutes", bits, nullptr);
     else state.removeProperty("layerRoutes", nullptr);
     state.setProperty("lastDrive",identity.lastDrive,nullptr);
@@ -360,7 +365,7 @@ juce::ValueTree BlandaAudioProcessor::snapshot()
 bool BlandaAudioProcessor::hasOtherSlot() const
 {
     const juce::ScopedLock lock(stateLock);
-    return alternate.isValid();
+    return compared>=0;
 }
 int BlandaAudioProcessor::currentSlot() const
 {
@@ -372,29 +377,164 @@ int BlandaAudioProcessor::session() const
     const juce::ScopedLock lock(stateLock);
     return hostSession;
 }
+void BlandaAudioProcessor::park()
+{
+    auto& t=bank[activeSlot];
+    t.state=snapshot();
+    t.ref=identity;
+    t.past.swap(history);
+    t.next.swap(future);
+}
+void BlandaAudioProcessor::activate(int slot)
+{
+    auto& t=bank[slot];
+    activeSlot=slot;
+    if(slot!=pinned)compared=slot;
+    identity=t.ref;
+    history.swap(t.past);
+    future.swap(t.next);
+    recall(t.state.createCopy());
+    t.state={};
+    t.ref={};
+}
+int BlandaAudioProcessor::freeTake() const
+{
+    const juce::ScopedLock lock(stateLock);
+    for(int i=0;i<Takes::limit;i++)if(!occupied(i))return i;
+    return -1;
+}
+BlandaAudioProcessor::Takes BlandaAudioProcessor::takes()
+{
+    const juce::ScopedLock lock(stateLock);
+    Takes result;
+    result.active=activeSlot;result.pin=pinned;result.other=compared;
+    for(int i=0;i<Takes::limit;i++)if(occupied(i))
+        result.items[i]={i==activeSlot?snapshot():bank[i].state.createCopy(),bank[i].name};
+    return result;
+}
 void BlandaAudioProcessor::compare(int target, bool copy)
 {
     const juce::ScopedLock lock(stateLock);
-    if (target != 1-activeSlot) return;
-    auto current = snapshot();
-    if (copy || !alternate.isValid())
+    if(!Takes::validSlot(target)||target==activeSlot)return;
+    auto& t=bank[target];
+    if(copy || !occupied(target))
     {
-        alternate = current;
-        otherIdentity = identity;
-        alternateHistory.clear();
-        alternateFuture.clear();
-        if (copy) return;
+        t=Parked{};
+        t.state=snapshot();
+        t.ref.lastDrive=identity.lastDrive;
+        t.ref.edited=true;
+        t.name=bank[activeSlot].name.isEmpty()?juce::String():(bank[activeSlot].name.substring(0,35)+" copy");
+        if(compared<0)compared=target;
+        if(copy)return;
     }
-    else
+    park();
+    activate(target);
+}
+bool BlandaAudioProcessor::takeAction(const juce::String& op,int slot,juce::String name)
+{
+    const juce::ScopedLock lock(stateLock);
+    if(op=="duplicate")
     {
-        auto destination = alternate;
-        alternate = current;
-        recall(destination);
+        if(freeTake()<0)return false;
+        compare(freeTake());
+        return true;
     }
-    std::swap(identity, otherIdentity);
-    history.swap(alternateHistory);
-    future.swap(alternateFuture);
-    activeSlot = target;
+    if(!occupied(slot))return false;
+    if(op=="pin")
+    {
+        if(slot==pinned)return true;
+        compared=activeSlot==slot?pinned:activeSlot;
+        pinned=slot;
+    }
+    else if(op=="rename")
+    {
+        name=name.trim();
+        if(!Takes::validName(name))return false;
+        if(bank[slot].name!=name){bank[slot].name=name;bank[slot].renamed=true;}
+    }
+    else if(op=="remove")
+    {
+        if(compared<0)return false;
+        if(slot==activeSlot)compare(partner());
+        bank[slot]=Parked{};
+        if(pinned==slot)pinned=activeSlot;
+        if(compared==slot || pinned==compared)
+        {
+            compared=-1;
+            for(int i=0;i<Takes::limit;++i)if(occupied(i)&&i!=pinned){compared=i;break;}
+        }
+    }
+    else return false;
+    return true;
+}
+bool BlandaAudioProcessor::buildTake(std::array<int,4> sources)
+{
+    const juce::ScopedLock lock(stateLock);
+    const int dest=freeTake();
+    if(dest<0)return false;
+    for(int i:sources)if(!occupied(i))return false;
+    auto live=snapshot(), mix=live.createCopy();
+    auto& out=bank[dest];
+    out=Parked{};
+    out.name="Blend ";
+    const auto flags=[](juce::ValueTree t){
+        auto v=juce::JSON::parse(t["ui_state"].toString());
+        return v.isObject()?v:juce::var(new juce::DynamicObject());
+    };
+    auto opts=flags(mix);
+    int locks=int(opts.getProperty("dialLocks",0));
+    for(int i=0;i<4;i++)
+    {
+        const int from=sources[i];
+        const auto src=from==activeSlot?live:bank[from].state;
+        out.name+=Takes::letter(from);
+        auto o=blanda::Origin::read(src,i);
+        if(o.seed<0 && from!=activeSlot)
+        {
+            o.seed=int(src.getChildWithProperty("id","seed")["value"])+
+                   10000000*int(src.getChildWithProperty("id","seed_bank")["value"])+
+                   100000000*int(src.getChildWithProperty("id","seed_high")["value"]);
+            if(i<3)o.routes.bits=int(src.getProperty("layerRoutes",0));
+        }
+        o.write(mix,i);
+        const auto input=flags(src);
+        auto option=[&](juce::String key,bool fallback){
+            opts.getDynamicObject()->setProperty(key,input.getProperty(key,fallback));
+        };
+        auto copyParam=[&](const juce::String& key){
+            auto p=src.getChildWithProperty("id",key);
+            if(p.isValid())mix.getChildWithProperty("id",key).setProperty("value",p["value"],nullptr);
+        };
+        if(i<3)
+        {
+            for(auto p:src)if(p["id"].toString().startsWith(prefix(i)))copyParam(p["id"].toString());
+            option("holdL"+juce::String(i+1),false);
+            if(i)option("l"+juce::String(i+1)+"Lock",i==1);
+        }
+        else
+        {
+            for(auto key:fxNames)copyParam(key);
+            for(auto key:{"bpm_sync","master_width","fx_link"})copyParam(key);
+            for(auto key:{"fxModel","driveHold","lastDrive"})mix.setProperty(key,src[key],nullptr);
+            option("fxLink",true);option("widthLock",true);
+            constexpr int fxMask=((1<<18)-1) ^ ((1<<7)-1);
+            locks=(locks&~fxMask)|(int(input.getProperty("dialLocks",0))&fxMask);
+        }
+    }
+    opts.getDynamicObject()->setProperty("dialLocks",locks);
+    mix.setProperty("ui_state",juce::JSON::toString(opts,true),nullptr);
+    out.state=mix;out.ref.lastDrive=float(mix["lastDrive"]);out.ref.edited=true;
+    park();activate(dest);
+    return true;
+}
+void BlandaAudioProcessor::visitIdentities(const std::function<void(Identity&)>& fn)
+{
+    auto visit=[&](Identity& ref,auto& past,auto& next){
+        fn(ref);
+        for(auto* h:{&past,&next})for(auto& step:*h)fn(step.identity);
+    };
+    visit(identity,history,future);
+    for(auto& t:bank)visit(t.ref,t.past,t.next);
 }
 void BlandaAudioProcessor::remember(juce::String action)
 {
@@ -466,14 +606,12 @@ void BlandaAudioProcessor::remapPreset(const juce::String& id,const juce::String
     auto update=[&](Identity& item){
         if (item.id==id) {item.id=next;item.stamp=stamp;if(next.isEmpty())item.saved={};}
     };
-    update(identity);update(otherIdentity);
-    for(auto* h:{&history,&alternateHistory,&future,&alternateFuture})
-        for(auto& step:*h)update(step.identity);
+    visitIdentities(update);
 }
 juce::ValueTree BlandaAudioProcessor::otherSnapshot() const
 {
     const juce::ScopedLock lock(stateLock);
-    return alternate.createCopy();
+    return occupied(partner())?bank[partner()].state.createCopy():juce::ValueTree{};
 }
 namespace
 {
@@ -502,53 +640,75 @@ void migrateFields(juce::ValueTree state,float remembered=0)
     if(!state.hasProperty("ui_state"))state.setProperty("ui_state","",nullptr);
 }
 }
-void BlandaAudioProcessor::loadPair(juce::ValueTree a,juce::ValueTree b,int start,
-                                     juce::String id,juce::String stamp)
+void BlandaAudioProcessor::loadPair(juce::ValueTree a,juce::ValueTree b,int start,juce::String id,juce::String stamp)
+{
+    Takes t;
+    t.items[0].state=a;t.items[1].state=b;t.active=start;t.other=1;
+    loadTakes(t,id,stamp);
+}
+bool BlandaAudioProcessor::loadTakes(const Takes& set,juce::String id,juce::String stamp)
 {
     const juce::ScopedLock lock(stateLock);
-    if (!a.hasType("Parameters") || !b.hasType("Parameters") || (start!=0 && start!=1)) return;
-    a=a.createCopy();b=b.createCopy();
-    migrateFields(a);migrateFields(b);
-    // Do not briefly recall the other version on the audio thread.
-    if (!alternate.isValid()) {alternate=snapshot();otherIdentity=identity;}
-    if (start!=activeSlot)
+    if(!set.valid())return false;
+    park();
+    for(int i=0;i<Takes::limit;i++)
     {
-        history.swap(alternateHistory);future.swap(alternateFuture);
-        std::swap(identity,otherIdentity);
+        auto& t=bank[i];
+        if(!set.has(i)){t=Parked{};continue;}
+        if(t.state.isValid())
+        {
+            if(t.past.size()>=24)t.past.pop_front();
+            t.past.push_back({t.state,t.ref,"Load takes"});
+        }
+        t.next.clear();
+        t.state=set.items[i].state.createCopy();
+        migrateFields(t.state);
+        t.name=set.items[i].name;
+        t.renamed=false;
+        t.ref={id,stamp,t.state.createCopy(),float(t.state.getProperty("lastDrive",0)),i};
     }
-    const auto live=snapshot();
-    auto rememberIn=[](auto& past,auto& next,juce::ValueTree old,const Identity& ref){
-        if(past.size()>=24)past.pop_front();
-        past.push_back({old,ref,"Load pair"});next.clear();
-    };
-    rememberIn(history,future,start==activeSlot?live:alternate,identity);
-    rememberIn(alternateHistory,alternateFuture,start==activeSlot?alternate:live,otherIdentity);
-    activeSlot=start;
-    alternate=(start?a:b).createCopy();
-    recall((start?b:a).createCopy());
-    identity.lastDrive=float((start?b:a).getProperty("lastDrive",0));
-    identity={id,stamp,snapshot(),identity.lastDrive,start};
-    otherIdentity={id,stamp,alternate.createCopy(),float(alternate.getProperty("lastDrive",0)),1-start};
+    pinned=set.pin;compared=set.other;
+    activate(set.active);
+    return true;
 }
 void BlandaAudioProcessor::markPreset(juce::String id,juce::String stamp,int part,bool writing,
                                        juce::ValueTree saved,juce::ValueTree second)
 {
     const juce::ScopedLock lock(stateLock);
     if(!saved.isValid())saved=snapshot();
-    identity.id=id;
-    identity.part=second.isValid()?activeSlot:part;
-    if(second.isValid()){otherIdentity.id=id;otherIdentity.part=1-activeSlot;}
-    auto update=[&](Identity& item){
-        if(item.id!=id)return;
-        if(!second.isValid())item.part=part;
-        item.saved=second.isValid()&&item.part==1?second:saved;
-        item.stamp=stamp;item.edited=false;
-    };
-    update(identity);
-    if(!writing)return; // A load cannot acknowledge a changed file for another slot.
-    update(otherIdentity);
-    for(auto* h:{&history,&alternateHistory,&future,&alternateFuture})
-        for(auto& step:*h)update(step.identity);
+    identity={id,stamp,saved,identity.lastDrive,part};
+    bank[activeSlot].renamed=false;
+    if(writing)
+    {
+        Takes t;t.items[0].state=saved;t.items[1].state=second;
+        if(second.isValid())t.other=1;
+        savedTakes(t,id,stamp,second.isValid(),false);
+    }
+}
+void BlandaAudioProcessor::savedTakes(const Takes& set,const juce::String& id,const juce::String& stamp,bool all,bool update)
+{
+    const juce::ScopedLock lock(stateLock);
+    if(all)
+    {
+        for(int i=0;i<Takes::limit;++i)if(occupied(i))
+        {
+            auto& ref=i==activeSlot?identity:bank[i].ref;
+            ref.id=id;ref.part=i;
+            bank[i].renamed=false;
+        }
+    }
+    else
+    {
+        identity.id=id;
+        if(!update)identity.part=0;
+        bank[activeSlot].renamed=false;
+    }
+    visitIdentities([&](Identity& ref){
+        if(ref.id!=id)return;
+        if(!set.has(ref.part)){ref.id.clear();ref.saved={};ref.edited=true;return;}
+        ref.saved=set.items[ref.part].state;
+        ref.stamp=stamp;ref.edited=false;
+    });
 }
 void BlandaAudioProcessor::describe(juce::DynamicObject& obj)
 {
@@ -557,17 +717,37 @@ void BlandaAudioProcessor::describe(juce::DynamicObject& obj)
     obj.setProperty("redoLabel",future.empty()?juce::String():future.back().label);
     obj.setProperty("id",identity.id);
     obj.setProperty("stamp",identity.stamp);
-    const auto live=(identity.saved.isValid()||alternate.isValid())?snapshot():juce::ValueTree{};
+    const auto live=snapshot();
     obj.setProperty("part",identity.part);
-    obj.setProperty("otherPart",otherIdentity.part);
-    obj.setProperty("equal",alternate.isValid() && live.isEquivalentTo(alternate));
-    obj.setProperty("dirty",identity.edited || (identity.saved.isValid() && !live.isEquivalentTo(identity.saved)));
-    obj.setProperty("otherId",otherIdentity.id);
-    obj.setProperty("otherDirty",otherIdentity.edited || (!otherIdentity.saved.isValid() ? !alternateHistory.empty() : !alternate.isEquivalentTo(otherIdentity.saved)));
-    if(alternate.isValid()){
-        const auto seed=int(alternate.getChildWithProperty("id","seed")["value"])+blanda::bankSize*int(alternate.getChildWithProperty("id","seed_bank")["value"])+blanda::highBank*int(alternate.getChildWithProperty("id","seed_high")["value"]);
-        obj.setProperty("otherSeed",juce::String(seed));
+    obj.setProperty("pin",pinned);obj.setProperty("compared",compared);
+    juce::Array<juce::var> rows;
+    for(int i=0;i<Takes::limit;i++)if(occupied(i))
+    {
+        auto& t=bank[i];
+        const bool current=i==activeSlot;
+        const auto& ref=current?identity:t.ref;
+        const auto& value=current?live:t.state;
+        const bool dirty=t.renamed || ref.edited || (ref.saved.isValid() ? !value.isEquivalentTo(ref.saved)
+                                                      : !(current?history:t.past).empty());
+        const auto record=PresetManager::record(value);
+        const auto seed=record.seed;
+        juce::DynamicObject::Ptr row=new juce::DynamicObject();
+        row->setProperty("slot",i);row->setProperty("name",t.name);
+        row->setProperty("id",ref.id);row->setProperty("part",ref.part);
+        row->setProperty("dirty",dirty);row->setProperty("seed",juce::String(seed));
+        juce::Array<juce::var> layers;
+        for(int k=0;k<3;++k)
+        {
+            const auto o=blanda::Origin::read(value,k);
+            const auto routes=o.seed>=0?o.routes:blanda::LayerRoutes{int(value.getProperty("layerRoutes",0))};
+            layers.add(PresetManager::engine(o.seed>=0?o.seed:seed,k,record.number(prefix(k),-1),routes)
+                       +(record.value(prefix(k)+"enabled",k==2?0.f:1.f)>.5f?"":" off"));
+        }
+        row->setProperty("layers",layers);
+        rows.add(juce::var(row.get()));
+        if(current)obj.setProperty("dirty",dirty);
     }
+    obj.setProperty("takes",rows);
     obj.setProperty("lastDrive",identity.lastDrive);
     obj.setProperty("holdDrive",holdDrive);
     obj.setProperty("classicChaos",classicChaos.load());
@@ -586,6 +766,13 @@ void BlandaAudioProcessor::restoreSnapshot(juce::ValueTree state)
     uiOptions = state["ui_state"].toString();
     blanda::LayerRoutes routes{int(state.getProperty("layerRoutes", 0))};
     routeBits.store(routes.valid() ? routes.bits : 0);
+    const bool validOrigins=blanda::Origin::check(state);
+    for(int i=0;i<4;++i)
+    {
+        const auto o=validOrigins?blanda::Origin::read(state,i):blanda::Origin{};
+        originSeed[i].store(o.seed);
+        originRoute[i].store(o.routes.bits);
+    }
     vts.replaceState(state);
     ++generation;
     ++revision;
@@ -726,48 +913,76 @@ void BlandaAudioProcessor::getStateInformation(juce::MemoryBlock &destData)
         e.setAttribute("edited",ref.edited||(ref.saved.isValid()?!value.isEquivalentTo(ref.saved):hasEdits));
     };
     store(*sessionData,identity,state,!history.empty());
-    if(alternate.isValid()){
-        auto* other=sessionData->createNewChildElement("Other");
-        store(*other,otherIdentity,alternate,!alternateHistory.empty());
-        other->addChildElement(alternate.createXml().release());
+    sessionData->setAttribute("format",2);
+    sessionData->setAttribute("pin",pinned);
+    sessionData->setAttribute("compared",compared);
+    sessionData->setAttribute("name",bank[activeSlot].name);
+    sessionData->setAttribute("renamed",bank[activeSlot].renamed);
+    for(int i=0;i<Takes::limit;++i)if(i!=activeSlot && occupied(i))
+    {
+        const auto& t=bank[i];
+        auto* other=sessionData->createNewChildElement("Take");
+        other->setAttribute("slot",i);other->setAttribute("name",t.name);
+        other->setAttribute("renamed",t.renamed);
+        store(*other,t.ref,t.state,!t.past.empty());
+        other->addChildElement(t.state.createXml().release());
     }
     copyXmlToBinary(*xml, destData);
 }
 
 void BlandaAudioProcessor::setStateInformation(const void *data, int sizeInBytes)
 {
-    std::unique_ptr<juce::XmlElement> xmlState(getXmlFromBinary(data, sizeInBytes));
-    if (xmlState.get() != nullptr)
-        if (xmlState->hasTagName("Parameters"))
+    auto xml=getXmlFromBinary(data,sizeInBytes);
+    if(!xml || !xml->hasTagName("Parameters"))return;
+    const juce::ScopedLock lock(stateLock);
+    auto read=[](const juce::XmlElement& e,Parked& t){
+        t.name=e.getStringAttribute("name").substring(0,40);
+        t.renamed=e.getBoolAttribute("renamed");
+        auto& ref=t.ref;
+        ref.id=e.getStringAttribute("id");ref.stamp=e.getStringAttribute("stamp");
+        ref.part=juce::jlimit(0,25,e.getIntAttribute("part"));
+        ref.lastDrive=float(juce::jlimit(0.,1.,e.getDoubleAttribute("lastDrive")));
+        ref.edited=e.getBoolAttribute("edited");
+    };
+    std::array<Parked,Takes::limit> incoming;
+    int start=0,pin=0,other=-1;
+    if(auto* info=xml->getChildByName("BlandaSession"))
+    {
+        const bool modern=info->getIntAttribute("format")==2;
+        if(modern || info->getChildByName("Other"))
+            start=info->getIntAttribute("active");
+        if(!Takes::validSlot(start)||(!modern && start>1))return;
+        read(*info,incoming[start]);
+        for(auto* e:info->getChildIterator())
         {
-            const juce::ScopedLock lock(stateLock);
-            history.clear();
-            alternateHistory.clear();
-            future.clear();alternateFuture.clear();identity={};otherIdentity={};
-            alternate = {};
-            activeSlot = 0;
-            ++hostSession;
-            auto read=[](const juce::XmlElement& e,Identity& ref){
-                ref.id=e.getStringAttribute("id");ref.stamp=e.getStringAttribute("stamp");
-                ref.part=e.getIntAttribute("part")==1?1:0;
-                ref.lastDrive=float(juce::jlimit(0.,1.,e.getDoubleAttribute("lastDrive")));
-                ref.edited=e.getBoolAttribute("edited");
-            };
-            if(auto* info=xmlState->getChildByName("BlandaSession")){
-                read(*info,identity);
-                if(auto* other=info->getChildByName("Other"))
-                    if(auto* params=other->getChildByName("Parameters")){
-                        alternate=juce::ValueTree::fromXml(*params);
-                        activeSlot=info->getIntAttribute("active")==1?1:0;
-                        read(*other,otherIdentity);
-                        migrateFields(alternate,otherIdentity.lastDrive);
-                        if(otherIdentity.id.isNotEmpty())otherIdentity.saved=alternate.createCopy();
-                    }
-                xmlState->removeChildElement(info,true);
-            }
-            restoreSnapshot(juce::ValueTree::fromXml(*xmlState));
-            if(identity.id.isNotEmpty())identity.saved=snapshot();
+            if(!e->hasTagName(modern?"Take":"Other"))continue;
+            int k=modern?e->getIntAttribute("slot",-1):1-start;
+            auto* p=e->getChildByName("Parameters");
+            if(!p||!Takes::validSlot(k)||k==start||incoming[k].state.isValid())return;
+            auto& t=incoming[k];
+            read(*e,t);
+            t.state=juce::ValueTree::fromXml(*p);
+            if(!blanda::Origin::check(t.state)||t.state.getChildWithName("BlandaSession").isValid())return;
+            migrateFields(t.state,t.ref.lastDrive);
+            if(t.ref.id.isNotEmpty())t.ref.saved=t.state.createCopy();
         }
+        pin=modern?info->getIntAttribute("pin"):0;
+        other=modern?info->getIntAttribute("compared",-1):(info->getChildByName("Other")?1:-1);
+        xml->removeChildElement(info,true);
+    }
+    auto live=juce::ValueTree::fromXml(*xml);
+    if(!blanda::Origin::check(live)||live.getChildWithName("BlandaSession").isValid())return;
+    Takes check;
+    check.active=start;check.pin=pin;check.other=other;
+    for(int i=0;i<Takes::limit;i++)check.items[i].state=i==start?live:incoming[i].state;
+    if(!check.valid())return;
+    history.clear();future.clear();
+    bank=std::move(incoming);
+    activeSlot=start;pinned=pin;compared=other;
+    identity=bank[start].ref;bank[start].ref={};
+    ++hostSession;
+    restoreSnapshot(live);
+    if(identity.id.isNotEmpty())identity.saved=snapshot();
 }
 
 juce::AudioProcessorValueTreeState::ParameterLayout BlandaAudioProcessor::createParameterLayout()

@@ -10,7 +10,7 @@ Free and open source under [GNU AGPL version 3](LICENSE). See [building from sou
 
 Version **2.0** · Preset format 1 · Recipe 13
 
-BLANDA 2.0 is a free VST® 3 synthesizer for Windows x64. Pick a family and press **∞ BLANDA** to hear three layers drawn from five synth engines. Keep a bass you like, roll a new texture over it and switch between A and B while you play. Share a seed for the starting sound or a preset for the finished patch. You can also build a standalone application from source.
+BLANDA 2.0 is a free VST® 3 synthesizer for Windows x64. Pick a family and press **∞ BLANDA** to hear three layers drawn from five synth engines. Keep a bass you like, roll a new texture over it and combine layers and effects from up to four takes while you play. Share a seed for the starting sound or a preset for the finished patch. You can also build a standalone application from source.
 
 ![BLANDA in Studio Console view](docs/blanda.png)
 
@@ -70,7 +70,7 @@ Open **? → Guide** in BLANDA to search these chapters and jump to a control.
 
 **Your first preset** — BLANDA starts with an empty library. There are no factory presets. Open the preset name and choose Save your first sound, or use Save. Give it a name and a few tags.
 
-**Keep a favourite** — Choose B+ to copy A and switch to B. Turn a knob or roll a layer. Switch between A and B to compare. Save Both versions if you like the pair.
+**Keep a favourite** — Press B+ to copy A and switch to B. Turn a knob or roll a layer. Compare with A. Open Takes to create more variations. Save all takes in one preset.
 
 **Help while playing** — Open ? and point to a control or focus it with Tab. Choose Expert for values and technical detail, Basics for a short explanation. The controls stay live. Clicking still changes the sound. Split keeps the graph visible. Esc closes help.
 
@@ -82,7 +82,7 @@ Open **? → Guide** in BLANDA to search these chapters and jump to a control.
 
 **What changes now?** — A layer’s ON switch acts immediately. The Family menu, Next ∞ switches and Link buttons prepare a future full roll. The lit labels at the bottom show which layers will start and which sections will follow.
 
-**What stays?** — A base seed recalls the recipe. A preset stores your edited sound. A saved host project also remembers both comparison slots and which one was active. MIDI notes and wheel movements belong to the performance.
+**What stays?** — A base seed recalls the starting recipe. A preset can store a single sound or a set of named takes. Your host project keeps the whole working set, including unsaved edits. Record notes and MIDI movements in the host.
 
 **Read the panel** — Each layer shows its engine code. A dot on its arrow marks a local variation. Gold padlocks protect values during rolls. Edited means you have unsaved changes.
 
@@ -216,9 +216,9 @@ Open **? → Guide** in BLANDA to search these chapters and jump to a control.
 
 **Keep my FX** — Check this before loading a number to retain all eleven effect controls, effect and Chaos models, Chaos, Width, Sync and SAT memory for this load. Two people may then hear different sounds from one number.
 
-**Export current sound** — Open Save. Name the sound and add optional tags. Choose Both versions for an A/B pair. Export current sound includes unsaved edits. Pick a new .blanda filename. Export leaves the library and Edited status unchanged.
+**Export selection** — Use Save, choose Current take or All takes and click Export selection. Both include unsaved edits. Choose a new .blanda filename. Export leaves the library and Edited status unchanged. New files use format 2 and need a version of BLANDA that supports Takes.
 
-**Export preset** — In the library, export the selected saved file, including both versions of a pair. This ignores later edits. Check the name in the confirmation.
+**Export preset** — Export preset in the library shares the entire saved file. Unsaved changes stay in your session. Older single sounds and pairs can still be imported.
 
 **Import preset** — Select one or more .blanda or older XML files. Review each name, family, seed, version and tags. Choose the destination and optional favourite. A name already in use gets a suggested suffix. Add copies preserves existing files and your playing sound. Review skipped files.
 
@@ -228,7 +228,7 @@ Open **? → Guide** in BLANDA to search these chapters and jump to a control.
 
 ### Preset library
 
-**Inspect and load** — Open the preset name. Select a row to inspect silently. Curves illustrate the layers and bars show saved settings. A crossed-out engine is off. Double-click or press Enter to load into the active slot. Try in B leaves A intact.
+**Inspect and load** — Select a preset to inspect it silently. Choose a saved take in the Inspect menu. Double-click the row or press Enter to load one sound into the active position. The two load buttons target the reference and comparison positions. Load all replaces your whole working set after confirmation.
 
 **Search and tags** — Search by name, tag, folder or seed. Combine a family with engine filters. Match all requires every selected engine. Match any needs one. Only enabled layers count, including those at zero volume. All selected tags must match.
 
@@ -238,7 +238,7 @@ Open **? → Guide** in BLANDA to search these chapters and jump to a control.
 
 **Find similar** — Ranks other sounds by family, enabled engines, layer count and effect values. Listen to the matches to decide which ones work.
 
-**Save and Update** — Edited means you have unsaved changes. Save creates a new file. Update targets the loaded preset even when another row is selected. Updating a pair with a single sound removes its other saved version. Check the name and versions. If the file changed on disk, save as new or reload it before updating.
+**Save and Update** — Save creates a new file. Update targets the loaded preset, even when another row is selected. If you load saved C into working F, Update writes F to saved C and preserves the other saved sounds. Replace entire preset replaces all saved takes with the working set. Save as new if the file changed on disk.
 
 **Folders and tags** — Use New folder to organise sounds. Drag a row onto a folder or choose Rename / move to edit its location and comma-separated tags. Deleting a folder moves its presets to Unfiled if possible. Sound Undo cannot reverse file operations or changes to favourites.
 
@@ -246,19 +246,25 @@ Open **? → Guide** in BLANDA to search these chapters and jump to a control.
 
 **Try this** — Star a preset, filter by Favourites and choose Save search. Use Clear and recall your search from the sidebar.
 
-### A/B & history
+### Takes A–Z & history
 
-**A and B** — First use of B+ copies A. Switch freely to hear either slot. Only the active one plays. Identical sound settings preserve held notes. Different patches restart held notes and clear effect tails.
+**Compare two takes** — The header shows your reference and comparison. Start with B+ to copy A and play B. Click either letter to switch. Only one sound plays at a time. Identical sound settings preserve held notes. A different patch restarts them and clears effect tails.
 
-**Copy arrow** — The arrow copies the active sound over the other slot and clears the destination history. It is disabled when the sounds are identical.
+**Pin reference** — Open Takes and select a letter to play it. Pin reference fixes it on the left. Choose another take to put it on the right. Done returns to the instrument. A dot marks edits.
 
-**Undo and Redo** — Each slot keeps up to 24 edits. A drag makes one step. A new edit clears redo on that side. Host automation does not create edit steps. Undo cannot recover overwritten files.
+**Duplicate and New random take** — Duplicate copies the active sound to the first free letter. New random take makes a copy and runs the generator with your current family, links and locks. Unlock at least one layer. At 26 takes, save the set before removing a take to free a letter.
 
-**Save a pair** — Choose Both versions in Save when A and B differ. In the library, Inspect A or Inspect B chooses the version to examine. Load both versions replaces both slots after confirmation and starts on the inspected side. Undo separately in each slot to recover its previous sound.
+**Rename and Delete** — Enter a name and click Rename or press Enter. Delete removes a working take and its undo history after confirmation. Other letters stay in place. To save these changes together, choose All takes in a new preset or explicitly replace the whole saved preset.
 
-**Project recall** — The host project remembers both versions and the active slot. Undo histories start fresh on reopening. An older project opens on A. Save a preset to reuse the sound in other projects.
+**Build from Takes** — Select a starting take for the macros, Chaos, gain, voice count and overall character. Choose a donor for each matching layer and for FX. Create adds a new take without changing the sources. A layer brings its engine, seed, local variation, tuning, controls and on/off state. Choose at least one active layer. Shared settings can change how a layer sounds.
 
-**Try this** — Choose B+, roll Effects, then switch to A. Return to B and press Undo to hear the previous settings.
+**What follows FX?** — The FX donor supplies the effects, Width, Sync, FX Link, SAT memory and effect locks. Live tails are not copied. Save the finished take. A base seed alone cannot rebuild a combination.
+
+**Undo and Redo** — Each take keeps up to 24 edits. A drag counts as one step. Editing clears redo for that take. Sound Undo cannot recover deleted takes or overwritten files.
+
+**Save and recall** — Save all takes to keep names, letters, the comparison pair and the active sound together. Load all restores the set. Save current take to create a separate sound. A host project also remembers unsaved edits. Undo histories start fresh on reopening. Older single sounds and A/B projects open with their original slots.
+
+**Try this** — Pin A. Create B, C and D with New random take. Choose L1 from A, L2 from B, L3 from C and FX from D. Create E and switch between A and E.
 
 ### Sound display & MIDI
 
@@ -314,7 +320,7 @@ Open **? → Guide** in BLANDA to search these chapters and jump to a control.
 
 BLANDA 2.0 brings nine-digit seeds, new voicings across eleven families, pre-screened quick choices, Keep my FX, SAT memory and .blanda exchange for single sounds and pairs.
 
-It also introduces four layouts, contextual help, a searchable preset library, A/B comparison, per-slot undo and redo, Soundscape, new generator and effects processing, and expanded control over the three layers.
+It also introduces four layouts, contextual help, a searchable preset library, up to 26 takes in one preset, Build from Takes, per-take undo and redo, Soundscape, new generator and effects processing, and expanded control over the three layers.
 
 ## Credits
 

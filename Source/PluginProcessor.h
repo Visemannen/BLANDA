@@ -70,7 +70,20 @@ class BlandaAudioProcessor : public juce::AudioProcessor
     blanda::LayerRoutes layerRoutes() const { return {routeBits.load()}; }
     void restore(const juce::ValueTree &);
     void undo();
-    // The inactive patch is data only. Project recall restores both slots without history.
+    using Takes = blanda::Takes;
+    Takes takes();
+    bool loadTakes(const Takes&,juce::String id,juce::String stamp);
+    bool takeAction(const juce::String& op,int slot,juce::String name={});
+    bool buildTake(std::array<int,4> sources);
+    int freeTake() const;
+    int updatePart(const juce::String& id,const juce::String& stamp) const
+    {
+        const juce::ScopedLock lock(stateLock);
+        return identity.id==id && identity.stamp==stamp ? identity.part : -1;
+    }
+    void savedTakes(const Takes&,const juce::String& id,const juce::String& stamp,bool all,bool update);
+    blanda::Origin origin(int i) const {return {originSeed[i].load(),{originRoute[i].load()}};}
+    // Only the selected patch drives the parameter tree.
     void compare(int target, bool copy = false);
     bool hasOtherSlot() const;
     int currentSlot() const;
@@ -127,9 +140,24 @@ class BlandaAudioProcessor : public juce::AudioProcessor
     std::array<std::atomic<float> *, 11> fx{};
     juce::SmoothedValue<float> gainSmooth, widthSmooth;
     // After every audio field so their offsets stay identical to the installed build.
-    juce::ValueTree alternate;
-    std::deque<Step> alternateHistory, future, alternateFuture;
-    Identity identity, otherIdentity;
+    struct Parked
+    {
+        juce::ValueTree state;
+        Identity ref;
+        std::deque<Step> past, next;
+        juce::String name;
+        bool renamed=false;
+    };
+    std::array<Parked,Takes::limit> bank;
+    std::deque<Step> future;
+    Identity identity;
+    int pinned=0, compared=-1;
+    std::atomic<int> originSeed[4]{{-1},{-1},{-1},{-1}}, originRoute[4]{};
+    bool occupied(int i) const { return Takes::validSlot(i) && (i==activeSlot || bank[i].state.isValid()); }
+    int partner() const { return activeSlot==pinned ? compared : pinned; }
+    void park();
+    void activate(int slot);
+    void visitIdentities(const std::function<void(Identity&)>&);
     bool holdDrive=false;
     void travel(std::deque<Step>& from, std::deque<Step>& to);
     void recall(juce::ValueTree state);

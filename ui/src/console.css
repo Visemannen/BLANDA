@@ -27,7 +27,7 @@ small,.bar strong,.forecast,.maker,.label,.tag,.well small,.title{font:650 12px/
 .tools,.compare{gap:2px;padding:3px}
 .tools button,.compare button,#undo{width:32px;height:33px}
 .tools svg{width:17px}.compare button{font:600 15px Consolas;width:29px}
-#copyAB{font-size:19px;color:#ddc8ac;width:21px}
+
 .generator select{width:122px;font-size:15px}.seed{width:137px;padding-right:6px}
 .seed input{color:var(--led);font:17px/1 Consolas,monospace;width:90px;letter-spacing:.04em}
 .seed div{display:flex;flex-direction:column;margin-left:auto}.seed button{height:21px;width:25px}.seed svg{width:14px}
@@ -546,3 +546,30 @@ body:has(#seedPanel:not([hidden])) #tip{display:none}
 #modal .guideLinks button{min-height:30px;font-size:14px;padding:0 10px}
 .exercise{margin-top:22px;border-left:3px solid var(--amber);background:var(--line);padding:10px 16px 3px}
 #guidePanel mark{background:#ffcf80;color:#302015;border-radius:2px}
+
+/* The header keeps the reference and the last comparison one click away. */
+#deck .compare{flex:none}
+#deck .compare button{width:26px}
+#deck #takes{width:50px;color:#ffda9d;font:600 13px 'Segoe UI',sans-serif}
+#deck.studio header .presets{width:218px}
+#modal.takeDialog{width:830px}
+.takeSummary,.takeTools{display:flex;align-items:center;gap:10px;margin-top:14px}
+.takeSummary strong,.takeGrid span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.takeSummary span{margin-left:auto;white-space:pre;color:var(--amber);font:600 15px Consolas}
+.takeGrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:12px 0}
+#modal .takeGrid button{flex-direction:column;align-items:flex-start;height:51px;gap:3px;padding:4px 10px}
+.takeGrid b{font:700 14px Consolas;color:#ffda9d}
+.takeGrid span{max-width:100%;font-size:14px}
+#deck #modal.takeDialog .takeGrid button[aria-pressed=true]{background:linear-gradient(#ffdaa1,#e8b26f);color:#322215;box-shadow:inset 0 1px #fff9}
+.takeGrid [aria-pressed=true] b{color:inherit}
+#takeName{flex:1}
+#takeLimit,#buildHint,#takeStatus{font-size:15px;color:var(--soft)}
+#takeLimit,#buildTake,#takeDone{margin-left:auto}
+.takeBuild{padding:14px 0;margin-top:15px;border-block:1px solid var(--line)}
+#modal .takeBuild h3{margin:0;color:var(--amber);font:600 20px Georgia}
+.takeSources{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#modal .takeSources label{margin:11px 0 0;gap:6px;grid-template-columns:minmax(0,1fr);font-weight:600}
+#modal .takeSources select{width:100%;text-overflow:ellipsis}
+#modal .versions select{width:100%;min-height:32px}
+.takeGrid:has(:nth-child(25)){grid-template-columns:repeat(7,minmax(0,1fr))}
+#deck.scenic header .presets{width:260px}

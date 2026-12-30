@@ -262,6 +262,9 @@ function dialLocks(opts={},drive=false){
 }
 const initial={seed:'',family:'',eng:['','',''],on:[true,true,false],next:[true,true,false],held:[false,false,false],links:[true,true],locks:dialLocks(),sync:false,filter:'All Types',id:null,dirty:false,v:Array(36).fill(0)}
 const slots=[clone(initial),null],knobs=[],strips=[],groups=[],sources=[],forecast=[],canvas=$('.scope-canvas'),plot=new Plot()
+const letters='ABCDEFGHIJKLMNOPQRSTUVWXYZ',letter=i=>letters[i]
+let pin=0,compared=-1,takes=[{slot:0,name:'',seed:'1377',layers:['L1','L2','L3']}]
+const quickPair=()=>[pin,compared<0?(pin===0?1:0):compared]
 let hasOther=false,side=0,s=slots[0],source=0,mode=0,paused=false,skin=0,scale=1,tips=true,toastTimer,drawer=0
 const getPref=(k,f)=>{try{return JSON.parse(localStorage.getItem('blanda11-'+k))??f}catch{return f}}
 function store(k,v){try{localStorage.setItem('blanda11-'+k,JSON.stringify(v))}catch{}}
@@ -459,8 +462,12 @@ function render(){
  modesUI.forEach((b,i)=>set(b,i===mode));$('#tap').textContent=source?'PRE FX':'POST FX';$('#freeze').textContent=paused?'▶':'Ⅱ';set($('#freeze'),paused)
  if(document.activeElement!==$('#seed'))$('#seed').value=s.seed;$('#family').value=s.filter;$('#undo').disabled=!s.undo
  $('#sync').textContent='SYNC '+(s.sync?'ON':'OFF');set($('#sync'),s.sync)
- ;[$('#A'),$('#B')].forEach((b,i)=>{b.classList.toggle('active',side===i);set(b,side===i)})
- $('#B').textContent=hasOther?'B':'B+';$('#copyAB').disabled=!!s.equal;$('#copyAB').textContent=side?'←':'→';presetLabel();driveStatus();historyStatus();status();syncScope();paint();if(!book.hidden)showLesson()
+ ;[$('#A'),$('#B')].forEach((b,j)=>{
+  const k=quickPair()[j]
+  b.textContent=letter(k)+(slots[k]?'':'+')
+  b.classList.toggle('active',side===k);set(b,side===k)
+ })
+ presetLabel();driveStatus();historyStatus();status();syncScope();paint();if(!book.hidden)showLesson()
 }
 let clearMarks,running=[]
 function stopSignals(){clearTimeout(clearMarks);all(".updated").forEach(e=>e.classList.remove("updated"));running.forEach(a=>a.cancel());running=[];all('.pulse,.blink').forEach(x=>x.remove())}
@@ -487,7 +494,7 @@ function signal(prev,kind,j){
 
 const shade=$('#shade'),modal=$('#modal'),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 
-// One bridge per editor. All patch operations are sequenced, including rapid A/B clicks.
+// One bridge per editor. All patch operations are sequenced, including rapid take switches.
 const backend=window.__JUCE__.backend, pending=new Map()
 const resizeWheels=attachWheels($('.midiPair'),backend)
 let serial=0, queue=Promise.resolve(), busy=0, session=-1, scopeKey=''
@@ -543,10 +550,18 @@ function receive(m,action=false){
  if(!m)return
  if(session!==m.session){
   if(session!=null && !$('#seedPanel').hidden)cancelSeed()
-  session=m.session;slots[0]=slots[1]=null
+  session=m.session;slots.length=0
   if(!shade.hidden)hide()
  }
- hasOther=m.hasOther;side=m.slot;s=slots[side]??=clone(initial)
+ hasOther=m.hasOther;side=m.slot;pin=m.pin??0;compared=m.compared??-1
+ takes=m.takes||[{slot:side,name:'',seed:m.seed,layers:m.eng}]
+ for(let k=0;k<26;k++)if(!takes.some(t=>t.slot===k))slots[k]=null
+ for(const t of takes){
+  const item=slots[t.slot]??=clone(initial)
+  item.name=t.name
+  if(t.slot!==side)Object.assign(item,t)
+ }
+ s=slots[side]
  let opts={}
  try{opts=JSON.parse(m.opts)||{}}catch{}
  const on=m.v.slice(36,39).map(Boolean)
@@ -562,9 +577,7 @@ function receive(m,action=false){
  else if(!action&&s.seed&&(edited||full))s.dirty=true
  if(action&&!m.id)s.dirty=!!(m.dirty||m.undo)
  Object.assign(s,{id:m.id||null,part:m.part||0,equal:m.equal,stamp:m.stamp,lastDrive:m.lastDrive,variations:m.variations,classicChaos:m.classicChaos,sampleRate:m.sampleRate,undoLabel:m.undoLabel,redoLabel:m.redoLabel})
- if(!hasOther)slots[1-side]=null
- if(hasOther){const other=slots[1-side]??=clone(initial);Object.assign(other,{id:m.otherId||null,part:m.otherPart||0,seed:m.otherSeed,dirty:m.otherDirty})}
- $('#copyAB').disabled=!!s.equal
+ if(m.takes)s.dirty=m.dirty
  historyStatus()
  Object.assign(s,{seed:m.seed,family:m.family,eng:m.eng,on,sync:!!m.v[39],undo:m.undo,opts:m.opts,filter,
     held:[opts.holdL1,opts.holdL2,opts.holdL3].map(x=>x===true),
@@ -589,7 +602,7 @@ function choose(i){
   slots[i]??=clone(hasOther?initial:s)
   receive(m,true)
   illuminate($('.audition button[aria-pressed=true]')||$('.compare .active'))
-  message(first?'B starts as a copy of A':(side?'B':'A')+' · '+s.family+' · '+s.seed)
+  message(first?letter(side)+' starts as a copy of '+letter(pin):letter(side)+' · '+s.family+' · '+s.seed)
  })
 }
 function change(kind,j=0,seed='next'){
@@ -628,12 +641,12 @@ async function scan(){
   labels.forEach(t=>tags.add(t))
   if(p.fav)db.favourites++
   db.counts.set(p.cat,(db.counts.get(p.cat)||0)+1)
-  const versions=[p,p.second].filter(Boolean).map(t=>{
+  const versions=(p.takes?.length?p.takes:[p,p.second].filter(Boolean)).map((t,index)=>{
    const enabled=active(t),types=enabled.map(typeOf)
-   const text=[p.name,p.cat||'Unfiled',...labels,t.seed,t.family,...t.eng.map((x,j)=>t.on[j]?'L'+(j+1)+' '+x+' '+fullNames[x]:'')].join(' ').toLowerCase()
-   return {...t,enabled,types,text}
+   const text=[p.name,t.takeName||'',p.cat||'Unfiled',...labels,t.seed,t.family,...t.eng.map((x,j)=>t.on[j]?'L'+(j+1)+' '+x+' '+fullNames[x]:'')].join(' ').toLowerCase()
+   return {...t,slot:t.slot??index,enabled,types,text}
   })
-  const item={...p,id,labels,versions};db.index.set(id,item);return item
+  const item={...p,id,labels,versions,modern:!!p.modern,start:p.start??0};db.index.set(id,item);return item
  })
  db.tags=[...tags].sort()
  const recent=getPref('recent',[])
@@ -712,7 +725,7 @@ function criteria(){
 function presetLabel(){
  const p=byId(s.id),b=$('#library'),name=p?.name||s.id?.split('/').pop()||s.family
  const filtered=criteria().length>0,list=filtered?search():db.bank
- const sameOnly=list.length===1&&list[0].id===s.id&&(!filtered||list[0].hits.includes(s.part||0))
+ const sameOnly=list.length===1&&list[0].id===s.id&&(!filtered||list[0].hits.some(i=>list[0].versions[i].slot===s.part))
  const count=filtered?(sameOnly?'Only match':list.length+' match'+(list.length===1?'':'es')):s.id?'Preset':'Seed'
  b.querySelector('span').textContent=name
  b.querySelector('small').textContent=count
@@ -724,7 +737,7 @@ function presetLabel(){
   hint(control,sameOnly?'Only match already loaded. Clear filters to browse.':!list.length?'No matching presets.':({prev:'Previous match',next:'Next match',shuffle:'Pick a different match at random'})[id])
  }
  $('#unfilter').hidden=!filtered
- hint($('#overwrite'),external()?'Changed on disk. Save as a new preset.':'Update '+(p?.name||'the loaded preset')+' from '+(side?'B':'A')+'.')
+ hint($('#overwrite'),external()?'Changed on disk. Save as a new preset.':'Update '+(p?.name||'the loaded preset')+' from '+letter(side)+'.')
 }
 function active(t){return t.eng.filter((_,j)=>t.on[j])}
 function compareMetadata(a,b){
@@ -752,7 +765,7 @@ function search(){
    const ranking=f.similar?compareMetadata(t,f.similar.patch):{score:0}
    if(!ranking)continue
    hits.push(i)
-   if(!best||ranking.score>best.score)best={...ranking,state:t,version:i}
+   if(!best||ranking.score>best.score||(!f.similar&&t.slot===p.start))best={...ranking,state:t,version:i}
   }
   if(best)list.push({...p,...best,hits})
  }
@@ -801,43 +814,128 @@ function loadPreset(p,dest=side,keep=false,choice=part){
 }
 async function applyPreset(p,dest=side,keep=false,choice=p?.version||0){
  if(!p)return message('No matches · open the library')
- const m=await send('load',p.name,p.cat,dest,choice,p.stamp)
+ const m=await send('load',p.name,p.cat,dest,choice===-1?-1:p.versions[choice].slot,p.stamp)
  if(!m){await scan();failure();return}
- selected=p.id;part=choice===2?dest:choice;inspectId=p.id
+ selected=p.id;part=choice===-1?p.versions.findIndex(v=>v.slot===m.slot):choice;inspectId=p.id
  db.recent=[p.id,...db.recent.filter(x=>x!==p.id)].slice(0,20);persist()
  receive(m,true)
  if(keep&&$('.list')){detail();illuminate($('.audition button[aria-pressed=true]'))}
  else{hide();illuminate($('.compare .active'))}
- message((side?'B':'A')+' · '+p.name)
+ message(letter(side)+' · '+p.name)
 }
 function navigate(dir){return order(async()=>{
- let list=search(),idx=list.findIndex(p=>p.id===s.id&&p.hits.includes(s.part||0))
+ let list=search(),idx=list.findIndex(p=>p.id===s.id&&p.hits.some(i=>p.versions[i].slot===s.part))
  if(!list.length){message('No matches · clear filters');return}
  if(list.length===1&&idx===0)return
  if(!dir){if(idx>=0)list=list.filter((_,i)=>i!==idx);return applyPreset(list[Math.floor(Math.random()*list.length)])}
  return applyPreset(list[idx<0?(dir===1?0:list.length-1):(idx+dir+list.length)%list.length])
 })}
 $('#prev').onclick=()=>navigate(-1);$('#next').onclick=()=>navigate(1);$('#shuffle').onclick=()=>navigate(0)
-$('#library').onclick=()=>order(async()=>{await scan();selected=s.id;inspectId=s.id;part=s.part||0;openBank()})
+$('#library').onclick=()=>order(async()=>{await scan();selected=s.id;inspectId=s.id;part=byId(s.id)?.versions.findIndex(t=>t.slot===s.part)??0;openBank()})
 $('#write').onclick=()=>edit('save')
 $('#overwrite').onclick=()=>overwrite()
-const slotName=k=>'AB'[k]+' · '+(byId(slots[k]?.id)?.name||slots[k]?.seed||'Empty')+(slots[k]?.dirty?' · Edited':'')
-function loadBoth(p){
- const first=part
- const body='<p>'+esc((p.cat||'Unfiled')+' / '+p.name)+'</p><div class="route">'+p.versions.map((v,k)=>
-  '<div class="'+(k===first?'first':'')+'"><b>'+'AB'[k]+'</b><div><small>'+esc(slots[k]?'Replaces '+slotName(k).slice(4):'Currently empty')+'</small><strong>'+esc(v.family+' · '+active(v).join(' + '))+'</strong></div>'+(k===first?'<em>Starts here</em>':'')+'</div>').join('')+'</div>'+
-  '<p>Version '+'AB'[first]+' will be active first. Switch between A and B at the top. Only one version plays at a time.</p><p>Use Undo in each slot to restore its previous sound. Saved files stay unchanged.</p>'
- dialog('Load both versions?',body+'<div class="actions"><button id="cancel">Cancel</button><button class="primary" id="confirm">Load both · Start on '+'AB'[first]+'</button></div>','small',openBank)
- $('#cancel').onclick=close
- $('#confirm').onclick=()=>{ $('#confirm').disabled=true;loadPreset(p,first,false,2) }
+const slotName=k=>letter(k)+' · '+(slots[k]?.name||byId(slots[k]?.id)?.name||slots[k]?.seed||'Empty')+(slots[k]?.dirty?' · Edited':'')
+function loadCollection(p){
+ const count=p.versions.length
+ const start=p.modern?p.start:part
+ const unsaved=takes.filter(t=>t.dirty).map(t=>letter(t.slot))
+ ask('Load '+count+' takes from “'+p.name+'” and start on '+letter(start)+'? This replaces the whole working set, including any takes missing from this file.'+
+   (unsaved.length?' Unsaved takes: '+unsaved.join(', ')+'.':'')+' Save your work first. This cannot be undone as a set.',
+   ()=>loadPreset(p,start,false,-1),openBank,'Load all takes')
+}
+function openTakes(){
+ const free=Array.from(letters).findIndex((_,i)=>!slots[i])
+ const next=free<0?'':letter(free)
+ const current=takes.find(t=>t.slot===side)
+ const baseName=byId(s.id)?.name||s.family
+ dialog('Takes',`
+  <div class="takeSummary"><strong></strong><span></span></div>
+  <div class="takeGrid" role="group" aria-label="Select a take"></div>
+  <div class="takeTools"><input id="takeName" aria-label="Take name" maxlength="40" placeholder="Name this take">
+   <button id="renameTake">Rename</button><button id="pinTake">Pin reference</button>
+   <button id="removeTake">Delete…</button></div>
+  <div class="takeTools"><button id="duplicateTake">+ Duplicate</button><button id="randomTake">∞ New random take</button>
+   <span id="takeLimit"></span></div>
+  <div class="takeBuild">
+   <h3>Build from Takes</h3>
+   <div class="takeSources"></div>
+   <div class="takeTools"><span id="buildHint"></span><button class="primary" id="buildTake"></button></div>
+  </div>
+  <div class="takeTools takeFoot"><button id="takeSave">Save as…</button><button id="takeUpdate"></button>
+  <span id="takeStatus" role="status"></span><button id="takeDone">Done</button></div>`,'takeDialog')
+ const $grid=$('.takeGrid')
+ $('.takeSummary strong').textContent=baseName+'  /  '+letter(side)+' · '+(current.name||s.seed)
+ $('.takeSummary span').textContent=takes.length+' / 26   ·   REF '+letter(pin)
+ function run(...args){
+  if(modal.dataset.taking==='1')return
+  modal.dataset.taking='1'
+  const token=session
+  order(async()=>{
+   try{
+    if(session!==token||!$('.takeGrid'))return
+    const m=await send(...args)
+    if(!m){if($('#takeStatus'))$('#takeStatus').textContent='Take unavailable';return}
+    if(session!==token)return
+    receive(m,true)
+    if($('.takeGrid'))openTakes()
+   }finally{delete modal.dataset.taking}
+  })
+ }
+ for(const t of takes){
+  const k=t.slot
+  const b=btn($grid,'','',()=>{if(k!==side)run('compare',k,false)},slotName(k))
+  el(b,'',letter(k)+(k===pin?' · REF':'')+(t.dirty?' •':''),'b')
+  el(b,'',esc(t.name||t.seed),'span')
+  b.dataset.take=k;set(b,k===side)
+  b.setAttribute('aria-label',slotName(k)+(k===pin?', reference':''))
+ }
+ const input=$('#takeName')
+ input.value=current.name
+ $('#renameTake').onclick=()=>run('take','rename',side,input.value.trim())
+ input.onkeydown=e=>{if(e.key==='Enter')$('#renameTake').click()}
+ $('#pinTake').disabled=side===pin
+ $('#pinTake').onclick=()=>run('take','pin',side,'')
+ $('#removeTake').disabled=takes.length===1
+ $('#removeTake').onclick=()=>ask('Remove '+slotName(side)+' and its undo history? Saved presets stay unchanged.',()=>{openTakes();run('take','remove',side,'')},openTakes,'Remove take')
+ $('#duplicateTake').disabled=free<0
+ $('#duplicateTake').onclick=()=>run('take','duplicate',side,'')
+ const locked=s.held.every(Boolean)
+ $('#randomTake').disabled=free<0||locked
+ $('#randomTake').onclick=()=>run('randomTake','next')
+ $('#takeLimit').textContent=free<0?'Full · 26 takes':locked?'Unlock a layer to randomise':'Next · '+next
+ const inputs=['Layer 1','Layer 2','Layer 3','FX'].map((label,i)=>{
+  const field=el($('.takeSources'),'',label,'label')
+  const select=el(field,'','','select')
+  for(const t of takes){
+   select.add(new Option(letter(t.slot)+' · '+(i===3?t.name||t.seed:t.layers[i]),t.slot))
+  }
+  select.value=String(side)
+  select.onchange=review
+  return select
+ })
+ function review(){
+  const silent=inputs.slice(0,3).every((sel,k)=>takes.find(t=>t.slot===+sel.value).layers[k].endsWith(' off'))
+  $('#buildHint').textContent=silent?'All three layers are off. Choose an active layer.':'Keep '+letter(side)+'’s macros, gain and voicing. FX includes Sync and Width.'
+  $('#buildTake').disabled=silent||free<0||takes.length<2
+  $('#buildTake').textContent=free<0?'Full':takes.length<2?'Need two takes':'Create '+next
+ }
+ review()
+ $('#buildTake').onclick=()=>run('buildTake',...inputs.map(n=>+n.value))
+ $('#takeSave').onclick=()=>edit('save',null,openTakes)
+ $('#takeUpdate').textContent='Update '+letter(side)+'…'
+ $('#takeUpdate').disabled=!byId(s.id)||external()
+ $('#takeUpdate').onclick=()=>overwrite(openTakes)
+ $('#takeDone').onclick=close
+ $('#takeStatus').textContent=external()?'File changed':takes.some(t=>t.dirty)?'• Edited':''
+ $grid.querySelector('[aria-pressed=true]').focus()
 }
 function save(name,cat,overwrite,back,fav=false,stamp='',tags='',pair=false){
  return order(async()=>{
   if(await mutate(['save',name,cat,fav,overwrite,tags,pair,stamp],()=>{
     s.id=selected=keyOf(name,cat);s.dirty=false
-    inspectId=selected;part=pair?side:0
+    inspectId=selected;part=pair?takes.findIndex(t=>t.slot===side):overwrite?Math.max(0,byId(s.id)?.versions.findIndex(t=>t.slot===s.part)??0):0
     if(!overwrite){resetFilter();sort='recent'}
-  },back)){hide();if(back)back();else message('Saved '+(pair?'A + B':'AB'[side])+' · '+name);illuminate($('#write'))}
+  },back)){hide();if(back)back();else message('Saved '+(pair?'all takes':letter(side))+' · '+name);illuminate($('#write'))}
  })
 }
 function overwrite(back=null){
@@ -857,13 +955,13 @@ function move(p,cat,name=p?.name,tags=p?.tags||''){
 function edit(action,p,back=null){
  const folders=action==='create'||action==='renameCat',saving=action==='save'||action==='update',updating=action==='update'
  let cat=p?.cat??(scope==='folder'?folder:byId(s.id)?.cat||'')
- const source=byId(s.id),both=saving&&hasOther&&!s.equal
+ const source=byId(s.id),both=saving&&(hasOther||(updating&&source?.versions.length>1))
  dialog(({save:'Save a new preset',update:'Update loaded preset',rename:'Edit preset',create:'Create folder',renameCat:'Rename folder'})[action],
  (saving?'<p>'+esc(slotName(side))+' · Active sound</p>':'')+
  (updating?'<p>Target file &nbsp; <strong>'+esc((p.cat||'Unfiled')+' / '+p.name)+'</strong></p>':'<label>Name<input id="name" maxlength="56" autocomplete="off"></label>'+(folders?'':'<label>Folder<select id="cat"></select></label>'))+
  (folders?'':'<label>Tags · separate with commas<input id="tags" maxlength="512" placeholder="Warm, Dreamy, Intro, Keeper"></label>')+
- (both?'<label class="saveMode"><input type="radio" name="saveMode" checked> Current sound · '+'AB'[side]+'</label><label class="saveMode"><input id="savePair" type="radio" name="saveMode"> Both versions · A + B</label><p>'+esc(slotName(0))+'<br>'+esc(slotName(1))+'</p>':'')+
-  '<p class="error"></p><div class="actions">'+(action==='save'?'<button id="exportLive">Export current sound…</button>':'')+'<button id="cancel">Cancel</button><button id="confirm" class="primary">'+(updating?'Review update':saving?'Save as new':'Save')+'</button></div>','small',back)
+ (both?'<label class="saveMode"><input type="radio" name="saveMode" '+(updating?'checked':'')+'> '+(updating?'Update saved take '+letter(s.part)+' only':'Current take · '+letter(side))+'</label><label class="saveMode"><input id="savePair" type="radio" name="saveMode" '+(updating?'':'checked')+'> '+(updating?'Replace entire preset':'All takes')+' · '+takes.length+'</label>':'')+
+  '<p class="error"></p><div class="actions">'+(action==='save'?'<button id="exportLive">Export selection…</button>':'')+'<button id="cancel">Cancel</button><button id="confirm" class="primary">'+(updating?'Review update':saving?'Save as new':'Save')+'</button></div>','small',back)
  if(!folders){
   if(!updating){db.folders.forEach(c=>$('#cat').add(new Option(c||'Unfiled',c)));$('#cat').value=cat}
   $('#tags').value=(p||source)?.tags||''
@@ -900,10 +998,9 @@ function edit(action,p,back=null){
    if(updating){
     if(external()||p.id!==s.id)return fail('The loaded file changed. Save as a new preset.')
     const pair=!!$('#savePair')?.checked
-    const warn=(p.second&&!pair?' This replaces both saved versions with a single sound.':'')+
-     (slots[1-side]?.id===s.id?' A and B refer to this file.':'')
-    ask('Replace '+(cat||'Unfiled')+' / '+name+' with '+(pair?'A + B':slotName(side))+'?'+warn+' Sound Undo cannot reverse file changes.',
-      ()=>save(name,cat,true,back,p.fav,p.stamp,tags,pair),back,'Replace file')
+    const warn=pair?'Replace the whole preset with '+takes.length+' working takes? Saved takes outside this set will be removed.':'Update saved take '+letter(s.part)+' from '+slotName(side)+'? Other saved takes stay unchanged.'
+    ask((cat||'Unfiled')+' / '+name+' · '+warn+' Sound Undo cannot reverse file changes.',
+      ()=>save(name,cat,true,back,p.fav,p.stamp,tags,pair),back,pair?'Replace preset':'Update take')
    }else if(saving)save(name,cat,false,back,false,'',tags,!!$('#savePair')?.checked)
    else move(p,cat,name,tags)
   }
@@ -942,7 +1039,7 @@ function previewCopies(rows){
   if(x.error){row.textContent=x.name+' · Skipped · '+x.error;return null}
   const name=el(row,'','','input');name.maxLength=120;name.setAttribute('aria-label','Copy name')
   const description=el(row,'')
-  description.textContent=x.versions.map((v,i)=>(x.versions.length>1?'AB'[i]+' · ':'')+v).join(' / ')+' · '+x.note+(x.tags?' · '+x.tags:'')
+  description.textContent=x.versions.join(' / ')+' · '+x.note+(x.tags?' · '+x.tags:'')
   return name
  })
  function suggest(){
@@ -982,11 +1079,11 @@ function openBank(){
  })
  $('#exportPreset').onclick=()=>{
   const p=byId(selected)
-  if(p)ask('Export saved '+(p.second?'pair A + B':'sound')+' “'+p.name+'”? Unsaved edits are excluded.',
+  if(p)ask('Export saved '+(p.versions.length+' take(s) from')+' “'+p.name+'”? Unsaved edits are excluded.',
     ()=>exportSound(['exportSaved',p.name,p.cat,p.stamp],openBank),openBank,'Export preset…')
  }
  const top=$('.topline'),compare=el(top,'audition')
- for(let j=0;j<2;j++)btn(compare,'','',()=>choose(j))
+ for(let j=0;j<2;j++)btn(compare,'','',()=>choose(quickPair()[j]))
  $('#query').value=term
  $('#query').oninput=e=>{term=e.target.value;refresh(true)}
  $('#query').onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='Enter'){e.preventDefault();$('.list').focus();if(e.key==='Enter')loadPreset(byId(selected))}}
@@ -1086,7 +1183,7 @@ function renderRows(){
     order(async()=>{if(await mutate(['star',p.name,p.cat,!p.fav,p.stamp],()=>{})&&$('.list'))refresh(false)})
   },'Add or remove this preset from favourites.')
   const title=el(row,'item'),name=el(title,'',esc(p.name),'b');hint(name,p.name)
-  if(p.second)el(title,'pairMark','A/B','small')
+  if(p.versions.length>1)el(title,'pairMark',p.versions.length+'T','small')
   if(p.why){const why=el(title,'why',esc(p.why));hint(why,p.why)}
   else btn(title,'cat',esc(p.cat||'Unfiled'),e=>{e.stopPropagation();scope='folder';folder=p.cat;refresh(true)})
   el(row,'family',esc(p.state.family))
@@ -1133,21 +1230,22 @@ function ridge(d,t){
 }
 function detail(){
  if(!$('#detail'))return
- all('.audition button').forEach((b,j)=>{b.textContent=!slots[j]?'B+   Create from A':slotName(j);hint(b,b.textContent);set(b,j===side)})
- $('#save').textContent='Save '+(side?'B':'A')+' as new…';$('#update').disabled=!byId(s.id)||external();$('#update').textContent=external()?'Changed on disk':'Update '+(byId(s.id)?.name||'loaded preset');hint($('#update'),$('#update').textContent)
+ all('.audition button').forEach((b,j)=>{const k=quickPair()[j];b.textContent=!slots[k]?letter(k)+'+  Create from '+letter(pin):slotName(k);hint(b,b.textContent);set(b,k===side)})
+ $('#save').textContent='Save '+letter(side)+' as new…';$('#update').disabled=!byId(s.id)||external();$('#update').textContent=external()?'Changed on disk':'Update '+(byId(s.id)?.name||'loaded preset');hint($('#update'),$('#update').textContent)
  const p=byId(selected),d=$('#detail');d.replaceChildren()
  $('#exportPreset').disabled=!p
  if(!p){el(d,'empty','Select a sound to inspect it.');return}
  if(!p.versions[part])part=0
- const t=p.versions[part],pair=!!p.second
+ const t=p.versions[part],pair=p.versions.length>1
  el(d,'title','Inspecting · '+esc(t.family));const title=el(d,'',esc(p.name),'h2');title.tabIndex=0;hint(title,p.name)
  el(d,'metadata','SEED '+t.seed+'　 SYNC '+(t.sync?'ON':'OFF')+'　 '+esc(p.cat||'Unfiled'))
  if(pair){
   const pairBar=el(d,'actions versions')
-  p.versions.forEach((v,k)=>{
-   const b=btn(pairBar,'','Inspect '+'AB'[k]+' · '+esc(v.family),()=>{if(k!==part){part=k;detail();illuminate($('.ridgeView'))}},'Inspect this version without loading')
-   set(b,k===part)
-  })
+  const inspect=el(pairBar,'','','select')
+  inspect.setAttribute('aria-label','Inspect a saved take')
+  p.versions.forEach((v,k)=>inspect.add(new Option('Inspect '+letter(v.slot)+' · '+(v.takeName||v.family)+' · '+v.seed,k)))
+  inspect.value=String(part)
+  inspect.onchange=()=>{part=Number(inspect.value);detail();illuminate($('.ridgeView'))}
  }
  ridge(d,t)
  const percent=v=>v<0?'—':v>0&&v<.005?'&lt;1%':Math.round(v*100)+'%'
@@ -1168,11 +1266,11 @@ function detail(){
  },'Rank other sounds by family, enabled engines, layer count and five saved effect amounts.')
  const tags=el(d,'tagCloud');p.labels.forEach(t=>tagButton(tags,t));btn(tags,'plain','+ Tag',()=>edit('rename',p,openBank))
  const sub=el(d,'actions manage');btn(sub,'plain','Rename / move',()=>edit('rename',p,openBank));btn(sub,'plain','Delete',()=>removePreset(p))
- if(pair)btn(d,'both','Load both versions…',()=>loadBoth(p))
+ if(pair)btn(d,'both','Load all '+p.versions.length+' takes…',()=>loadCollection(p))
  const actions=el(d,'actions loadActions')
- for(let k=0;k<2;k++){
-  const name=pair&&t.family.length<=7&&p.versions[0].family!==p.versions[1].family?'Load '+t.family+' in '+'AB'[k]:k===1&&!side?'Try in B':'Load into '+'AB'[k]
-  btn(actions,k===side?'primary':'',esc(name),()=>loadPreset(p,k,k!==side),'Load '+(pair?'version '+'AB'[part]:'this sound')+' in '+'AB'[k]+'. '+'BA'[k]+' stays unchanged.')
+ for(const k of quickPair()){
+  const name='Load '+(pair?letter(t.slot)+' ':'')+'into '+letter(k)
+  btn(actions,k===side?'primary':'',name,()=>loadPreset(p,k,k!==side),'Replace only '+letter(k)+'. Other takes stay unchanged.')
  }
 }
 let tipTimer
@@ -1281,21 +1379,13 @@ tabs.firstChild.click()
 $('#blend').onclick=()=>change('all')
 $('#family').onchange=e=>{s.filter=e.target.value;optionsChanged()}
 $('#sync').onclick=()=>{s.sync=!s.sync;send('set',39,+s.sync);s.dirty=true;render()}
-$('#A').onclick=()=>choose(0);$('#B').onclick=()=>choose(1)
-
-$('#copyAB').onclick=()=>{
- const go=()=>order(async()=>{
-  receive(await send('compare',1-side,true),true)
-  message('Copied to '+(side?'A':'B'))
- })
- if(hasOther||slots[1-side])ask('Replace '+(side?'A':'B')+' and its history with a copy of '+(side?'B':'A')+'?',go)
- else go()
-}
+$('#A').onclick=()=>choose(pin);$('#B').onclick=()=>choose(quickPair()[1])
+$('#takes').onclick=()=>order(async()=>{await resyncControls();openTakes()})
 for(const op of ['undo','redo'])$('#'+op).onclick=()=>order(async()=>{
  const label=s[op+'Label']
  if(!label)return
  receive(await send(op),true)
- message((op==='undo'?'Undo':'Redo')+' · '+(side?'B':'A')+' · '+label)
+ message((op==='undo'?'Undo':'Redo')+' · '+letter(side)+' · '+label)
 })
 const input=$('#seed')
 const seedPanel=$('#seedPanel'),keep=$('#keepFX')
@@ -1438,8 +1528,8 @@ let lockTopic=0
 const lessons={
  PAUSE:['Display','Inspect a moment','Pause freezes the graph. The wheels and audio stay live. Press play to see the moving display again.','Use Split to watch the display as you read.'],
  VIEW:['Display','Choose a view','Depth shows the spectrum over time. Layers compares three pre-FX signals and the mix. Trails shows note activity and levels.','Try Layers while rolling one sound. The mix also includes shared FX.'],
- SAVE:['Presets','Keep the finished sound','Save creates a new preset with your edits, local variations and locks. Choose Both versions to keep A and B together.','Use Export current sound to share your edits without saving a library copy.'],
- UPDATE:['Presets','Replace a saved sound','Update targets the loaded preset. Check the name before confirming. Save as new to keep the original too.','Undo changes the current sound. It cannot restore an overwritten file.'],
+ SAVE:['Presets','Keep the finished sound','Save the current take or all A–Z takes in one preset. Export the selection to share it.','Use All takes to keep names, the reference and the active take.'],
+ UPDATE:['Presets','Update one take','Update writes to the original saved letter, even when loaded elsewhere. Review the preset and letter before confirming.','Save as new leaves the original preset untouched.'],
  BROWSE:['Presets','Try another preset','The arrows and shuffle load saved sounds from the current results. Clear removes the filters. Layer locks do not block a preset load.','Open the library to see the active filters. Save edits before browsing.'],
  FAMILY:['Generator','Choose a family','Pick a family for the next full roll. Changing this menu does not change the current sound. Open all layer locks to use it.','Try Bass for a single note or Pad for chords.'],
  GROUP:['Generator','Roll one section','Roll changes unlocked knobs in this group. It works even with Link off or a layer locked. Shared controls can affect every layer.','Compare in B first. Use Undo to restore this group.'],
@@ -1450,7 +1540,7 @@ const lessons={
  ZOOM:['Zoom','Resize the instrument','Select a percentage to resize the entire panel. You can also drag a window edge if your host allows it.','Try 120% to read the guide. Return to 100% from the same menu.'],
  SKIN:['Layout','Change the view','All four panels use the same controls. In Performance, use the tabs to switch between layers and effects.','Open the layout menu. Use the arrow keys to explore and Enter to choose.'],
  DRIVE:['Saturation','Warm up the sound','Drive rounds off peaks and adds harmonics. More drive gives a note extra bite. Turn it down to zero for a clean comparison.','Hold a chord. Raise Drive slowly, then switch saturation off and back on.'],
- AB:['Compare','Keep a sound you like','The first switch to B copies A. Change B freely, then switch back to hear A. The arrow overwrites the other slot.','Choose B, roll the effects and compare. Save one sound or choose Both versions for a pair.'],
+ AB:['Takes','Compare and combine','Select a letter to play it. Pin a reference, then choose a second take. The two letters in the header recall this pair.','Duplicate a sound. Try New random take or build a fresh take from three layers and FX.'],
  UNDO:['History','Retrace your steps','Undo takes you back one edit in the current slot. Redo brings back the exact edit, including variations.','Try a layer roll, then Undo and Redo. A fresh edit replaces the steps ahead.'],
  CHAOS:['Motion','Bring a note to life','Chaos changes the sound, never the choice of patch. Above halfway, layer two bends and the effects move more.','Hold a note with L2 on. Compare 50% and 75%, then mute L2.'],
  PIN:['Layers','Keep a layer','Close a padlock and press ∞ to roll only the other layers. The locked layer and the shared sound settings stay put.','Turn on all three, lock L1 and press ∞. Undo restores both changes together.'],
@@ -1494,7 +1584,7 @@ function detailFor(i){
  DEPTH:'Controls the chorus delay swing. Faster rates constrain the excursion. Wobble and Chaos can change the audible depth.',
  CHORUS:'The chorus follows Drive and precedes the phaser. Its base delay depends on the sound family.',
  PHASER:'The sweep rate follows Wobble and Chaos. Feedback is affected by Texture. Sync does not lock the phaser.',
- AB:'Identical sound settings preserve held notes. Different patches restart held notes and reset effect tails. Projects keep both versions and the active side. History resets on reload.',
+ AB:'Build from Takes keeps the active macros, gain and voicing. Each source supplies its own engine, variation and layer controls. FX includes Width and Sync.',
  UNDO:'Each slot holds 24 steps. A drag counts as one. A new edit clears redo on that side. Undo restores settings but does not change files.',
  PIN:'Locked layers keep their engine, variation and controls. Editing, automation, seed loads and preset recall can still change them.',
  ARROW:'The arrow changes engine, timbre, attack, release and filters. Volume and pan stay fixed. The dot is independent of the lock.',
@@ -1508,7 +1598,7 @@ function detailFor(i){
  SYNC:'Time and Rate use 14 divisions. SUB, FM and Texture can also follow tempo. Range 30–400 BPM, default 120 BPM if unavailable.',
  PAUSE:'The display pauses independently of MIDI and audio processing. Changing the view resumes the graph.',
  VIEW:'Depth shows frequency over time. Layers compares the three signals before effects with the mix. Trails shows three seconds of activity.',
- SAVE:'Presets store the sound and its roll options. A pair stores two versions. Projects also remember which slot is active.',
+ SAVE:'Update changes only the saved take by default. Replace entire preset also removes any saved takes missing from the working set.',
  UPDATE:'Update writes the loaded preset after confirmation. If the file changed on disk, save as a new preset instead.',
  BROWSE:'Navigation follows the current search and sort order. Shuffle selects another matching preset. Clear leaves the sound unchanged.',
  FAMILY:'The family sets the base voicing and polyphony. Locked rolls keep that base. A family change applies on the next full roll.',
@@ -1539,7 +1629,7 @@ function showLesson(key){
   body=held?name+' stays fixed during ∞ and group rolls. Manual edits still work. Click the gold lock to unlock.':'Lock '+name+' to keep its value during ∞ and group rolls. Click the padlock again to unlock.'
  }
  $('.folio b').textContent=group
- $('.folio span').textContent=i>=0?topic+'   '+fmt(i):topic==='AB'?'SLOT  '+(side?'B':'A'):topic==='LOCK'&&lockTopic?labels[lockTopic]+' '+(s.locks[lockTopic]?'LOCKED':'OPEN'):''
+ $('.folio span').textContent=i>=0?topic+'   '+fmt(i):topic==='AB'?'TAKE  '+letter(side):topic==='LOCK'&&lockTopic?labels[lockTopic]+' '+(s.locks[lockTopic]?'LOCKED':'OPEN'):''
  $('.book h2').textContent=title
  $('.reading p').textContent=expert?(detailFor(i)||body):topic==='CHAOS'&&s.classicChaos?'This sound uses the original Chaos response. Adjust Chaos to use the new motion. Undo returns to the original.':body
  $('.depthMode').textContent=expert?'Basics':'Expert'
@@ -1569,7 +1659,7 @@ function inspectControl(e){
  if(book.hidden||!shade.hidden||book.contains(e.target)||(e.type==='pointerover'&&e.buttons))return
  const b=e.target.closest('button,input,select,.ctrl,.midiWheel')
  if(!b)return
- const k=b.id==='freeze'?'PAUSE':b.matches('.modes button')?'VIEW':b.matches('.source')?'DISPLAY':b.id==='zoom'?'ZOOM':b.id==='pitchBend'?'PITCH':b.id==='modWheel'?'MOD':b.matches('#skin,.tabs button')?'SKIN':b.matches('.ctrl')?b.getAttribute('aria-label'):b.matches('.lock')?'LOCK':b.matches('.linked')?'LINK':b.matches('.layerHold')?'PIN':b.matches('.strip .local')?'ARROW':b.matches('.auto')?'NEXT':b.matches('.strip *')?'LAYER':b.matches('.mac .local,.fx .local')?'GROUP':({sat:'SAT',A:'AB',B:'AB',copyAB:'AB',undo:'UNDO',redo:'UNDO',library:'BANK',unfilter:'BROWSE',prev:'BROWSE',next:'BROWSE',write:'SAVE',overwrite:'UPDATE',shuffle:'BROWSE',blend:'BLEND',family:'FAMILY',sync:'SYNC',seed:'SEED',copy:'SEED',paste:'SEED',keepFX:'SEED',loadSeed:'SEED'})[b.id]
+ const k=b.id==='freeze'?'PAUSE':b.matches('.modes button')?'VIEW':b.matches('.source')?'DISPLAY':b.id==='zoom'?'ZOOM':b.id==='pitchBend'?'PITCH':b.id==='modWheel'?'MOD':b.matches('#skin,.tabs button')?'SKIN':b.matches('.ctrl')?b.getAttribute('aria-label'):b.matches('.lock')?'LOCK':b.matches('.linked')?'LINK':b.matches('.layerHold')?'PIN':b.matches('.strip .local')?'ARROW':b.matches('.auto')?'NEXT':b.matches('.strip *')?'LAYER':b.matches('.mac .local,.fx .local')?'GROUP':({sat:'SAT',A:'AB',B:'AB',takes:'AB',undo:'UNDO',redo:'UNDO',library:'BANK',unfilter:'BROWSE',prev:'BROWSE',next:'BROWSE',write:'SAVE',overwrite:'UPDATE',shuffle:'BROWSE',blend:'BLEND',family:'FAMILY',sync:'SYNC',seed:'SEED',copy:'SEED',paste:'SEED',keepFX:'SEED',loadSeed:'SEED'})[b.id]
  if(k==='LOCK'){lockTopic=Number(b.dataset.knob);showLesson(k)}
  else if(k&&lessons[k]&&k!==topic)showLesson(k)
 }
@@ -1583,7 +1673,7 @@ function historyStatus(){
  for(const op of ['undo','redo']){
   const b=$('#'+op),v=s[op+'Label'],action=op==='undo'?'Undo':'Redo'
   b.disabled=!v
-  const t=v?action+' '+v+' in '+(side?'B':'A'):'Nothing to '+op+' in '+(side?'B':'A')
+  const t=v?action+' '+v+' in '+letter(side):'Nothing to '+op+' in '+letter(side)
   hint(b,t);b.setAttribute('aria-label',t)
  }
 }
@@ -1606,11 +1696,11 @@ function driveStatus(){
   hint(strips[j].local,(v&&v!=='-1'?'Dot = local variation '+v+'. ':'')+(s.held[j]?'Unlock this layer to roll it.':!s.on[j]?'Switch this layer on to roll it.':'New engine, tone, filters and envelope for this layer only. Keeps volume and pan.'))
  }
  for(const [j,id] of ['A','B'].entries()){
-  const t=slots[j]
-  hint($('#'+id),t?id+' · '+((byId(t.id)?.name?byId(t.id).name+' · ':'')+t.seed)+(t.dirty?' · edited':''):'Copy A and switch to B. A stays unchanged.')
+  const k=quickPair()[j],t=slots[k]
+  hint($('#'+id),t?slotName(k):'Duplicate the active sound into '+letter(k))
   $('#'+id).classList.toggle('changed',!!t?.dirty)
  }
- hint($('#copyAB'),side?'Copy B to A, replacing A and its history.':'Copy A to B, replacing B and its history.')
+ hint($('#takes'),'Takes · Compare, duplicate, pin or build a new sound')
 }
 const helpText=[
  ['Set the output level','Adjust the final level. This does not change how hard the sound hits Drive.','Match levels before comparing sounds. Double-click to reset.'],

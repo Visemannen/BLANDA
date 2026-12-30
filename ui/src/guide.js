@@ -1,7 +1,7 @@
 import chapters from './guide.json'
 
 const names = {
- BLEND:'∞ BLANDA',BANK:'Library',AB:'A/B',FAMILY:'Family',NEXT:'Next ∞',SEED:'Base seed',
+ BLEND:'∞ BLANDA',BANK:'Library',AB:'Takes',FAMILY:'Family',NEXT:'Next ∞',SEED:'Base seed',
  ARROW:'Layer roll',LAYER:'Layers',PIN:'Layer locks',GROUP:'Group roll',LOCK:'Knob locks',
  DRIVE:'Drive',SAT:'SAT',SYNC:'Sync',CHAOS:'Chaos',DISPLAY:'Sources',LINK:'Link',SAVE:'Save',
  BROWSE:'Browse',UPDATE:'Update',UNDO:'Undo & redo',VIEW:'Views',PAUSE:'Pause',

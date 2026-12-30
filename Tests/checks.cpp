@@ -145,6 +145,7 @@ static void demos(std::string prefix)
 #include "generator.h"
 #include "skins.h"
 #include "sharing.h"
+#include "takes.h"
 #include "layer_roll.h"
 #include "chaos.h"
 #include "effect_checks.h"
@@ -330,6 +331,12 @@ int main(int argc, char **argv)
     try
     {
 #ifndef LEGACY
+        if (argc == 3 && std::string(argv[1]) == "read-bank")
+        {
+            readOnlyBank(juce::File(juce::String::fromUTF8(argv[2])));
+            return 0;
+        }
+        if (argc == 2 && std::string(argv[1]) == "takes") {takeTests();return 0;}
         if (argc == 3 && std::string(argv[1]) == "chaos")
         {
             chaosClips(argv[2]);
@@ -371,6 +378,7 @@ int main(int argc, char **argv)
 #ifndef LEGACY
         layerRollTests();
         sharingTests();
+        takeTests();
         skinTests();
         displayTests();
         effectsTest();

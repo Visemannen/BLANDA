@@ -10,6 +10,7 @@
 #include "Effects/Phaser.h"
 #include "Effects/Saturation.h"
 #include "Chaos.h"
+#include "../Presets/Takes.h"
 #include "DisplayFeed.h"
 #include <atomic>
 
@@ -18,18 +19,13 @@
 class Director
 {
     using Buffer = juce::AudioBuffer<float>;
-    struct Voice
+    struct Engines
     {
         SubtractiveEngine sub;
         WavetableEngine wave;
         FMEngine fm;
         NoiseTextureEngine noise;
         AttackEngine attack;
-        EngineBase *layers[3]{};
-        int key = -1;
-        float velocity = 100;
-        bool releasing = false, held = false;
-        uint64_t age = 0;
         EngineBase *select(blanda::Kind kind)
         {
             switch (kind)
@@ -47,11 +43,22 @@ class Director
             }
         }
     };
+    struct Voice
+    {
+        // Independent instances allow e.g. three different SUB layers.
+        Engines engines[3];
+        EngineBase *layers[3]{};
+        int key = -1;
+        float velocity = 100;
+        bool releasing = false, held = false;
+        uint64_t age = 0;
+    };
     static constexpr int maxVoices = 8;
     std::unique_ptr<Voice[]> voices{new Voice[maxVoices]};
     const blanda::Family *family = nullptr;
     unsigned loaded = 0;
     blanda::Family voicing{};
+    int hints[3]{};
     struct Key { uint64_t order = 0; float velocity = 0; bool down = false; };
     std::array<Key, 128> keys{};
     uint64_t order = 0;
@@ -124,6 +131,7 @@ class Director
         double bpm;
         bool classicChaos = false, classicFx = false;
         blanda::LayerRoutes routes{};
+        blanda::Origin origins[4]{};
     };
   private:
     Controls base{};
@@ -189,9 +197,10 @@ class Director
         for (int i = 0; i < maxVoices; ++i)
         {
             Voice &v = voices[i];
+            for (auto& engine : v.engines)
             for (auto k : {blanda::Sub, blanda::FM, blanda::Wave, blanda::Noise, blanda::Attack})
             {
-                auto *e = v.select(k);
+                auto *e = engine.select(k);
                 e->setVoiceIndex(i);
                 e->prepare(sr, quantum);
             }
@@ -227,8 +236,28 @@ class Director
         loaded = ctl.generation;
         currentSeed = ctl.seed;
         const auto previousRoutes = base.routes;
-        if (changed || previousRoutes.bits != ctl.routes.bits)
+        bool originChanged[3]{};
+        bool revoice=changed || previousRoutes.bits != ctl.routes.bits;
+        for(int k=0;k<3;++k)
+        {
+            originChanged[k]=base.origins[k].seed!=ctl.origins[k].seed ||
+                             base.origins[k].routes.bits!=ctl.origins[k].routes.bits;
+            revoice |= originChanged[k];
+        }
+        if (revoice)
+        {
             voicing = ctl.routes.apply(blanda::arrangement(currentSeed));
+            for(int k=0;k<3;++k)
+            {
+                const auto& o=ctl.origins[k];
+                hints[k]=voicing.hint;
+                if(o.seed<0)continue;
+                const auto donor=o.routes.apply(blanda::arrangement(o.seed));
+                voicing.engine[k]=donor.engine[k];
+                voicing.gain[k]=donor.gain[k];
+                hints[k]=donor.hint;
+            }
+        }
         family = &voicing;
         base = ctl;
         const float depth = ctl.classicChaos ? 0.f : blanda::ChaosMotion::depth(ctl.colour.chaos);
@@ -239,7 +268,6 @@ class Director
         }
         else chaosDepth.setTargetValue(depth);
         firstSlice = true;
-        const bool bass = family->hint == 0, pad = family->hint == 2;
         if (changed)
         {
             deClick = true;
@@ -251,19 +279,23 @@ class Director
         {
             if (fxChanged && !changed) bridge = true;
             sat.reset(ctl.classicFx);
-            delay.reset(ctl.classicFx, blanda::stream(currentSeed, 97));
+            auto fxSeed=ctl.origins[3].seed>=0 ? ctl.origins[3].seed : currentSeed;
+            const auto fxHint=ctl.origins[3].seed>=0 ? blanda::arrangement(fxSeed).hint : family->hint;
+            delay.reset(ctl.classicFx, blanda::stream(fxSeed, 97));
             reverb.reset(ctl.classicFx);
             chorus.setClassic(ctl.classicFx);
-            phaser.setVoice(ctl.classicFx, bass ? 650.f : pad ? 1300.f : 1300.f * std::sqrt(2.f));
+            phaser.setVoice(ctl.classicFx, fxHint==0 ? 650.f : fxHint==2 ? 1300.f : 1300.f * std::sqrt(2.f));
         }
         const auto c = animate();
         for (int k = 0; k < 3; ++k)
         {
             const auto &l = ctl.layers[k];
             auto &s = strip[k];
-            auto seed = blanda::layerSeedFor(currentSeed, l.seed, k);
-            const bool rolled = ctl.routes.field(k) != 0;
-            bool refresh = changed || layerSeed[k] != seed || ctl.routes.field(k) != previousRoutes.field(k);
+            const auto& o=ctl.origins[k];
+            const auto recipe=o.seed>=0 ? o.seed : currentSeed;
+            auto seed = blanda::layerSeedFor(recipe, l.seed, k);
+            const bool rolled = (o.seed>=0 ? o.routes : ctl.routes).field(k) != 0;
+            bool refresh = changed || originChanged[k] || layerSeed[k] != seed || ctl.routes.field(k) != previousRoutes.field(k);
             layerSeed[k] = seed;
             if (refresh)
             {
@@ -275,16 +307,16 @@ class Director
             }
             float a = std::max(.003f, 4 * l.attack * l.attack);
             float rel = std::max(.003f, 5 * l.release * l.release);
-            float spread = c.unison * (bass ? 4.f : pad ? 18.f : 24.f);
+            float spread = c.unison * (hints[k]==0 ? 4.f : hints[k]==2 ? 18.f : 24.f);
             for (int i = 0; i < family->voices; ++i)
             {
                 auto &v = voices[i];
-                auto *e = v.layers[k] = v.select(family->engine[k]);
+                auto *e = v.layers[k] = v.engines[k].select(family->engine[k]);
                 if (refresh)
                 {
-                    e->setStyle(rolled ? int(blanda::derive(seed, 108) % 3) : blanda::articulation(currentSeed));
+                    e->setStyle(rolled ? int(blanda::derive(seed, 108) % 3) : blanda::articulation(recipe));
                     // Use the full texture voice and a pitched PM body for local rolls.
-                    int hint = family->hint;
+                    int hint = hints[k];
                     if (rolled && family->engine[k] == blanda::Noise) hint = 3;
                     if (rolled && family->engine[k] == blanda::Attack) hint = 8;
                     e->randomize(seed, hint);
@@ -359,7 +391,8 @@ class Director
 
     int pitch(int key, int layer) const
     {
-        int note = key + blanda::octave(currentSeed, layer);
+        const auto seed=base.origins[layer].seed;
+        int note = key + blanda::octave(seed>=0 ? seed : currentSeed, layer);
         return note < 0 || note > 127 ? key : note;
     }
     void noteOn(int key, float velocity)

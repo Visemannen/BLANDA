@@ -13,6 +13,7 @@ struct Share
     using Tree=juce::ValueTree;
     String name,tags,note,error;
     Tree a,b;
+    Takes takes;
     bool valid() const { return error.isEmpty() && a.isValid(); }
     static bool number(const String& text,double& v)
     {
@@ -68,6 +69,8 @@ struct Share
             if (!routes.valid()) return {};
             if (routes.bits) base.setProperty("layerRoutes",routes.bits,nullptr);
         }
+        if(!Origin::check(state))return {};
+        for(int i=0;i<4;i++)Origin::read(state,i).write(base,i);
         if(!options(r.options,strict))return {};
         base.setProperty("ui_state",r.options,nullptr);
         for(auto key:{"fxModel","chaosModel","driveHold","lastDrive"})
@@ -100,6 +103,21 @@ struct Share
         if(!x || !x->hasTagName("BLANDA_PRESET"))return s;
         bool strict=x->hasAttribute("formatVersion");
         if(requireFormat && !strict)return s;
+        if(x->getStringAttribute("formatVersion")=="2")
+        {
+            s.name=x->getStringAttribute("name");s.tags=x->getStringAttribute("tags");
+            auto t=PresetManager::readSet(x);
+            if(!t.valid() || !PresetManager::portableName(s.name)||s.tags.length()>512)return s;
+            auto defaults=std::make_unique<BlandaAudioProcessor>();
+            for(auto& item:t.items)if(item.state.isValid())
+            {
+                item.state=checked(PresetManager::record(item.state),*defaults,true);
+                if(!item.state.isValid())return s;
+            }
+            s.takes=t;s.a=t.items[t.active].state;
+            s.note="Format 2 · "+String(t.size())+" take(s)";s.error.clear();
+            return s;
+        }
         bool pair=x->getChildByName("VersionB")!=nullptr;
         if(strict && (x->getStringAttribute("formatVersion")!="1" ||
            x->getStringAttribute("recipeVersion")!="13"))
@@ -133,6 +151,10 @@ struct Share
         x->setAttribute("name",name);x->setAttribute("tags",tags);
         PresetManager::Record r;r.state=a;
         x->setAttribute("seed",String(r.number("",-1)));
+        if(takes.valid()){
+            x->setAttribute("formatVersion","2");x->setAttribute("parts",takes.size());
+            takes.write(*x);return x;
+        }
         x->createNewChildElement("VTS")->addChildElement(a.createXml().release());
         if(b.isValid())x->createNewChildElement("VersionB")->addChildElement(b.createXml().release());
         return x;
@@ -150,6 +172,7 @@ struct Share
         if(!valid() || !PresetManager::portableName(target))return false;
         PresetManager::Record r;r.state=a;
         auto id=r.number("",-1);
+        if(takes.valid())return pm.saveSet(target,folder,fav,false,tags,takes);
         return pm.savePreset(target,id,r.value("bpm_sync",0)>.5f,family(id).name,"",folder,fav,
             a["ui_state"].toString(),a.createXml(),false,tags,b.isValid()?b.createXml():nullptr);
     }
