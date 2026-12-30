@@ -3,6 +3,8 @@
 using System;
 using System.IO;
 using System.Reflection;
+using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
 using System.Security.Cryptography;
 
 [assembly: AssemblyTitle("BLANDA VST\u00AE 3 Installer")]
@@ -25,6 +27,7 @@ internal static class BlandaSetup
         if (hash == Digest) return Package.Number;
         switch (hash)
         {
+            case "E1CFDC10B6B3BBA19E20AE3A6D92E0DC2E7BBDD93173BF8C5137A61180FF2338":
             case "12C678BC1692AE05E0B09AE40A526B380BFD56CAF558B23529C0EBAF8B9A3A4F":
             case "8B97C4535057CCFF55B457FFEEF1BE16B573E06F7C38AB423A22765BB9CB924A":
             case "83C90B7A1FF5C948E8C23983117F3D461EEC9A4EDB63E8914D3A44B1A727BF33":
@@ -36,10 +39,42 @@ internal static class BlandaSetup
         }
     }
 
-    static void CheckPath(string path)
+    [StructLayout(LayoutKind.Sequential)]
+    struct FileIdentity
     {
-        if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
-            throw new IOException("Setup cannot change a linked file or folder. Please check " + path);
+        public uint Attributes, CreatedLo, CreatedHi, AccessLo, AccessHi, WriteLo, WriteHi;
+        public uint Volume, SizeHi, SizeLo, Links, IndexHi, IndexLo;
+    }
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    static extern bool GetFileInformationByHandle(SafeFileHandle file, out FileIdentity info);
+
+    // Check each component before opening its child. Missing and inaccessible are different.
+    static bool CheckPath(string path, bool optional = false)
+    {
+        string root = Path.GetPathRoot(path);
+        if (root.Length != 3 || new DriveInfo(root).DriveType != DriveType.Fixed || Path.GetFullPath(path) != path)
+            throw new IOException("BLANDA needs a local installation folder.");
+        string part = root;
+        foreach (string name in path.Substring(root.Length).Split(Path.DirectorySeparatorChar))
+        {
+            part = Path.Combine(part, name);
+            FileAttributes attr;
+            try { attr = File.GetAttributes(part); }
+            catch (FileNotFoundException) { if (optional) return false; throw; }
+            catch (DirectoryNotFoundException) { if (optional) return false; throw; }
+            if ((attr & FileAttributes.ReparsePoint) != 0 ||
+                (part != path && (attr & FileAttributes.Directory) == 0))
+                throw new IOException("Check this BLANDA location. Setup cannot use a link or redirected folder: " + part);
+        }
+        return true;
+    }
+
+    static void EnsureFolder(string path)
+    {
+        if (!CheckPath(path, true)) Directory.CreateDirectory(path);
+        CheckPath(path);
+        if (!Directory.Exists(path)) throw new IOException("A folder is required at " + path);
     }
 
     static string Hash(string path)
@@ -47,7 +82,13 @@ internal static class BlandaSetup
         CheckPath(path);
         using (var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None))
         using (var sha = SHA256.Create())
+        {
+            FileIdentity info;
+            if (!GetFileInformationByHandle(file.SafeFileHandle, out info) || info.Links != 1 ||
+                (info.Attributes & 0x410) != 0)
+                throw new IOException("BLANDA needs a single local file. Check " + path);
             return BitConverter.ToString(sha.ComputeHash(file)).Replace("-", "");
+        }
     }
 
     static Stream Resource(string name)
@@ -99,6 +140,9 @@ internal static class BlandaSetup
             return binary + metadata;
         }
         version = Identify(binary);
+        // Previous single-file releases do not automatically qualify as bundles.
+        if (version != "1.1" && binary != Digest)
+            throw new IOException("Unverified BLANDA bundle. Setup will leave this folder in place.");
         if (metadata != (version == "1.1" ? "4C0AA1AEDDE29418403EE0990972F5513503FD68020E51553126639B146074D1"
                                          : "75CA3271D2B8D00A2D278E13A9E3951E322311BE19827315F2BBEFDBAAF085B6"))
             throw new IOException("Unrecognised bundle information. Setup will not change this folder.");
@@ -110,10 +154,9 @@ internal static class BlandaSetup
         CheckPath(common);
         string vst = Path.Combine(common, "VST3");
         var plan = new Plan { Common = common, UserVst = userVst, Target = Path.Combine(vst, Plugin), Action = "Install" };
-        if (Directory.Exists(userVst) && Directory.GetFileSystemEntries(userVst, "BLANDA*.vst3").Length != 0)
+        if (CheckPath(userVst, true) && Directory.GetFileSystemEntries(userVst, "BLANDA*.vst3").Length != 0)
             throw new IOException("A user installation exists in " + userVst + ". Move it outside the scan folders first.");
-        if (!Directory.Exists(vst)) return plan;
-        CheckPath(vst);
+        if (!CheckPath(vst, true)) return plan;
         foreach (var path in Directory.GetFileSystemEntries(vst, "BLANDA*.vst3"))
         {
             if (plan.Old != null) throw new IOException("Multiple BLANDA copies found. Keep just one in the scan folders before continuing.");
@@ -121,6 +164,7 @@ internal static class BlandaSetup
             if (!Paths.Equals(name, Plugin) && !Paths.Equals(name, "BLANDA 1.1.vst3") && !Paths.Equals(name, PreviewName))
                 throw new IOException("A separate or development copy exists at " + path + ". Back it up outside your scan folders before continuing.");
             plan.Old = path;
+            CheckPath(path);
             plan.Bundle = Directory.Exists(path);
             plan.Fingerprint = Inspect(path, plan.Bundle, out plan.Version);
             if (plan.Version == Preview)
@@ -148,12 +192,10 @@ internal static class BlandaSetup
     static string ReserveBackup(Plan plan)
     {
         string root = Path.Combine(plan.Common, Archive);
-        Directory.CreateDirectory(root);
-        CheckPath(root);
+        EnsureFolder(root);
         string dir = Path.Combine(root, plan.Version + " - " + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss") +
             "-" + Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(dir);
-        CheckPath(dir);
+        EnsureFolder(dir);
         return Path.Combine(dir, Path.GetFileName(plan.Old));
     }
 
@@ -194,14 +236,22 @@ internal static class BlandaSetup
         Directory.Delete(Path.GetDirectoryName(old));
     }
 
+    static void VerifyPair(string target, string saved, bool bundle, string fingerprint)
+    {
+        if (Hash(target) != Digest)
+            throw new IOException("The installed BLANDA file changed. Check " + target);
+        string version;
+        if (saved != "" && Inspect(saved, bundle, out version) != fingerprint)
+            throw new IOException("The previous version changed. Check " + saved);
+    }
+
     // During the transaction the old module must be recoverable even for No.
     // The short-lived holding directory is outside VST3 and never in BLANDA Backups.
     static string Apply(Plan plan, bool keep)
     {
         Recheck(plan);
         string vst = Path.GetDirectoryName(plan.Target);
-        Directory.CreateDirectory(vst);
-        CheckPath(vst);
+        EnsureFolder(vst);
         string stage = Path.Combine(vst, "." + Guid.NewGuid().ToString("N") + ".tmp");
         bool staged = false;
         try
@@ -219,6 +269,7 @@ internal static class BlandaSetup
             {
                 File.Move(stage, plan.Target);
                 staged = false;
+                VerifyPair(plan.Target, "", false, "");
                 return "";
             }
 
@@ -227,8 +278,7 @@ internal static class BlandaSetup
             else
             {
                 string temp = Path.Combine(plan.Common, ".blanda-" + Guid.NewGuid().ToString("N") + ".tmp");
-                Directory.CreateDirectory(temp);
-                CheckPath(temp);
+                EnsureFolder(temp);
                 saved = Path.Combine(temp, Path.GetFileName(plan.Old));
             }
 
@@ -239,9 +289,10 @@ internal static class BlandaSetup
                     if (keep)
                     {
                         File.Copy(plan.Old, saved, false);
-                        if (Hash(saved) != plan.Fingerprint) throw new IOException("Backup verification failed.");
                     }
                     Recheck(plan);
+                    CheckPath(Path.GetDirectoryName(saved));
+                    if (keep && Hash(saved) != plan.Fingerprint) throw new IOException("Backup verification failed.");
                     File.Replace(stage, plan.Target, keep ? null : saved);
                 }
                 catch
@@ -252,6 +303,8 @@ internal static class BlandaSetup
             }
             else
             {
+                Recheck(plan);
+                CheckPath(Path.GetDirectoryName(saved));
                 Move(plan.Old, saved, plan.Bundle);
                 try
                 {
@@ -264,18 +317,31 @@ internal static class BlandaSetup
                 }
                 catch
                 {
-                    try { Move(saved, plan.Old, plan.Bundle); Directory.Delete(Path.GetDirectoryName(saved)); }
+                    try
+                    {
+                        string version;
+                        if (Inspect(saved, plan.Bundle, out version) != plan.Fingerprint)
+                            throw new IOException("The previous version changed.");
+                        CheckPath(vst);
+                        Move(saved, plan.Old, plan.Bundle);
+                        Directory.Delete(Path.GetDirectoryName(saved));
+                    }
                     catch (Exception ex) { throw new IOException("Check the previous copy at " + saved, ex); }
                     throw;
                 }
             }
             staged = false;
+            try { VerifyPair(plan.Target, saved, plan.Bundle, plan.Fingerprint); }
+            catch (Exception ex)
+            {
+                throw new IOException(ex.Message + " Recovery files were kept at " + saved, ex);
+            }
             return saved;
         }
         finally { if (staged) File.Delete(stage); }
     }
 
-    static void Finish(string common, string userVst, string id, string saved, bool undo)
+    static void Finish(string common, string userVst, string id, string saved, bool undo, bool verifyOnly = false)
     {
         string target = Path.Combine(common, "VST3", Plugin);
         if (undo)
@@ -286,6 +352,7 @@ internal static class BlandaSetup
         }
         if (id == "fresh")
         {
+            VerifyPair(target, "", false, "");
             if (undo) File.Delete(target);
             return;
         }
@@ -307,13 +374,12 @@ internal static class BlandaSetup
         CheckPath(parent);
         if (!undo)
         {
-            if (!keep) Discard(saved, bundle, id.Substring(2));
+            VerifyPair(target, saved, bundle, id.Substring(2));
+            if (!verifyOnly && !keep) Discard(saved, bundle, id.Substring(2));
             return;
         }
-        string version;
-        if (Inspect(saved, bundle, out version) != id.Substring(2))
-            throw new IOException("Previous module changed. Check " + saved);
         string original = Path.Combine(Path.GetDirectoryName(target), name);
+        VerifyPair(target, saved, bundle, id.Substring(2));
         if (!bundle && Paths.Equals(original, target)) File.Replace(saved, target, null);
         else
         {
@@ -321,6 +387,7 @@ internal static class BlandaSetup
             File.Move(target, pending);
             try { Move(saved, original, bundle); }
             catch { File.Move(pending, target); throw; }
+            if (Hash(pending) != Digest) throw new IOException("Check " + pending);
             File.Delete(pending);
         }
         Directory.Delete(parent);
@@ -336,10 +403,21 @@ internal static class BlandaSetup
         {
             if (!Environment.Is64BitProcess || String.IsNullOrEmpty(common) || String.IsNullOrEmpty(user))
                 throw new IOException("Windows x64 and standard program folders are required.");
-            if (args.Length == 3 && (args[0] == "finish" || args[0] == "undo"))
+            if (args.Length == 3 && (args[0] == "finish" || args[0] == "undo" || args[0] == "verify"))
             {
-                Finish(common, userVst, args[1], args[2], args[0] == "undo");
+                Finish(common, userVst, args[1], args[2], args[0] == "undo", args[0] == "verify");
                 return 0;
+            }
+            if (args.Length == 1 && args[0] == "scan")
+            {
+                CheckPath(common);
+                foreach (string item in Directory.GetFileSystemEntries(common, ".blanda-*.tmp"))
+                {
+                    Guid token;
+                    string folder = Path.GetFileName(item);
+                    if (folder.Length == 44 && Guid.TryParseExact(folder.Substring(8, 32), "N", out token))
+                        throw new IOException("An earlier setup left recovery files. Check this location before continuing: " + item);
+                }
             }
             Plan plan = Scan(common, userVst);
             string id = Identity(plan);

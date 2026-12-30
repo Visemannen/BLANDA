@@ -41,6 +41,10 @@ Choose one [Windows x64 download](https://github.com/Visemannen/BLANDA/releases/
 - **Install BLANDA.exe** opens the Windows setup wizard. Approve the administrator prompt to install for all users. Select **Next**, read the requirements and notices, then review **Ready to Install**. Select **Install** and then **Finish**. The instrument goes in the system VST3 folder. On a first installation there is no backup question.
 - **BLANDA.vst3** is the same plug-in for manual installation. Copy it to `C:\Program Files\Common Files\VST3`. Back up any existing copy outside your scan folders before replacing it.
 
+The wizard uses Microsoft .NET Framework 4 and checks for Visual C++ and WebView2 before installation. No development tools are needed. If you cancel the Windows permission prompt, setup exits before installing BLANDA.
+
+For a manual installation on just your account, use `%LOCALAPPDATA%\Programs\Common\VST3\BLANDA.vst3` only if your host scans that folder. For Reason, use the system folder above. Keep one copy.
+
 Both files are unsigned. Compare the SHA-256 digest with the published checksums before use. Windows may show a warning or block an unknown application. Only use files from a trusted source.
 
 Restart your host and rescan instruments. If your host requires a VST3 bundle, use the full bundle from a source build in place of the single file.
@@ -52,7 +56,7 @@ Close your audio host and run **Install BLANDA.exe** again. If setup recognises 
 - **Yes** saves the previous plug-in in a new folder under `C:\Program Files\Common Files\BLANDA Backups`. Setup verifies the copy and shows the path when it finishes. If setup cannot save it, the replacement stops.
 - **No** replaces the recognised plug-in without keeping a backup. Setup creates no BLANDA Backups folder and leaves any older backups alone. Temporary recovery files are cleared after a successful installation. Choose **Yes** if you might need the old version.
 - **Review your choice** on the next page. Use **Back** to change it or **Cancel** to leave before installation. The same choice applies to a recognised 1.1 or preview bundle, including its metadata. Projects and presets are separate. Save them yourself before upgrading.
-- **If setup stops**, close the host and retry. Setup checks the existing files again before replacement. It stops for an unknown or newer build, a changed file, a duplicate or a conflicting copy in the current setup account’s VST3 folder. Check other Windows accounts and custom scan folders separately.
+- **If setup stops**, close the host and retry. Setup checks the shared VST3 folder and tries to check the desktop and setup accounts. It stops for a conflicting BLANDA copy or an unsafe destination. It skips unrelated folder links and may miss copies in inaccessible folders. Check extra scan folders and other accounts separately. Leave other plug-ins in place. If setup reports recovery files after an interruption, check the path shown and keep the previous version safe before retrying.
 - **Uninstall** from **Windows Settings → Apps → Installed apps → BLANDA 2.0 (VST3)** and confirm. Setup checks the installed plug-in before removal. Projects, presets and saved backups stay in place. If you only copied the VST3 manually, close the host and remove that file yourself.
 - **Restore** a saved version with your host closed. Uninstall the current version first, then copy one saved .vst3 file or complete .vst3 folder back into the system VST3 folder. Rescan instruments before opening a copy of your project.
 
