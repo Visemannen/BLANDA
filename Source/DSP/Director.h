@@ -11,6 +11,7 @@
 #include "Effects/Saturation.h"
 #include "Chaos.h"
 #include "DisplayFeed.h"
+#include <atomic>
 
 // The processor is the single writer. All engines and scratch buffers are
 // prepared before playback. No patch pointers cross thread boundaries.
@@ -59,6 +60,17 @@ class Director
     blanda::Seed currentSeed = -1, layerSeed[3]{-1, -1, -1};
     uint64_t clock = 0;
     float bend = 1, wheel = 0;
+
+    // One writer, one coherent read for the editor. No MIDI queue or audio smoothing.
+    static_assert(std::atomic<int>::is_always_lock_free);
+    int wheels = 8192; // low 14 bits = pitch, next 7 bits = CC1
+    std::atomic<int> wheelDisplay{8192};
+    void publishWheels(int value) noexcept
+    {
+        if (wheels == value) return;
+        wheels = value;
+        wheelDisplay.store(value, std::memory_order_relaxed);
+    }
     bool pedal = false;
     struct Strip
     {
@@ -114,6 +126,7 @@ class Director
         fade = 0;
         deltaL = deltaR = tailL = tailR = 0;
     }
+    int wheelPosition() const noexcept { return wheelDisplay.load(std::memory_order_relaxed); }
     int latency() const { return sat.latency(); }
     const char *getLayerEngineTag(int i) const
     {
@@ -133,6 +146,7 @@ class Director
         pedal = false;
         bend = 1;
         wheel = 0;
+        publishWheels(8192);
         tailL = tailR = 0;
         deClick = false;
         decay = std::exp(-1.f / float(.001 * sr));
@@ -385,9 +399,17 @@ class Director
             }
         }
         else if (msg.isPitchWheel())
-            bend = std::exp2((msg.getPitchWheelValue() - 8192) / 49152.f);
+        {
+            const int pitchValue = msg.getPitchWheelValue();
+            bend = std::exp2((pitchValue - 8192) / 49152.f);
+            publishWheels((wheels & ~16383) | pitchValue);
+        }
         else if (msg.isController() && msg.getControllerNumber() == 1)
-            wheel = msg.getControllerValue() / 127.f;
+        {
+            const int modValue = msg.getControllerValue();
+            wheel = modValue / 127.f;
+            publishWheels((wheels & 16383) | (modValue << 14));
+        }
         else if (msg.isController() && msg.getControllerNumber() == 64)
         {
             pedal = msg.getControllerValue() >= 64;

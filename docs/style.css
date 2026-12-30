@@ -41,6 +41,8 @@ footer{border-top:1px solid var(--edge);border-bottom:none;padding:26px 0;color:
 .manual a,.manual .label{color:var(--gold)}
 .manual strong{color:var(--ink)}.manual pre{overflow:auto;background:#111;padding:18px;border-radius:6px}
 .manual ul{padding-left:22px}
+.manual .contents{columns:2 16rem;column-gap:2rem;padding-left:1.75rem}
+.manual .contents li{break-inside:avoid;margin:0 0 .6rem}
 @media(max-width:47.5rem){.community{flex-direction:column;align-items:start;padding:36px 0 44px}nav{gap:15px}nav .discord{gap:5px;font-size:0.8125rem;padding:8px 10px}}
 @media(max-width:27.5rem){nav{gap:12px}nav .discord span{display:none}.brand{letter-spacing:1.5px}nav .discord{padding:8px 9px}}
 @media(max-width:23rem){nav .discord svg{display:none}nav{gap:9px}.brand{font-size:0.625rem;gap:3px}.brand svg{width:23px}}

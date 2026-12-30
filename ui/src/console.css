@@ -309,7 +309,7 @@ html,body{overflow:hidden;background:#1a1918}
 .split .page{padding:8px 17px 11px}
 .split .folio{border:0;padding:0;height:26px}
 .split .reading{display:block;padding:4px 0 0}
-.split .reading h2,.split aside,.split .modes{display:none}
+.split .reading h2,.split aside{display:none}
 .split .reading p{margin:0;font-size:15px;line-height:1.35}
 .split .sources{height:25px}
 .split .source{height:24px}
@@ -343,7 +343,6 @@ html,body{overflow:hidden;background:#1a1918}
 #detail .metadata{padding:7px 0}
 #detail .fxinfo{padding-top:0;font-size:13px}
 .choices span,.guide{font:400 16px/1.5 "Segoe UI Variable Text","Segoe UI",sans-serif}
-.topics{display:flex;flex-wrap:wrap;gap:8px}
 #tip{font:400 15px/1.42 "Segoe UI Variable Text","Segoe UI",sans-serif}
 .skin-picker{contain:layout style}
 #skin-menu{contain:layout style paint}
@@ -490,3 +489,56 @@ body:has(#seedPanel:not([hidden])) #tip{display:none}
 .aboutFormat{display:flex;align-items:center;gap:20px;margin-top:23px}
 .aboutFormat img{width:120px;height:auto;flex:none}
 .aboutFormat small{display:block;color:var(--soft);font:400 15px/1.4 "Segoe UI",sans-serif;text-transform:none;letter-spacing:normal;margin-top:4px}
+/* Two recessed, read-only wheels. The graph keeps its own coordinate system. */
+.scopeRow{display:flex;align-items:center;min-height:0;flex:1;gap:10px}
+.scopeRow .scope-canvas{width:0;min-width:0;height:100%}
+.midiPair{flex:none;display:flex;width:86px;height:110px;align-items:center;justify-content:center;gap:3px;border-radius:7px;background:linear-gradient(130deg,#282623,#131312 78%);box-shadow:inset 0 1px 2px #000b,0 1px #ffffff20;contain:layout paint}
+.midiWheel{--lit:#ffca7e;display:grid;grid-template-rows:17px 72px 17px;justify-items:center;align-items:center;width:39px;font:600 12px/1 Consolas,monospace;color:#e3daca;letter-spacing:.03em;outline-offset:-1px;border-radius:4px}
+#modWheel{--lit:#8ddccc}
+.wheelValue{width:38px;height:14px;contain:strict;transform:translateZ(0)}
+.socket{position:relative;width:28px;height:71px;margin-left:4px;border-radius:7px;padding:2px 3px;background:#070707;box-shadow:0 1px #ffffff32,0 -1px 2px #0009,inset 0 1px 4px #000}
+.socket:before,.socket:after{position:absolute;content:"";right:100%;margin-right:1px;top:8px;width:3px;height:57px;background:repeating-linear-gradient(#bbad99 0 1px,transparent 1px 7px)}
+.socket:after{height:2px;width:5px;top:35px;background:var(--lit)}
+#modWheel .socket:after{top:62px}
+.drum{position:relative;height:100%;overflow:hidden;border-radius:45% 45% 42% 42% / 10% 10% 11% 11%;background:#272623;isolation:isolate}
+.tread{position:absolute;inset:-32px 0;background:repeating-linear-gradient(#1b1b1a 0 1px,#83817a 1.5px,#504e4a 2.35px,#343330 4px,#141312 5px);transform:translate3d(0,0,0)}
+#modWheel .tread{transform:translate3d(0,27px,0)}
+.tread:after{content:"";position:absolute;top:calc(50% - 2px);left:1px;right:1px;height:4px;border-radius:2px;background:var(--lit);box-shadow:0 -2px 1px #171411,0 2px 1px #000,0 0 5px var(--lit),inset 0 1px #fff9}
+.drum:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#000a,#fff2 9%,transparent 19% 78%,#0003 87%,#fff2 92%,#000c),linear-gradient(#050505e8,#08080844 12%,#fff2 28%,transparent 49%,#0002 70%,#0009 89%,#000e)}
+.receiving .tread{transition:transform 74ms cubic-bezier(.28,.33,.62,.94)}
+@media(prefers-reduced-motion:reduce){.receiving .tread{transition:none}}
+#deck[data-still] .tread,.midiPair[inert] .tread,#deck:has(#shade:not([hidden])) .tread{transition:none}
+.split .scopeRow{margin-left:93px}
+.split .midiPair{position:absolute;left:11px;top:5px;height:96px}
+.split .midiWheel{grid-template-rows:14px 66px 14px}
+.split .socket{transform:scale(.92)}
+.split .sources,.split .modes{margin-left:93px;display:flex;flex:none;gap:3px}
+.split .modes{height:26px}
+.split .modes button{height:24px;padding:0 6px}
+.modular .split .modes button{padding:0 3px;font-size:12px}
+.split .page{height:101px}
+.split .book{margin-top:0}
+.split .folio{gap:7px}
+.modular .split .folio b{font-size:11px;letter-spacing:.05em}
+.modular .split .folio span{font-size:12px}
+.modular .split .folio button{padding:0 6px}
+/* The instrument scales the entire deck, including the manual. */
+#modal.guideDialog:has(#guidePanel:not([hidden])){width:1070px}
+.guideTools,.guideLinks{display:flex;align-items:center;gap:12px}
+#modal .guideTools input{width:420px;padding:0 12px;font-size:17px}
+.guideTools span,.guideLinks span{color:var(--soft);font-size:15px}
+.guideTools #tips{margin-left:auto}
+.chapters{display:grid;grid-template-columns:252px 1fr;height:532px;gap:21px;margin-top:16px}
+.chapters .topics{display:flex;flex-flow:column nowrap;gap:2px;overflow:auto;scrollbar-width:thin}
+#modal .topics button{display:flex;flex:none;align-items:center;gap:13px;min-height:33px;padding:0 10px;text-align:left;background:none;color:var(--ink);box-shadow:none;border:0;font:600 16px 'Segoe UI';outline-offset:-2px}
+#modal .topics button span,.chapterNo,.exercise b{font:600 14px Consolas,monospace;color:var(--amber);letter-spacing:.07em}
+#modal .topics button:hover{background:var(--line)}
+#modal .topics button[aria-current=true]{background:var(--line);box-shadow:inset 3px 0 var(--amber);color:var(--amber)}
+#guidePanel article{min-width:0;overflow:auto;padding:0 22px 10px 24px;border-left:1px solid var(--line);user-select:text;outline-offset:-2px;scrollbar-width:thin;font-size:18px}
+#guidePanel article h2{margin:2px 0 11px;font:650 30px/1.2 'Segoe UI'}
+#guidePanel article h3{margin:16px 0 3px;font-size:19px}
+#guidePanel article p{margin:2px 0 10px;line-height:1.45}
+.guideLinks{flex-wrap:wrap;gap:7px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+#modal .guideLinks button{min-height:30px;font-size:14px;padding:0 10px}
+.exercise{margin-top:22px;border-left:3px solid var(--amber);background:var(--line);padding:10px 16px 3px}
+#guidePanel mark{background:#ffcf80;color:#302015;border-radius:2px}

@@ -91,7 +91,8 @@ struct Point : Borrowed<IParamValueQueue>
 struct Changes : Borrowed<IParameterChanges>
 {
     Point points[7];
-    int32 PLUGIN_API getParameterCount() override { return 7; }
+    int32 count = 7;
+    int32 PLUGIN_API getParameterCount() override { return count; }
     IParamValueQueue *PLUGIN_API getParameterData(int32 i) override { return &points[i]; }
     IParamValueQueue *PLUGIN_API addParameterData(const ParamID &, int32 &) override { return nullptr; }
 };
@@ -126,7 +127,7 @@ struct Notes final : IEventList
 };
 int wmain(int argc, wchar_t **argv)
 {
-    if (argc != 2)
+    if (argc != 2 && !(argc == 3 && std::wstring(argv[2]) == L"--wheels"))
         return 1;
     auto module = LoadLibraryW(argv[1]);
     if (!module)
@@ -183,6 +184,44 @@ int wmain(int argc, wchar_t **argv)
     Changes changes;
     data.inputParameterChanges = &changes;
     data.inputEvents = nullptr;
+    if (argc == 3)
+    {
+        // Channel 1 in the bundled JUCE VST3 wrapper. Exercise both controllers
+        // every block while the first note sounds. No editor or real-time waits.
+        changes.count = 2;
+        changes.points[0].id = 0x6d636d00 + 129; // Pitch bend
+        changes.points[1].id = 0x6d636d00 + 1;   // Modulation
+        auto cpuTicks = []() -> uint64_t
+        {
+            FILETIME start{}, end{}, kernel{}, user{};
+            if (!GetThreadTimes(GetCurrentThread(), &start, &end, &kernel, &user)) return 0;
+            return ((uint64_t(kernel.dwHighDateTime) << 32) | kernel.dwLowDateTime)
+                 + ((uint64_t(user.dwHighDateTime) << 32) | user.dwLowDateTime);
+        };
+        constexpr int blocks = 4096;
+        uint64_t checksum = 14695981039346656037ull;
+        const auto start = cpuTicks();
+        for (int block = 0; block < blocks; ++block)
+        {
+            changes.points[0].v = std::abs((block % 256) - 128) / 128.;
+            changes.points[1].v = (block % 128) / 127.;
+            bus.silenceFlags = 0;
+            if (audio->process(data) != kResultOk) return 17;
+            for (const auto &channel : samples)
+                for (float sample : channel)
+                {
+                    if (!std::isfinite(sample)) return 18;
+                    uint32 bits{};
+                    memcpy(&bits, &sample, sizeof(bits));
+                    checksum = (checksum ^ bits) * 1099511628211ull;
+                }
+        }
+        const auto end = cpuTicks();
+        if (end <= start) return 19;
+        std::cout << "Wheels " << blocks << " blocks, stereo checksum " << checksum
+                  << ", thread us/block (including checksum) " << (end - start) * .1 / blocks << "\n";
+        changes.count = 7;
+    }
     State saved;
     for (int id : {0, 1, 9999999, 10000000, 16777215, 16777216, 16777217, 99999998, 99999999,100000000,100000001,999999998,999999999,99999998})
     {

@@ -1,0 +1,552 @@
+[
+ [
+  "Quick start",
+  "get-started",
+  [
+   [
+    "Make a sound",
+    "Load BLANDA on an instrument track. Send a MIDI note from your keyboard or piano roll. Pick a Family, open all three layer padlocks and press ∞ BLANDA. Play the same phrase again to hear what changed."
+   ],
+   [
+    "Your first preset",
+    "BLANDA starts with an empty library. There are no factory presets. Open the preset name and choose Save your first sound, or use Save. Give it a name and a few tags."
+   ],
+   [
+    "Keep a favourite",
+    "Choose B+ to copy A and switch to B. Turn a knob or roll a layer. Switch between A and B to compare. Save Both versions if you like the pair."
+   ],
+   [
+    "Help while playing",
+    "Open ? and point to a control or focus it with Tab. Choose Expert for values and technical detail, Basics for a short explanation. The controls stay live. Clicking still changes the sound. Split keeps the graph visible. Esc closes help."
+   ]
+  ],
+  "Start with Pad. Hold three notes, lower Reverb and bring up Bright. Save the sound before trying a new roll.",
+  [
+   "BLEND",
+   "BANK",
+   "AB"
+  ]
+ ],
+ [
+  "How BLANDA works",
+  "generator",
+  [
+   [
+    "Recipe and layers",
+    "A base seed chooses a sound family, a combination of engines for L1, L2 and L3, and starting values for the sound. Each layer has its own engine, level, pan, envelope and filters. The layers share macros and effects."
+   ],
+   [
+    "What changes now?",
+    "A layer’s ON switch acts immediately. The Family menu, Next ∞ switches and Link buttons prepare a future full roll. The lit labels at the bottom show which layers will start and which sections will follow."
+   ],
+   [
+    "What stays?",
+    "A base seed recalls the recipe. A preset stores your edited sound. A saved host project also remembers both comparison slots and which one was active. MIDI notes and wheel movements belong to the performance."
+   ],
+   [
+    "Read the panel",
+    "Each layer shows its engine code. A dot on its arrow marks a local variation. Gold padlocks protect values during rolls. Edited means you have unsaved changes."
+   ]
+  ],
+  "Compare a full roll with a single circular arrow. Watch which engine labels change and whether the base seed changes.",
+  [
+   "FAMILY",
+   "NEXT",
+   "SEED"
+  ]
+ ],
+ [
+  "Sound families",
+  "families",
+  [
+   [
+    "All Types",
+    "The next full roll can draw from all eleven families. A family sets the character and maximum number of simultaneous voices. The exact engine mix varies by seed."
+   ],
+   [
+    "Bass · 1 voice",
+    "Low, focused sounds for single-note lines. The low end bypasses the spatial effects after Drive."
+   ],
+   [
+    "Lead Classic · 4 voices",
+    "Direct, synth-like attacks. Try a short melody with a little pitch bend."
+   ],
+   [
+    "Lead FM · 4 voices",
+    "Bright, often metallic overtones. Short notes bring out the initial strike."
+   ],
+   [
+    "Lead Wave · 4 voices",
+    "Changing harmonic shapes. Hold a note and adjust Wobble."
+   ],
+   [
+    "Stab · 4 voices",
+    "Fast attacks and short endings for rhythmic chords."
+   ],
+   [
+    "Pluck · 6 voices",
+    "A quick onset with room for overlapping notes in a broken chord."
+   ],
+   [
+    "Pad · 8 voices",
+    "Slow swells and long releases. Leave gaps to hear the tail."
+   ],
+   [
+    "Keys · 8 voices",
+    "A clear onset and moderate release for chord playing."
+   ],
+   [
+    "Strings · 8 voices",
+    "A gentler onset with a sustained, layered sound."
+   ],
+   [
+    "Texture · 4 voices",
+    "Air, resonances and pulses that can sit behind a pitched layer."
+   ],
+   [
+    "Wild · 4 voices",
+    "Less predictable combinations of pitched and textured sounds."
+   ]
+  ],
+  "Play a low chord on Bass, then open the layer locks, choose Keys and press ∞. Listen for the change in polyphony.",
+  [
+   "FAMILY"
+  ]
+ ],
+ [
+  "Sound engines",
+  "engines",
+  [
+   [
+    "SUB · Subtractive",
+    "Starts with harmonically rich oscillators. Filtering shapes the brightness and movement. SUB can play leads and chords as well as bass."
+   ],
+   [
+    "WT · Wavetable",
+    "Moves between wave shapes. Sustain a note to hear the harmonic balance evolve."
+   ],
+   [
+    "FM · Frequency modulation",
+    "One oscillator changes another’s frequency. The result can range from a clean tone to bright, bell-like harmonics."
+   ],
+   [
+    "PM · Phase modulation",
+    "A velocity-sensitive burst of harmonics gives the note its attack. Some variations keep a stronger sustained body. PM follows pitch bend but has no direct CC1 vibrato."
+   ],
+   [
+    "Texture · Five colours",
+    "AIR adds breath. BOW has a sustained, bowed edge. GLS gives a glassy resonance. PLS pulses rhythmically. REED adds a reedy buzz. These codes describe five styles of the same engine."
+   ],
+   [
+    "Reading the codes",
+    "The layer arrow chooses a different engine for one active, unlocked layer. The Texture macro colours the sound across engines. It does not choose a Texture style."
+   ]
+  ],
+  "Switch off the other two layers and roll the remaining one. Compare the attack and the sustained tone as the engine code changes.",
+  [
+   "ARROW",
+   "LAYER"
+  ]
+ ],
+ [
+  "Layers",
+  "layers",
+  [
+   [
+    "ON and ∞ ON",
+    "ON plays or mutes a layer now. At least one layer must stay enabled. L1 always starts on a full roll. Use ∞ ON for L2 or L3 to include it on the next full roll. An enabled layer with VOL at zero stays silent."
+   ],
+   [
+    "VOL and PAN",
+    "Volume balances the layer before shared effects. Pan places it in stereo. Double-click PAN to return to the centre."
+   ],
+   [
+    "ATK and REL",
+    "Attack sets how gradually a note starts. Release sets the fade after key-up or sustain pedal release. Reverb and delay can continue after that fade."
+   ],
+   [
+    "HP and LP",
+    "The high-pass filter removes lows as HP rises. The low-pass filter removes highs as LP falls. When the two cutoffs cross, there may be little left to hear. Expert shows target frequencies in Hz."
+   ],
+   [
+    "Circular arrow and dot",
+    "Roll one active, unlocked layer to change its engine, tone, attack, release and filters. Its volume and pan stay fixed. A dot records the variation. Save a preset to keep it."
+   ],
+   [
+    "Padlock",
+    "A closed lock protects the layer during rolls, even if it is muted. You can still edit, automate or load a sound. A seed or preset can replace locked layers."
+   ]
+  ],
+  "Turn on all three layers. Lock L1 and press ∞ to change L2 and L3 together. Undo reverses that roll in one step.",
+  [
+   "LAYER",
+   "PIN",
+   "ARROW"
+  ]
+ ],
+ [
+  "Macros",
+  "macros",
+  [
+   [
+    "Gain",
+    "Sets the output level after the effects and before master protection. The dB value shows relative gain. Gain never rolls and has no padlock."
+   ],
+   [
+    "Bright",
+    "Adds definition to the attack and changes the tone inside each engine. A single setting can sound different across layers."
+   ],
+   [
+    "Texture",
+    "Shapes overtones and raises the contribution of L2. It also increases the effect of an active Drive."
+   ],
+   [
+    "Wobble",
+    "Adds pitch and tone movement, raises the contribution of L3 and affects chorus, phaser and echoes."
+   ],
+   [
+    "Unison",
+    "Spreads voices in pitch. Higher settings can add voices on some engines. The amount depends on the family. Width works later on the stereo mix."
+   ]
+  ],
+  "Switch L2 off, turn Texture up and switch L2 back on. Lower Gain to compare at a similar volume.",
+  [
+   "GROUP",
+   "LOCK"
+  ]
+ ],
+ [
+  "Effects",
+  "effects",
+  [
+   [
+    "Chaos",
+    "Changes how the sound moves without choosing another seed. Above 50%, the extra movement includes pitch changes on L2. Editing Chaos on an older sound can switch to the new model. Undo restores the previous one."
+   ],
+   [
+    "Width",
+    "Sets stereo spread. At 0% the channels meet in mono. At 100% the base width is preserved. Above 100% the modern model limits excessive side energy and bass widening."
+   ],
+   [
+    "Drive and SAT",
+    "Drive adds saturation before the spatial effects and colours delay feedback. Click SAT ON to set Drive to zero. Click SAT OFF to restore the previous amount, or 25% if none is stored. Tiny nonzero amounts display as <1%. Lock Drive to protect it during rolls."
+   ],
+   [
+    "Reverb · Room and Damp",
+    "Reverb sets how much space you hear. Room sets the decay target. Damp softens the highs in the tail. Raise Reverb before adjusting Room or Damp."
+   ],
+   [
+    "Delay · Time and Feedback",
+    "Delay blends in echoes. Time sets their spacing. Feedback recirculates the echoes. Increase it gradually to hear more repeats."
+   ],
+   [
+    "Chorus · Rate and Depth",
+    "Chorus blends in slightly shifted voices. Rate controls movement speed. Depth controls pitch sweep. Turn up the mix before judging the other two."
+   ],
+   [
+    "Phaser",
+    "Blends in sweeping notches. Wobble and Chaos change the sweep. Texture affects feedback. Phaser runs on its own clock."
+   ],
+   [
+    "Sync",
+    "Locks delay Time and chorus Rate to 14 musical divisions. The suffix d means dotted and t means triplet. Sync also ties some movement in SUB, FM and Texture to the host tempo. BLANDA uses 120 BPM if no tempo is available and limits the tempo to 30–400 BPM."
+   ]
+  ],
+  "Turn on Sync. Raise Delay and compare 1/8 with 1/8d over a repeating phrase. Keep Feedback low.",
+  [
+   "DRIVE",
+   "SAT",
+   "SYNC",
+   "CHAOS"
+  ]
+ ],
+ [
+  "Signal flow",
+  "signal-flow",
+  [
+   [
+    "1 · MIDI and voices",
+    "Notes and velocity feed the three engines. Pitch Bend and Modulation act during performance. The sustain pedal holds released notes until you lift it."
+   ],
+   [
+    "2 · Each layer",
+    "Engine and envelope → HP → LP → volume and pan. The layer display taps the signal here, before shared effects. Macros shape several stages at once."
+   ],
+   [
+    "3 · Shared effects",
+    "Layer sum → Drive → Chorus → Phaser → Delay → Reverb. For Bass, the low band splits off after Drive and rejoins after Reverb."
+   ],
+   [
+    "4 · Output",
+    "Width and Gain shape the final mix. Master protection controls peaks. Mix shows the processed output. Adding up the layer meters will not predict its level."
+   ]
+  ],
+  "Compare Drive with Gain. Drive changes the colour going into the effects. Gain changes how loudly you hear the result.",
+  [
+   "DISPLAY",
+   "DRIVE"
+  ]
+ ],
+ [
+  "Randomisation",
+  "randomisation",
+  [
+   [
+    "Full roll · ∞ BLANDA",
+    "Open all layer locks. The next roll chooses a new base sound in the selected family and rebuilds all three layers, including silent ones. Next ∞ chooses which layers start. Link lets Macros or Effects follow."
+   ],
+   [
+    "Partial roll · layer locks",
+    "Close at least one layer padlock. ∞ changes only unlocked layers, including those switched off. Their switches, volume and pan stay put. The base seed, family, macros and FX stay fixed. Unlock every layer to resume Family, Next ∞ and Link. With all three locked, ∞ waits for you to unlock one."
+   ],
+   [
+    "Section ROLL",
+    "Roll Macros or Effects separately even when Link is off or a layer is locked. The Effects group includes Chaos and Width. Shared changes can affect a locked layer."
+   ],
+   [
+    "Knob locks",
+    "The 17 small locks protect individual macro and effect settings during full and section rolls. Turning or automating a locked knob still works. A seed or preset can replace its value. Save a preset to keep your locks."
+   ]
+  ],
+  "Lock Reverb and press ROLL in Effects. The amount stays fixed, but Room and Damp can still change.",
+  [
+   "BLEND",
+   "NEXT",
+   "LINK",
+   "GROUP",
+   "LOCK"
+  ]
+ ],
+ [
+  "Seeds & sharing",
+  "export-and-import",
+  [
+   [
+    "Base seed",
+    "One billion numbers from 0 to 999999999 identify starting recipes. Some sound similar. Copy sends digits only. Share the BLANDA version and recipe number too. BLANDA 2.0 uses recipe 13."
+   ],
+   [
+    "Enter or paste",
+    "Focus Base seed and enter up to nine digits. Press Enter or Load seed. Paste with Ctrl+V or the paste button. Groups such as 123 456 789 and 123,456,789 work. Esc cancels an unfinished entry."
+   ],
+   [
+    "What resets",
+    "Loading the number restores base layers, macros and recipe effects with Sync off. L1 and L2 start on, L3 off. Gain, family choice, Next ∞, links and locks stay local. Undo reverses the load. Local edits and rolls leave the base number unchanged."
+   ],
+   [
+    "Keep my FX",
+    "Check this before loading a number to retain all eleven effect controls, effect and Chaos models, Chaos, Width, Sync and SAT memory for this load. Two people may then hear different sounds from one number."
+   ],
+   [
+    "Export current sound",
+    "Open Save. Name the sound and add optional tags. Choose Both versions for an A/B pair. Export current sound includes unsaved edits. Pick a new .blanda filename. Export leaves the library and Edited status unchanged."
+   ],
+   [
+    "Export preset",
+    "In the library, export the selected saved file, including both versions of a pair. This ignores later edits. Check the name in the confirmation."
+   ],
+   [
+    "Import preset",
+    "Select one or more .blanda or older XML files. Review each name, family, seed, version and tags. Choose the destination and optional favourite. A name already in use gets a suggested suffix. Add copies preserves existing files and your playing sound. Review skipped files."
+   ],
+   [
+    "What travels",
+    "Presets include the layers, local variations, mixer, macros, FX, models, Gain, Sync, locks, generation settings and SAT memory. Match host tempo, automation and MIDI for a fair comparison. Live notes, effect tails and undo history stay outside the file."
+   ]
+  ],
+  "Copy a seed from A. Switch to B, change Drive, check Keep my FX and load the number. Compare the two versions.",
+  [
+   "SEED",
+   "SAVE",
+   "BANK"
+  ]
+ ],
+ [
+  "Preset library",
+  "build-a-library",
+  [
+   [
+    "Inspect and load",
+    "Open the preset name. Select a row to inspect silently. Curves illustrate the layers and bars show saved settings. A crossed-out engine is off. Double-click or press Enter to load into the active slot. Try in B leaves A intact."
+   ],
+   [
+    "Search and tags",
+    "Search by name, tag, folder or seed. Combine a family with engine filters. Match all requires every selected engine. Match any needs one. Only enabled layers count, including those at zero volume. All selected tags must match."
+   ],
+   [
+    "More filters",
+    "Filter by layer count, Texture style, Sync and ranges for Drive, Chorus, Phaser, Delay, Reverb, Chaos and Width. A missing value in an old preset cannot match a restricted range."
+   ],
+   [
+    "Browse and revisit",
+    "Use the star for Favourites. The arrows and shuffle follow the current results. Clear removes the filters without changing the sound. Save search stores the criteria locally. Recently used and Animations are local too."
+   ],
+   [
+    "Find similar",
+    "Ranks other sounds by family, enabled engines, layer count and effect values. Listen to the matches to decide which ones work."
+   ],
+   [
+    "Save and Update",
+    "Edited means you have unsaved changes. Save creates a new file. Update targets the loaded preset even when another row is selected. Updating a pair with a single sound removes its other saved version. Check the name and versions. If the file changed on disk, save as new or reload it before updating."
+   ],
+   [
+    "Folders and tags",
+    "Use New folder to organise sounds. Drag a row onto a folder or choose Rename / move to edit its location and comma-separated tags. Deleting a folder moves its presets to Unfiled if possible. Sound Undo cannot reverse file operations or changes to favourites."
+   ],
+   [
+    "Location",
+    "New libraries use Documents\\BLANDA 2.0\\Presets. If that folder is absent, BLANDA can keep using Documents\\BLANDA 1.1\\Presets in place. Keep your library backed up separately from the plug-in."
+   ]
+  ],
+  "Star a preset, filter by Favourites and choose Save search. Use Clear and recall your search from the sidebar.",
+  [
+   "BROWSE",
+   "SAVE",
+   "UPDATE"
+  ]
+ ],
+ [
+  "A/B & history",
+  "compare-and-recover",
+  [
+   [
+    "A and B",
+    "First use of B+ copies A. Switch freely to hear either slot. Only the active one plays. Identical sound settings preserve held notes. Different patches restart held notes and clear effect tails."
+   ],
+   [
+    "Copy arrow",
+    "The arrow copies the active sound over the other slot and clears the destination history. It is disabled when the sounds are identical."
+   ],
+   [
+    "Undo and Redo",
+    "Each slot keeps up to 24 edits. A drag makes one step. A new edit clears redo on that side. Host automation does not create edit steps. Undo cannot recover overwritten files."
+   ],
+   [
+    "Save a pair",
+    "Choose Both versions in Save when A and B differ. In the library, Inspect A or Inspect B chooses the version to examine. Load both versions replaces both slots after confirmation and starts on the inspected side. Undo separately in each slot to recover its previous sound."
+   ],
+   [
+    "Project recall",
+    "The host project remembers both versions and the active slot. Undo histories start fresh on reopening. An older project opens on A. Save a preset to reuse the sound in other projects."
+   ]
+  ],
+  "Choose B+, roll Effects, then switch to A. Return to B and press Undo to hear the previous settings.",
+  [
+   "AB",
+   "UNDO"
+  ]
+ ],
+ [
+  "Sound display & MIDI",
+  "sound-display",
+  [
+   [
+    "Mix and L1–L3",
+    "Mix shows the final output. Select an active layer to inspect its signal before shared effects. This changes only the display. You still hear all active layers."
+   ],
+   [
+    "Depth",
+    "Read low to high frequencies from left to right. Higher peaks indicate stronger components. The newest spectrum is at the front."
+   ],
+   [
+    "Layers",
+    "Compare three pre-FX signals and the final mix. The pre-FX taps include the layer filters, volume and pan."
+   ],
+   [
+    "Trails and Pause",
+    "Trails shows three seconds of levels, note starts and releases. Pause freezes the graph while audio and wheel indicators keep going. Switching views resumes the graph."
+   ],
+   [
+    "Pitch Bend",
+    "The PITCH wheel reads incoming MIDI bend in semitones, from about −2 to +2. The centre is zero. A bent note follows the latest value until a new message arrives."
+   ],
+   [
+    "Modulation · CC1",
+    "MOD shows the modulation wheel from 0 to 127. Its vibrato depends on the engine. A PM layer can show movement without adding vibrato. The last CC1 value stays until you send another."
+   ],
+   [
+    "Automation",
+    "Record pitch bend or modulation in the host and play it back. The two wheels are read-only and show the latest messages BLANDA receives across MIDI channels. They follow live playing and host playback, not internal Wobble or Chaos. Rapid events between display updates may be heard without being drawn."
+   ]
+  ],
+  "Hold a SUB note. Bend up, return to centre and raise CC1 slowly. Pause the graph and try again.",
+  [
+   "DISPLAY",
+   "VIEW",
+   "PAUSE",
+   "PITCH",
+   "MOD"
+  ]
+ ],
+ [
+  "Interface & shortcuts",
+  "interface",
+  [
+   [
+    "Four layouts",
+    "Studio Console is the default. Soundscape gives the graph more room. Modular Synth groups the controls into modules. Performance uses tabs for layers and effects. Changing layout leaves the sound intact."
+   ],
+   [
+    "Size and navigation",
+    "Use the percentage menu for 60%, 75%, 100%, 120% or 150%. Drag the window edge for a custom size where supported. In the layout menu, use ↑ and ↓ to explore, Enter to choose and Esc to cancel."
+   ],
+   [
+    "Edit a knob",
+    "Drag vertically, scroll or use the arrow keys. Hold Shift for finer steps. Double-click Gain, Width, Pan or a macro to reset it."
+   ],
+   [
+    "Keyboard",
+    "Tab and Shift+Tab move focus. In a preset list use ↑ or ↓ to inspect, Enter to load or Delete to request removal. In Base seed use Ctrl+C or Ctrl+V, Enter to load and Esc to cancel. Your host may reserve some keys."
+   ],
+   [
+    "Help and preferences",
+    "Open ? and choose Split to view the graph alongside help. Expand gives more reading space. Guide searches chapters and controls. Use the Guide and About tabs for instructions or version, licence and privacy details. Switch Hover tips in Guide. Turn Animations off in the library to stop roll effects and wheel smoothing. In the search box, type one or more words. Use ↓ to select a chapter and Tab to reach its links. Esc clears the search before closing the guide."
+   ]
+  ],
+  "Use Tab to reach a knob, then hold Shift and press ↑. Open Expert to check the value.",
+  [
+   "SKIN",
+   "ZOOM"
+  ]
+ ],
+ [
+  "Troubleshooting",
+  "troubleshooting",
+  [
+   [
+    "No sound",
+    "Check the instrument track, incoming MIDI, audio output and Gain. Enable at least one layer, raise VOL and open LP. Lower HP. For a slow attack, hold a note."
+   ],
+   [
+    "No movement",
+    "Check that your host sends Pitch Bend or MIDI CC1 to this instrument. Try a slow sweep. A stopped display can be resumed with Play. Wheel values update independently of graph Pause."
+   ],
+   [
+    "No change on ∞",
+    "Check the layer locks. A partial roll can change a silent layer. Open all layer padlocks to use Family and Next ∞. Check Link and the small knob locks if a section stays fixed."
+   ],
+   [
+    "Missing presets",
+    "Clear filters and check the folder, Favourites and search. A new library starts empty. If you have an older bank, keep it in place. Avoid creating a second empty bank over an existing setup."
+   ],
+   [
+    "Different sound",
+    "Confirm the seed, recipe, version, effects, Sync, tempo and wheel positions. A number cannot recall local variations or edits. Use a full preset. Older sounds, especially FM parts, may differ. Work on project copies and render important tracks before migration."
+   ],
+   [
+    "Older files",
+    "Numbers below 100000000 remain readable. Missing high digits start at zero. XML with just a seed recalls a starting point. Older builds may drop new fields or the second version when saving. Update BLANDA if a file uses a newer format."
+   ],
+   [
+    "Missing plug-in or editor",
+    "Use a Windows x64 VST3 host. Keep one copy in a scanned folder, restart the host and rescan instruments. Check the Visual C++ x64 Redistributable. If the editor fails, install or repair Microsoft Edge WebView2 Evergreen Runtime and restart the host."
+   ]
+  ],
+  "If an effect seems silent, raise its mix first. For example, turn up Reverb before adjusting Room.",
+  [
+   "PIN",
+   "LOCK",
+   "SYNC"
+  ]
+ ]
+]

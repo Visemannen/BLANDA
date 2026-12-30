@@ -336,6 +336,22 @@ static void heldTest()
     for (int i = 0; i < 200; ++i)
         tick(s, b, m);
     check(b.getMagnitude(0, 256) < .00001f, "stuck after stop");
+    auto position = [&] { return s.getDirector().wheelPosition(); };
+    check(position() == (9700 | (55 << 14)), "wheel display survives patch changes");
+    for (int i = 0; i < 128; ++i)
+    {
+        m.addEvent(Midi::controllerEvent(1, 1, i), 0);
+        m.addEvent(Midi::pitchWheel(1, 129*i), 120);
+        tick(s, b, m);
+        check(position() == ((129*i) | (i << 14)), "pitch bend and CC1 sweep");
+    }
+    m.addEvent(Midi::pitchWheel(1, 8192), 5);
+    m.addEvent(Midi::controllerEvent(1, 11, 0), 6);
+    tick(s, b, m);
+    check(position() == (8192 | (127 << 14)), "pitch centre and held modulation");
+    s.prepareToPlay(48000, 256);
+    check(position() == 8192, "wheel reset on prepare");
+    std::cout << "Pitch and modulation display OK" << std::endl;
     std::cout << "Held chord, sustain, poly/mono, release during switch, stop OK\n";
 }
 

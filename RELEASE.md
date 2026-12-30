@@ -11,6 +11,7 @@ Pick a family and press **∞ BLANDA** to try a sound. Keep the bass, roll a new
 - Load a seed with **Keep my FX** to hear it through your own effects. Switch saturation off and back on to recall your Drive setting.
 - Compare two versions with separate undo histories. Save a single sound or share both versions in one `.blanda` file.
 - Search your library by engine, tag or effect range. Choose from four layouts and open contextual help while playing. Find the version, licence and privacy information under **? → Guide → About**.
+- Follow incoming pitch bend and CC1 on two miniature wheels, even with the graph paused. Search the 15-chapter Guide for controls, playing examples and troubleshooting.
 
 ## Before downloading
 

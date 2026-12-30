@@ -111,6 +111,7 @@ BlandaAudioProcessorEditor::BlandaAudioProcessorEditor (BlandaAudioProcessor& p,
     webComponent.onPageFinishedLoading = [this]
     {
         if (! editorAlive.load()) return;
+        previousWheels = -1;
         pageLoaded.store (true);
         startTimerHz (15);
     };
@@ -171,6 +172,15 @@ void BlandaAudioProcessorEditor::timerCallback()
         processor.display.setActive(capture);
     }
     if (!visible) return;
+
+    // Reuse the display timer, even when the spectrum is paused. Wheel movement
+    // must not rebuild the patch, mark a preset as edited or trigger selection.
+    const int wheels = processor.getDirector().wheelPosition();
+    if (wheels != previousWheels)
+    {
+        webComponent.emitEventIfBrowserIsVisible("midiWheels", wheels);
+        previousWheels = wheels;
+    }
 
     // Send control data only when a parameter, option or host state changed.
     const auto& params=processor.getParameters();
