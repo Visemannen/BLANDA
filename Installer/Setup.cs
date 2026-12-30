@@ -8,7 +8,6 @@ using System.Security.Cryptography;
 [assembly: AssemblyTitle("BLANDA VST3 Installer")]
 [assembly: AssemblyProduct("BLANDA")]
 [assembly: AssemblyCompany("Wiseman")]
-[assembly: AssemblyCopyright("Copyright 2026 Wiseman")]
 
 internal static class BlandaSetup
 {
